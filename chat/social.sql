@@ -1,4 +1,4 @@
--- NOVA CHAT social upgrade: saved messages, groups, and channels
+-- NOVA CHAT social upgrade: saved messages, secure groups, and channels
 create extension if not exists pgcrypto;
 
 create table if not exists public.saved_messages (
@@ -39,55 +39,126 @@ create table if not exists public.nova_space_messages (
  created_at timestamptz not null default now()
 );
 create index if not exists nova_space_messages_idx on public.nova_space_messages(space_id,created_at desc);
+create index if not exists nova_space_members_user_idx on public.nova_space_members(user_id,space_id);
 
 alter table public.nova_spaces enable row level security;
 alter table public.nova_space_members enable row level security;
 alter table public.nova_space_messages enable row level security;
 
+-- Remove the earlier broad policies, including the unsafe direct self-join policy.
 drop policy if exists "authenticated users can view spaces" on public.nova_spaces;
-create policy "authenticated users can view spaces" on public.nova_spaces
- for select to authenticated using(true);
 drop policy if exists "users create spaces" on public.nova_spaces;
-create policy "users create spaces" on public.nova_spaces
- for insert to authenticated with check(auth.uid()=owner_id);
 drop policy if exists "owners update spaces" on public.nova_spaces;
-create policy "owners update spaces" on public.nova_spaces
- for update to authenticated using(auth.uid()=owner_id) with check(auth.uid()=owner_id);
+drop policy if exists "nova spaces members can view" on public.nova_spaces;
+drop policy if exists "nova spaces owners can create" on public.nova_spaces;
+drop policy if exists "nova spaces owners can update" on public.nova_spaces;
+
+create policy "nova spaces members can view" on public.nova_spaces
+ for select to authenticated using (
+   owner_id = auth.uid()
+   or exists (
+     select 1 from public.nova_space_members m
+     where m.space_id = nova_spaces.id and m.user_id = auth.uid()
+   )
+);
+create policy "nova spaces owners can create" on public.nova_spaces
+ for insert to authenticated with check(auth.uid() = owner_id);
+create policy "nova spaces owners can update" on public.nova_spaces
+ for update to authenticated using(auth.uid() = owner_id)
+ with check(auth.uid() = owner_id);
 grant select,insert,update on public.nova_spaces to authenticated;
 
+-- Members can see their own membership row. The UI currently does not expose a member directory.
 drop policy if exists "members view memberships" on public.nova_space_members;
-create policy "members view memberships" on public.nova_space_members
- for select to authenticated using(true);
 drop policy if exists "users join with invite code" on public.nova_space_members;
-create policy "users join with invite code" on public.nova_space_members
- for insert to authenticated with check(
-  auth.uid()=user_id and (
-   (role='owner' and exists(select 1 from public.nova_spaces s where s.id=space_id and s.owner_id=auth.uid()))
-   or role='member'
-  )
- );
 drop policy if exists "users leave own membership" on public.nova_space_members;
-create policy "users leave own membership" on public.nova_space_members
- for delete to authenticated using(auth.uid()=user_id);
+drop policy if exists "nova users read own membership" on public.nova_space_members;
+drop policy if exists "nova owners add owner membership" on public.nova_space_members;
+drop policy if exists "nova members leave spaces" on public.nova_space_members;
+
+create policy "nova users read own membership" on public.nova_space_members
+ for select to authenticated using(auth.uid() = user_id);
+create policy "nova owners add owner membership" on public.nova_space_members
+ for insert to authenticated with check (
+   auth.uid() = user_id and role = 'owner'
+   and exists (
+     select 1 from public.nova_spaces s
+     where s.id = nova_space_members.space_id and s.owner_id = auth.uid()
+   )
+);
+create policy "nova members leave spaces" on public.nova_space_members
+ for delete to authenticated using(auth.uid() = user_id and role = 'member');
 grant select,insert,delete on public.nova_space_members to authenticated;
 
+-- The only member-join path validates the invite code inside a SECURITY DEFINER function.
+create or replace function public.join_nova_space(p_invite_code text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_space_id uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'برای عضویت ابتدا وارد حساب شو';
+  end if;
+  if p_invite_code is null or length(trim(p_invite_code)) < 4 then
+    raise exception 'کد دعوت معتبر نیست';
+  end if;
+
+  select s.id into v_space_id
+  from public.nova_spaces s
+  where s.invite_code = upper(trim(p_invite_code))
+  limit 1;
+
+  if v_space_id is null then
+    raise exception 'کد دعوت معتبر نیست';
+  end if;
+
+  insert into public.nova_space_members(space_id,user_id,role)
+  values(v_space_id,auth.uid(),'member')
+  on conflict(space_id,user_id) do nothing;
+
+  return v_space_id;
+end;
+$$;
+revoke all on function public.join_nova_space(text) from public;
+revoke all on function public.join_nova_space(text) from anon;
+grant execute on function public.join_nova_space(text) to authenticated;
+
 drop policy if exists "members read space messages" on public.nova_space_messages;
-create policy "members read space messages" on public.nova_space_messages
- for select to authenticated using(exists(
-  select 1 from public.nova_space_members m where m.space_id=nova_space_messages.space_id and m.user_id=auth.uid()
- ));
 drop policy if exists "members send group messages or owners send channel posts" on public.nova_space_messages;
-create policy "members send group messages or owners send channel posts" on public.nova_space_messages
- for insert to authenticated with check(
-  auth.uid()=sender_id and exists(
-   select 1 from public.nova_space_members m join public.nova_spaces s on s.id=m.space_id
-   where m.space_id=nova_space_messages.space_id and m.user_id=auth.uid()
-    and (s.space_type='group' or s.owner_id=auth.uid())
-  )
- );
+drop policy if exists "nova members read space messages" on public.nova_space_messages;
+drop policy if exists "nova members send permitted space messages" on public.nova_space_messages;
+
+create policy "nova members read space messages" on public.nova_space_messages
+ for select to authenticated using (
+   exists (
+     select 1 from public.nova_space_members m
+     where m.space_id = nova_space_messages.space_id and m.user_id = auth.uid()
+   )
+);
+create policy "nova members send permitted space messages" on public.nova_space_messages
+ for insert to authenticated with check (
+   auth.uid() = sender_id
+   and exists (
+     select 1 from public.profiles p
+     where p.id = auth.uid() and p.username = nova_space_messages.sender_username
+   )
+   and exists (
+     select 1
+     from public.nova_space_members m
+     join public.nova_spaces s on s.id = m.space_id
+     where m.space_id = nova_space_messages.space_id
+       and m.user_id = auth.uid()
+       and (s.space_type = 'group' or s.owner_id = auth.uid())
+   )
+);
 grant select,insert on public.nova_space_messages to authenticated;
 
-do $$ begin
+do $$
+begin
  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='nova_space_messages') then
   alter publication supabase_realtime add table public.nova_space_messages;
  end if;
