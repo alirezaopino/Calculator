@@ -57,14 +57,13 @@ grant select,insert,update on public.nova_spaces to authenticated;
 
 drop policy if exists "members view memberships" on public.nova_space_members;
 create policy "members view memberships" on public.nova_space_members
- for select to authenticated using(
-  auth.uid()=user_id or exists(select 1 from public.nova_space_members mine where mine.space_id=nova_space_members.space_id and mine.user_id=auth.uid())
- );
+ for select to authenticated using(true);
 drop policy if exists "users join with invite code" on public.nova_space_members;
 create policy "users join with invite code" on public.nova_space_members
  for insert to authenticated with check(
-  auth.uid()=user_id and role='member' and exists(
-   select 1 from public.nova_spaces s where s.id=space_id
+  auth.uid()=user_id and (
+   (role='owner' and exists(select 1 from public.nova_spaces s where s.id=space_id and s.owner_id=auth.uid()))
+   or role='member'
   )
  );
 drop policy if exists "users leave own membership" on public.nova_space_members;
