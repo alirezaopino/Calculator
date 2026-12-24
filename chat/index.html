@@ -27,6 +27,32 @@ main{min-width:0;display:flex;flex-direction:column;background:linear-gradient(1
 #messages::-webkit-scrollbar{width:7px}#messages::-webkit-scrollbar-thumb{background:#34415e;border-radius:9px}
 @media(max-width:720px){body{padding:0;background:var(--bg)}.app{height:100dvh;min-height:0;border:0;border-radius:0;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}aside{padding:12px 14px 10px;border-left:0;border-bottom:1px solid var(--line);gap:9px;background:#121b30}.brand{gap:9px}.logo{width:37px;height:37px;border-radius:13px;font-size:21px}.logo:after{border-radius:9px}.brand b{font-size:16px}.brand small{font-size:8px}.online{padding:6px 10px;font-size:10px}.intro,.warning{display:none}.onlineCard{display:block;padding:8px 10px}.onlineUsers{max-height:58px;display:flex;flex-direction:row;flex-wrap:wrap}.onlineUser{white-space:nowrap}.card{padding:9px 10px;border-radius:14px}.card label{display:none}.authfields{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:7px}.authfields input{padding:9px 11px;font-size:12px}.actions{margin:0}.actions button{padding:8px 9px;font-size:11px}.status{margin-top:4px;font-size:10px;min-height:14px}.top{padding:11px 15px}.top h1{font-size:15px}.top p{font-size:10px}.topmark{font-size:10px;padding:6px 9px}#messages{padding:14px;gap:11px}.bubble{max-width:88%;padding:10px 12px}.body{font-size:12px}.stickerbar{padding:8px 12px;gap:6px}.sticker{min-width:36px;padding:4px 7px;font-size:18px}.composer{padding:9px 11px 12px;gap:7px}.composer input{padding:11px;font-size:12px}.composer button{min-width:75px;padding:10px;font-size:12px}}
 @media(max-width:370px){.authfields{grid-template-columns:minmax(0,1fr) 92px}.brand b{font-size:14px}.topmark{display:none}}
+/* Mobile-first chat layout: keep the public conversation as the main focus */
+@media(max-width:720px){
+ html,body{height:100%;overflow:hidden}
+ body{display:block}
+ .app{width:100%;height:100dvh;max-height:100dvh;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0, auto) minmax(0,1fr);overflow:hidden}
+ aside{min-height:0;max-height:42dvh;overflow-y:auto;padding:10px 12px 8px;gap:8px}
+ .brand{justify-content:space-between}
+ .intro{display:none}
+ #authCard{padding:9px 10px}
+ #authCard label{display:none}
+ #authCard #displayName,#authCard #password{margin-top:0!important;min-width:0;padding:10px 11px;font-size:12px}
+ #authCard #password{margin-top:7px!important}
+ #authCard .actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+ #authCard .actions button{padding:9px 8px;font-size:12px}
+ #authCard .status{margin-top:4px;min-height:0}
+ .onlineCard{padding:8px 10px}
+ .onlineTitle{margin-bottom:5px}
+ .onlineUsers{max-height:42px;overflow:auto}
+ .warning{display:none}
+ main{min-height:0;height:100%;overflow:hidden}
+ .top{flex:none;padding:10px 14px}
+ #messages{min-height:0;flex:1;padding:13px 12px;overflow-y:auto}
+ .stickerbar{flex:none;padding:7px 10px;justify-content:space-between}
+ .composer{flex:none;padding:9px 10px max(10px,env(safe-area-inset-bottom));}
+}
+
 </style></head>
 <body><div class="app">
 <aside>
@@ -35,7 +61,7 @@ main{min-width:0;display:flex;flex-direction:column;background:linear-gradient(1
  <div class="intro"><h2>دنیای گفت‌وگو، یک‌جا.</h2><p class="muted">به جمع NOVA خوش آمدی! یک نام کاربری انتخاب کن و گفت‌وگو را شروع کن.</p></div>
  <section class="card" id="authCard">
   <label>حساب NOVA</label>
-  <input id="displayName" type="text" maxlength="20" placeholder="نام کاربری انگلیسی" autocomplete="username">
+  <input id="displayName" type="text" maxlength="20" placeholder="نام کاربری یا ایمیل حساب" autocomplete="username">
   <input id="password" type="password" minlength="8" placeholder="رمز عبور (حداقل ۸ حرف)" autocomplete="current-password" style="margin-top:8px">
   <div class="actions"><button id="signup">ساخت حساب</button><button id="login" class="secondary">ورود</button></div>
   <div class="status" id="status">نام کاربری و رمز عبور انتخاب کن.</div>
@@ -53,7 +79,7 @@ main{min-width:0;display:flex;flex-direction:column;background:linear-gradient(1
 const $=id=>document.getElementById(id);
 const setStatus=(s,bad=false)=>{$('status').textContent=s;$('status').style.color=bad?'#ff9da8':'#aab8d4';};
 const USER_RE=/^[a-zA-Z0-9_]{3,20}$/;
-const emailFor=name=>name.toLowerCase()+'@nova-chat.app';
+const emailFor=name=>name.includes('@')?name.trim().toLowerCase():name.toLowerCase()+'@nova-chat.app';
 setStatus('در حال اتصال...');
 try{
  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
@@ -67,7 +93,7 @@ try{
  async function startChat(){if(live)await db.removeChannel(live);await load();live=db.channel('nova-online',{config:{presence:{key:user.id}}}).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>add(p.new)).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>{const el=$('messages').querySelector('[data-id="'+p.old.id+'"]');if(el)el.remove();}).on('presence',{event:'sync'},renderOnline).subscribe(async status=>{if(status==='SUBSCRIBED'){await live.track({user_id:user.id});await renderOnline();}});}
  async function finishLogin(u){user=u;const {data:profile,error}=await db.from('profiles').select('username').eq('id',u.id).single();if(error||!profile){await db.auth.signOut();user=null;show(null);throw new Error('پروفایل حساب پیدا نشد. اگر حساب قدیمی ناشناس داری، باید حساب جدید بسازی.');}username=profile.username;show(u);setStatus('خوش آمدی، '+username+'!');await startChat();}
  async function createAccount(){const name=$('displayName').value.trim();const pass=$('password').value;if(!USER_RE.test(name)){setStatus('نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد.',true);return;}if(pass.length<8){setStatus('رمز عبور باید حداقل ۸ کاراکتر باشد.',true);return;}setStatus('در حال ساخت حساب امن...');$('signup').disabled=true;try{let accountUser;if(pendingAnon){const {data,error}=await db.auth.updateUser({email:emailFor(name),password:pass,data:{display_name:name}});if(error)throw error;accountUser=data.user;}else{const {data,error}=await db.auth.signUp({email:emailFor(name),password:pass,options:{data:{display_name:name}}});if(error)throw error;if(!data.session){setStatus('ثبت‌نام انجام شد؛ تأیید ایمیل در Supabase باید خاموش باشد. تنظیمات Auth را بررسی کن.',true);return;}accountUser=data.user;}const {error:pe}=await db.from('profiles').insert({id:accountUser.id,username:name});if(pe){throw new Error(pe.code==='23505'?'این نام کاربری قبلاً انتخاب شده؛ یکی دیگر انتخاب کن.':pe.message);}pendingAnon=null;await finishLogin(accountUser);}catch(e){setStatus(e.message||'ساخت حساب ناموفق بود.',true);}finally{$('signup').disabled=false;}}
- async function login(){const name=$('displayName').value.trim(),pass=$('password').value;if(!USER_RE.test(name)||!pass){setStatus('نام کاربری و رمز عبور را وارد کن.',true);return;}setStatus('در حال ورود...');$('login').disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:emailFor(name),password:pass});if(error)throw error;await finishLogin(data.user);}catch(e){setStatus(e.message==='Invalid login credentials'?'نام کاربری یا رمز عبور اشتباه است.':(e.message||'ورود ناموفق بود.'),true);}finally{$('login').disabled=false;}}
+ async function login(){const name=$('displayName').value.trim(),pass=$('password').value;if((!USER_RE.test(name)&&!/^\\S+@\\S+\\.\\S+$/.test(name))||!pass){setStatus('نام کاربری یا ایمیل و رمز عبور را وارد کن.',true);return;}setStatus('در حال ورود...');$('login').disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:emailFor(name),password:pass});if(error)throw error;await finishLogin(data.user);}catch(e){setStatus(e.message==='Invalid login credentials'?'نام کاربری یا رمز عبور اشتباه است.':(e.message||'ورود ناموفق بود.'),true);}finally{$('login').disabled=false;}}
  $('signup').onclick=createAccount;$('login').onclick=login;
  $('password').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
  $('messages').addEventListener('click',async e=>{const btn=e.target.closest('[data-delete]');if(!btn||!user)return;if(!confirm('این پیام برای همه کاربران حذف شود؟'))return;btn.disabled=true;const {error}=await db.from('messages').delete().eq('id',btn.dataset.delete).eq('user_id',user.id);if(error){btn.disabled=false;setStatus('حذف پیام ناموفق: '+error.message,true);}else btn.closest('.bubble')?.remove();});
