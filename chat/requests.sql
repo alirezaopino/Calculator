@@ -28,7 +28,13 @@ grant usage,select on sequence public.dm_requests_id_seq to authenticated;
 -- Private messages are readable/sent only after either direction's request is accepted.
 drop policy if exists "participants read private messages" on public.private_messages;
 create policy "participants read private messages" on public.private_messages for select to authenticated
-using(auth.uid()=sender_id or auth.uid()=receiver_id);
+using(
+ auth.uid() in (sender_id,receiver_id) and exists(
+  select 1 from public.dm_requests r where r.status='accepted'
+  and ((r.requester_id=sender_id and r.recipient_id=receiver_id)
+    or (r.requester_id=receiver_id and r.recipient_id=sender_id))
+ )
+);
 drop policy if exists "sender sends private messages" on public.private_messages;
 create policy "sender sends private messages" on public.private_messages for insert to authenticated
 with check(auth.uid()=sender_id and sender_id<>receiver_id and exists(
@@ -42,3 +48,18 @@ do $$ begin
  end if;
 end $$;
 alter table public.dm_requests replica identity full;
+
+-- Prevent either participant from changing the identities of a request.
+create or replace function public.nova_lock_dm_request_participants()
+returns trigger language plpgsql as $$
+begin
+ if new.requester_id <> old.requester_id or new.recipient_id <> old.recipient_id then
+  raise exception 'Request participants cannot be changed';
+ end if;
+ new.updated_at := now();
+ return new;
+end;
+$$;
+drop trigger if exists nova_lock_dm_request_participants on public.dm_requests;
+create trigger nova_lock_dm_request_participants before update on public.dm_requests
+for each row execute function public.nova_lock_dm_request_participants();
