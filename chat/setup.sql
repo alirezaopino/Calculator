@@ -14,3 +14,10 @@ create policy "members send own messages" on public.messages for insert to authe
 grant select, insert on public.messages to authenticated;
 grant usage, select on sequence public.messages_id_seq to authenticated;
 alter publication supabase_realtime add table public.messages;
+
+-- Allow users to delete only their own messages
+drop policy if exists "members delete own messages" on public.messages;
+create policy "members delete own messages"
+on public.messages for delete to authenticated
+using (auth.uid() = user_id);
+grant delete on public.messages to authenticated;
