@@ -19,7 +19,7 @@
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 // بعد از ساخت پروژه Supabase، این دو مقدار را جایگزین کن:
 const SUPABASE_URL='https://iwlhikojxlfvyypjfocc.supabase.co';
-const SUPABASE_ANON_KEY='PASTE_SUPABASE_ANON_KEY';
+const SUPABASE_ANON_KEY='sb_publishable_GEFWDzdnMVa94PAUA76G8w_iJVIJbL1';
 const ready=SUPABASE_URL.startsWith('https://')&&!SUPABASE_URL.includes('PASTE_')&&!SUPABASE_ANON_KEY.includes('PASTE_');
 const $=id=>document.getElementById(id),setStatus=(s,bad=false)=>{$('status').textContent=s;$('status').style.color=bad?'#ff9da8':'#aab8d4'};
 if(!ready){setStatus('برای فعال شدن چت، تنظیمات رایگان Supabase را در کد وارد کن.',true)}
