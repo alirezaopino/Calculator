@@ -16,24 +16,23 @@
 <section id="messages"><div class="empty">به NOVA CHAT خوش آمدی ✦<br>برای دیدن پیام‌ها وارد حساب شو.</div></section>
 <form class="composer" id="composer"><input id="message" maxlength="1000" placeholder="ابتدا وارد حساب شو..." disabled><button id="send" disabled>ارسال ↗</button></form></main></div>
 <script type="module">
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-// بعد از ساخت پروژه Supabase، این دو مقدار را جایگزین کن:
-const SUPABASE_URL='https://iwlhikojxlfvyypjfocc.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_GEFWDzdnMVa94PAUA76G8w_iJVIJbL1';
-const ready=SUPABASE_URL.startsWith('https://')&&!SUPABASE_URL.includes('PASTE_')&&!SUPABASE_ANON_KEY.includes('PASTE_');
-const $=id=>document.getElementById(id),setStatus=(s,bad=false)=>{$('status').textContent=s;$('status').style.color=bad?'#ff9da8':'#aab8d4'};
-if(!ready){setStatus('برای فعال شدن چت، تنظیمات رایگان Supabase را در کد وارد کن.',true)}
-const db=ready?createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;let user=null,live=null;
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function add(m){let box=$('messages');box.querySelector('.empty')?.remove();if(box.querySelector('[data-id="'+m.id+'"]'))return;let el=document.createElement('article');el.className='bubble'+(user&&m.user_id===user.id?' mine':'');el.dataset.id=m.id;el.innerHTML='<div class="meta"><b>'+esc(m.username)+'</b><time>'+new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})+'</time></div><div class="body">'+esc(m.content)+'</div>';box.append(el);box.scrollTop=box.scrollHeight}
-function show(u){user=u;$('authCard').classList.toggle('hidden',!!u);$('userCard').classList.toggle('hidden',!u);$('userLabel').textContent=u?.user_metadata?.display_name||u?.email?.split('@')[0]||'';$('message').disabled=!u;$('send').disabled=!u;$('message').placeholder=u?'پیامت را بنویس...':'ابتدا وارد حساب شو...'}
-async function load(){let {data,error}=await db.from('messages').select('*').order('created_at',{ascending:true}).limit(100);if(error){setStatus('خطا: '+error.message,true);return}$('messages').innerHTML='';if(!data.length)$('messages').innerHTML='<div class="empty">هنوز پیامی نیست؛ اولین پیام را بفرست ✦</div>';data.forEach(add)}
-async function chat(){if(live)await db.removeChannel(live);await load();live=db.channel('public-messages').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>add(p.new)).subscribe()}
-if(db){$('signup').onclick=async()=>{let email=$('email').value.trim(),password=$('password').value;if(!email||password.length<6)return setStatus('ایمیل معتبر و رمز حداقل ۶ کاراکتری وارد کن.',true);let displayName=$('displayName').value.trim().slice(0,24);if(!displayName)return setStatus('یک نام نمایشی وارد کن.',true);let {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:displayName}}});setStatus(error?error.message:(data.session?'حساب ساخته شد و وارد شدی!':'حساب ساخته شد؛ اگر تأیید ایمیل فعال است، ایمیلت را تأیید کن.'))};
-$('login').onclick=async()=>{let {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)setStatus(error.message,true)};
-$('logout').onclick=()=>db.auth.signOut();
-db.auth.onAuthStateChange(async(_,session)=>{show(session?.user||null);if(session?.user){setStatus('وارد شدی؛ خوش آمدی!');await chat()}else{if(live)await db.removeChannel(live);$('messages').innerHTML='<div class="empty">برای دیدن پیام‌ها وارد حساب شو.</div>';setStatus('برای ارسال پیام وارد حساب شو.')}});
-let {data:{session}}=await db.auth.getSession();show(session?.user||null);if(session?.user)await chat();
-$('composer').onsubmit=async e=>{e.preventDefault();let content=$('message').value.trim();if(!user||!content)return;$('send').disabled=true;let username=user.user_metadata?.display_name||user.email?.split('@')[0]?.slice(0,24)||'کاربر';let {error}=await db.from('messages').insert({user_id:user.id,username,content});$('send').disabled=false;if(error)setStatus('ارسال ناموفق: '+error.message,true);else $('message').value=''};
-}
+const $=id=>document.getElementById(id);
+const setStatus=(s,bad=false)=>{$('status').textContent=s;$('status').style.color=bad?'#ff9da8':'#aab8d4';};
+setStatus('در حال راه‌اندازی اتصال...');
+try{
+ const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+ const db=createClient('https://iwlhikojxlfvyypjfocc.supabase.co','sb_publishable_GEFWDzdnMVa94PAUA76G8w_iJVIJbL1');
+ let user=null,live=null;
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function show(u){user=u;$('authCard').classList.toggle('hidden',!!u);$('userCard').classList.toggle('hidden',!u);$('userLabel').textContent=u?.user_metadata?.display_name||u?.email?.split('@')[0]||'';$('message').disabled=!u;$('send').disabled=!u;$('message').placeholder=u?'پیامت را بنویس...':'ابتدا وارد حساب شو...';}
+ function add(m){const box=$('messages');box.querySelector('.empty')?.remove();if(box.querySelector('[data-id="'+m.id+'"]'))return;const el=document.createElement('article');el.className='bubble'+(user&&m.user_id===user.id?' mine':'');el.dataset.id=m.id;el.innerHTML='<div class="meta"><b>'+esc(m.username)+'</b><time>'+new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})+'</time></div><div class="body">'+esc(m.content)+'</div>';box.append(el);box.scrollTop=box.scrollHeight;}
+ async function load(){const {data,error}=await db.from('messages').select('*').order('created_at',{ascending:true}).limit(100);if(error){setStatus('خطای دریافت پیام‌ها: '+error.message,true);return;}$('messages').innerHTML='';if(!data.length)$('messages').innerHTML='<div class="empty">هنوز پیامی نیست؛ اولین پیام را بفرست ✦</div>';data.forEach(add);}
+ async function chat(){if(live)await db.removeChannel(live);await load();live=db.channel('public-messages').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>add(p.new)).subscribe();}
+ $('signup').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value,displayName=$('displayName').value.trim().slice(0,24);if(!displayName)return setStatus('نام نمایشی را وارد کن.',true);if(!email)return setStatus('ایمیل را وارد کن.',true);if(password.length<6)return setStatus('رمز عبور باید حداقل ۶ کاراکتر باشد.',true);setStatus('در حال ساخت حساب...');$('signup').disabled=true;try{const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:displayName}}});if(error)setStatus('ثبت‌نام ناموفق: '+error.message,true);else if(data.session)setStatus('حساب ساخته شد و وارد شدی!');else setStatus('درخواست ثبت‌نام انجام شد؛ ایمیلت را برای تأیید بررسی کن.');}catch(e){setStatus('خطای اتصال: '+(e?.message||'اتصال برقرار نشد.'),true);}finally{$('signup').disabled=false;}};
+ $('login').onclick=async()=>{setStatus('در حال ورود...');const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)setStatus('ورود ناموفق: '+error.message,true);};
+ $('logout').onclick=()=>db.auth.signOut();
+ db.auth.onAuthStateChange(async(_,session)=>{show(session?.user||null);if(session?.user){setStatus('وارد شدی؛ خوش آمدی!');await chat();}else{if(live)await db.removeChannel(live);$('messages').innerHTML='<div class="empty">برای دیدن پیام‌ها وارد حساب شو.</div>';setStatus('برای ارسال پیام وارد حساب شو.');}});
+ const {data:{session}}=await db.auth.getSession();show(session?.user||null);if(session?.user)await chat();else setStatus('نام نمایشی، ایمیل و رمز را وارد کن.');
+ $('composer').onsubmit=async e=>{e.preventDefault();const content=$('message').value.trim();if(!user||!content)return;$('send').disabled=true;const username=user.user_metadata?.display_name||user.email?.split('@')[0]?.slice(0,24)||'کاربر';const {error}=await db.from('messages').insert({user_id:user.id,username,content});$('send').disabled=false;if(error)setStatus('ارسال ناموفق: '+error.message,true);else $('message').value='';};
+}catch(e){setStatus('راه‌اندازی چت ناموفق بود: '+(e?.message||'کتابخانه یا اتصال اینترنت در دسترس نیست.'),true);}
 </script></body></html>
