@@ -363,6 +363,24 @@ try{
  $('signup').onclick=createAccount;$('login').onclick=login;
  $('password').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
  $('messages').addEventListener('click',async e=>{const reply=e.target.closest('[data-reply-public]');if(reply){const el=reply.closest('.bubble'),id=reply.dataset.replyPublic,who=el?.querySelector('.meta b')?.textContent||'پیام',txt=el?.querySelector('.body')?.textContent||'پیام';publicReply={id,username:who,text:txt};$('replyPreviewText').textContent=who+' · '+txt;$('replyPreview').classList.remove('hidden');$('message').focus();return;}const copy=e.target.closest('[data-copy-public]');if(copy){const t=copy.closest('.bubble')?.querySelector('.body')?.textContent||'';try{await copyText(t);copy.textContent='✓ کپی شد';}catch(e){setStatus(e.message||'کپی انجام نشد.',true);}return;}const save=e.target.closest('[data-save-public]');if(save&&user){const bubble=save.closest('.bubble');const content=unpackMessage(bubble?.querySelector('.body')?.textContent||'').text;const who=bubble?.querySelector('.meta b')?.textContent||'';save.disabled=true;const {error}=await db.from('saved_messages').insert({user_id:user.id,content,source_username:who});save.disabled=false;save.textContent=error?'خطا در ذخیره':'✓ ذخیره شد';if(error)setStatus('ذخیره پیام ناموفق: '+error.message,true);else setStatus('پیام در ذخیره‌ها ثبت شد.');return;}const btn=e.target.closest('[data-delete]');if(!btn||!user)return;if(!confirm('این پیام برای همه کاربران حذف شود؟'))return;btn.disabled=true;const {error}=await db.from('messages').delete().eq('id',btn.dataset.delete);if(error){btn.disabled=false;setStatus('حذف پیام ناموفق: '+error.message,true);}else btn.closest('.bubble')?.remove();});
+ 
+ /* NOVA_PUBLIC_VIDEO_V1 */
+ $('publicVideo').onchange=async e=>{
+  const f=e.target.files?.[0];e.target.value='';if(!f)return;
+  if(!user){setStatus('برای ارسال فیلم ابتدا وارد حساب شو.',true);return;}
+  if(!/^video\/(mp4|webm|quicktime)$/.test(f.type)){setStatus('فرمت مجاز فیلم: MP4، WebM یا MOV.',true);return;}
+  if(f.size>100*1024*1024){setStatus('حجم فیلم باید حداکثر ۱۰۰ مگابایت باشد.',true);return;}
+  const path=user.id+'/public/'+Date.now()+'-'+crypto.randomUUID()+'.'+(f.type==='video/mp4'?'mp4':f.type==='video/webm'?'webm':'mov');
+  setStatus('در حال بارگذاری فیلم...');
+  const up=await db.storage.from('nova-media').upload(path,f,{upsert:false,contentType:f.type});
+  if(up.error){setStatus('آپلود فیلم ناموفق: '+up.error.message,true);return;}
+  const {data:posted,error}=await db.from('messages').insert({user_id:user.id,username,content:'~NOVA_PUBLIC_VIDEO~'+path}).select().single();
+  if(error){setStatus('ثبت فیلم ناموفق: '+error.message+'؛ فایل در ذخیره‌سازی باقی ماند.',true);return;}
+  await add(posted);setStatus('فیلم ارسال شد و فایل آن نگهداری می‌شود.');
+ };
+ $('publicVideo').addEventListener('click',e=>e.stopPropagation());
+ $('publicVideo').previousElementSibling?.addEventListener('click',()=>$('publicVideo').click());
+
  async function sendContent(content){if(!user){setStatus('اول وارد حساب شو.',true);return false;}const {error}=await db.from('messages').insert({user_id:user.id,username,content:packMessage(content,publicReply)});if(error){setStatus('ارسال ناموفق: '+error.message,true);return false;}publicReply=null;$('replyPreview').classList.add('hidden');return true;}
  $('stickerbar').addEventListener('click',e=>{const btn=e.target.closest('[data-sticker]');if(btn)sendContent(btn.dataset.sticker);});
  $('logout').onclick=()=>db.auth.signOut();
