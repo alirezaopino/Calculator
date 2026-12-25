@@ -252,7 +252,7 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
   </div>
  </div>
 </section>
-<section id="savedPanel" class="socialPanel hidden"><div class="dmHeader"><b>⭐ پیام‌های ذخیره‌شده</b></div><div id="savedMessages" class="dmMessages"><div class="dmHint">پیام ذخیره‌شده‌ای نداری.</div></div></section>
+<section id="savedPanel" class="socialPanel hidden"><div class="dmHeader"><b>⭐ پیام‌های ذخیره‌شده</b><small class="muted">فضای شخصی تو؛ متن، ویس و لینک</small></div><div id="savedMessages" class="dmMessages"><div class="dmHint">پیام ذخیره‌شده‌ای نداری.</div></div><div class="savedComposer"><div class="savedQuick"><button type="button" data-saved-emoji="❤️">❤️</button><button type="button" data-saved-emoji="👍">👍</button><button type="button" data-saved-emoji="😂">😂</button><button type="button" data-saved-emoji="🔥">🔥</button><button type="button" data-saved-emoji="🎉">🎉</button></div><form id="savedSendForm"><input id="savedText" maxlength="2000" placeholder="پیام بنویس یا @کدگروه / @username وارد کن..."><button id="savedSend" type="submit">ارسال ↗</button><button id="savedRecord" type="button" class="secondary">🎙 ضبط ویس</button></form><small id="savedStatus" class="muted">برای بازکردن گروه یا کاربر، روی عبارت @ کلیک کن.</small></div></section>
 
 <div class="stickerbar hidden" id="stickerbar"><button type="button" class="sticker" data-sticker="😂">😂</button><button type="button" class="sticker" data-sticker="❤️">❤️</button><button type="button" class="sticker" data-sticker="🔥">🔥</button><button type="button" class="sticker" data-sticker="👍">👍</button><button type="button" class="sticker" data-sticker="🎉">🎉</button><button type="button" class="sticker" data-sticker="😎">😎</button><button type="button" class="sticker" data-sticker="🥳">🥳</button></div>
 <div id="replyPreview" class="replyPreview hidden"><span id="replyPreviewText"></span><button type="button" data-cancel-reply="public">✕</button></div><form class="composer hidden" id="composer"><label class="secondary" for="publicVideo" title="ارسال فیلم">🎬</label><input id="publicVideo" type="file" accept="video/mp4,video/webm,video/quicktime" hidden><input id="message" maxlength="1000" placeholder="پیامت را اینجا بنویس..." disabled><button id="send" disabled>ارسال ↗</button></form>
@@ -513,9 +513,52 @@ async function sendRequest(){
  $('stopVoice').onclick=()=>{if(recorder&&recorder.state!=='inactive')recorder.stop();};
 
 
- // Saved messages
- async function loadSaved(){if(!user)return;const box=$("savedMessages");box.innerHTML='<div class="dmHint">در حال دریافت ذخیره‌ها...</div>';const {data,error}=await db.from("saved_messages").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(100);if(error){box.innerHTML='<div class="dmHint">بارگذاری ذخیره‌ها ناموفق بود: '+esc(error.message)+'</div>';return;}box.innerHTML="";if(!data?.length){box.innerHTML='<div class="dmHint">هنوز پیامی ذخیره نکرده‌ای.</div>';return;}for(const m of data){const el=document.createElement("div");el.className="savedItem";el.dataset.savedid=m.id;el.innerHTML='<div>'+esc(m.content)+'</div><small class="muted">'+esc(m.source_username||"پیام ذخیره‌شده")+' • '+new Date(m.created_at).toLocaleString("fa-IR")+'</small><button class="dangerBtn" data-unsave="'+m.id+'">حذف از ذخیره‌ها</button>';box.append(el);}}
- $('savedMessages').addEventListener('click',async e=>{const b=e.target.closest('[data-unsave]');if(!b)return;const {error}=await db.from('saved_messages').delete().eq('id',b.dataset.unsave).eq('user_id',user.id);if(!error)b.closest('.savedItem')?.remove();});
+ // Saved messages: text, voice, likes and clickable @mentions
+ function appendNovaMentions(node,text){
+  const value=String(text||''),re=/@([A-Za-z0-9_]{3,20})/g;let last=0,m;
+  while((m=re.exec(value))){if(m.index>last)node.append(document.createTextNode(value.slice(last,m.index)));const a=document.createElement('button');a.type='button';a.className='novaMention';a.dataset.novaMention=m[1];a.textContent='@'+m[1];node.append(a);last=re.lastIndex;}
+  if(last<value.length)node.append(document.createTextNode(value.slice(last)));
+ }
+ async function openNovaMention(token){
+  if(!user)return;const code=String(token||'').toUpperCase();
+  const {data:sp}=await db.from('nova_spaces').select('*').ilike('invite_code',code).maybeSingle();
+  if(sp){
+   const {data:member}=await db.from('nova_space_members').select('space_id').eq('space_id',sp.id).eq('user_id',user.id).maybeSingle();
+   if(!member&&sp.owner_id!==user.id){const joined=await db.rpc('join_nova_space',{p_invite_code:code});if(joined.error){$('savedStatus').textContent='بازکردن گروه ناموفق بود: '+joined.error.message;return;}}
+   hideMainViews();$('spacesPanel').classList.remove('hidden');$('roomTitle').textContent='گروه‌ها و کانال‌ها';$('roomSubtitle').textContent='بازشده از لینک @'+token;await loadSpaces();await openSpace(sp);return;
+  }
+  const {data:p}=await db.from('profiles').select('id,username,bio,avatar_path').ilike('username',String(token)).maybeSingle();
+  if(p){await activatePeer(p);return;}
+  const status=$('savedStatus');if(status)status.textContent='گروه، کانال یا کاربری با این شناسه پیدا نشد.';
+ }
+ document.addEventListener('click',async e=>{const a=e.target.closest('[data-nova-mention]');if(a){e.preventDefault();await openNovaMention(a.dataset.novaMention);}});
+ $('savedMessages').addEventListener('click',async e=>{
+  const like=e.target.closest('[data-saved-like]');if(like){const next=like.dataset.liked!=='true';const {error}=await db.from('saved_messages').update({is_liked:next}).eq('id',like.dataset.savedLike).eq('user_id',user.id);if(error){$('savedStatus').textContent='برای فعال‌کردن لایک، فایل saved-messages-upgrade.sql را اجرا کن.';return;}like.dataset.liked=String(next);like.textContent=next?'❤️ پسندیدی':'♡ لایک';return;}
+  const b=e.target.closest('[data-unsave]');if(!b)return;const {error}=await db.from('saved_messages').delete().eq('id',b.dataset.unsave).eq('user_id',user.id);if(!error)b.closest('.savedItem')?.remove();
+ });
+ async function loadSaved(){
+  if(!user)return;const box=$('savedMessages');box.innerHTML='<div class="dmHint">در حال دریافت ذخیره‌ها...</div>';
+  const {data,error}=await db.from('saved_messages').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
+  if(error){box.innerHTML='<div class="dmHint">بارگذاری ذخیره‌ها ناموفق بود: '+esc(error.message)+'</div>';return;}
+  box.innerHTML='';if(!data?.length){box.innerHTML='<div class="dmHint">هنوز پیامی ذخیره نکرده‌ای.</div>';return;}
+  for(const m of data){
+   const el=document.createElement('div');el.className='savedItem';el.dataset.savedid=m.id;const body=document.createElement('div');body.className='savedBody';
+   if(String(m.content).startsWith('~NOVA_SAVED_AUDIO~')){const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);if(file?.signedUrl){const audio=document.createElement('audio');audio.controls=true;audio.src=file.signedUrl;body.append(audio);}else body.textContent='ویس در دسترس نیست';}
+   else appendNovaMentions(body,m.content);
+   const meta=document.createElement('small');meta.className='muted';meta.textContent=(m.source_username||'پیام ذخیره‌شده')+' • '+new Date(m.created_at).toLocaleString('fa-IR');
+   const actions=document.createElement('div');actions.className='savedActions';const like=document.createElement('button');like.type='button';like.dataset.savedLike=m.id;like.dataset.liked=String(!!m.is_liked);like.textContent=m.is_liked?'❤️ پسندیدی':'♡ لایک';const del=document.createElement('button');del.type='button';del.className='dangerBtn';del.dataset.unsave=m.id;del.textContent='حذف';actions.append(like,del);el.append(body,meta,actions);box.append(el);
+  }
+ }
+ async function addSavedText(text){const content=String(text||'').trim();if(!content)return;const {error}=await db.from('saved_messages').insert({user_id:user.id,content,source_username:username});if(error){$('savedStatus').textContent='ذخیره پیام ناموفق بود: '+error.message;return;}$('savedText').value='';$('savedStatus').textContent='پیام ذخیره شد.';await loadSaved();}
+ $('savedSendForm').addEventListener('submit',async e=>{e.preventDefault();await addSavedText($('savedText').value);});
+ document.querySelectorAll('[data-saved-emoji]').forEach(b=>b.addEventListener('click',()=>{$('savedText').value+=b.dataset.savedEmoji;$('savedText').focus();}));
+ let savedRecorder=null,savedStream=null,savedChunks=[];
+ $('savedRecord').addEventListener('click',async()=>{const btn=$('savedRecord');if(savedRecorder&&savedRecorder.state==='recording'){savedRecorder.stop();btn.disabled=true;btn.textContent='در حال ذخیره ویس...';return;}try{
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('ضبط ویس در این مرورگر پشتیبانی نمی‌شود.');
+  savedStream=await navigator.mediaDevices.getUserMedia({audio:true});savedChunks=[];const types=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'];const mime=types.find(x=>MediaRecorder.isTypeSupported(x))||'';savedRecorder=mime?new MediaRecorder(savedStream,{mimeType:mime}):new MediaRecorder(savedStream);savedRecorder.ondataavailable=e=>{if(e.data?.size)savedChunks.push(e.data);};
+  savedRecorder.onstop=async()=>{try{const blob=new Blob(savedChunks,{type:savedRecorder.mimeType||'audio/webm'});if(!blob.size)throw new Error('صدایی ضبط نشد.');if(blob.size>12*1024*1024)throw new Error('حجم ویس بیشتر از ۱۲ مگابایت است.');const type=(blob.type||'audio/webm').split(';')[0],ext=type.includes('ogg')?'ogg':type.includes('mp4')?'mp4':'webm';const path=user.id+'/saved/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;const up=await db.storage.from('nova-media').upload(path,blob,{upsert:false,contentType:type});if(up.error)throw up.error;const ins=await db.from('saved_messages').insert({user_id:user.id,content:'~NOVA_SAVED_AUDIO~'+path,source_username:username});if(ins.error)throw ins.error;$('savedStatus').textContent='ویس ذخیره شد.';await loadSaved();}catch(err){$('savedStatus').textContent='ذخیره ویس ناموفق بود: '+err.message;}finally{savedStream?.getTracks().forEach(t=>t.stop());savedStream=null;btn.disabled=false;btn.textContent='🎙 ضبط ویس';}};
+  savedRecorder.start();btn.textContent='⏹ پایان ضبط';$('savedStatus').textContent='در حال ضبط ویس...';
+ }catch(err){savedStream?.getTracks().forEach(t=>t.stop());btn.textContent='🎙 ضبط ویس';$('savedStatus').textContent=err.message;}});
  async function savePrivateMessage(m){const content=[unpackMessage(m.content).text,m.media_type==="image"?"[عکس پیوست]":m.media_type==="audio"?"[پیام صوتی]":""].filter(Boolean).join(" ");const {error}=await db.from("saved_messages").insert({user_id:user.id,content:content||"[پیام]",source_username:m.sender_id===user.id?username:activePeer?.username||"مخاطب"});$("privateStatus").textContent=error?"ذخیره ناموفق: "+error.message:"پیام خصوصی در ذخیره‌ها ثبت شد.";if(!error)await loadSaved();}
  async function showSaved(){$('spacesPanel').classList.add('hidden');$('inboxPanel').classList.add('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.remove('hidden');$('messages').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');$('roomTitle').textContent='پیام‌های ذخیره‌شده';$('roomSubtitle').textContent='فقط خودت این پیام‌ها را می‌بینی';await loadSaved();}
  $('openSaved').onclick=showSaved;$('savedTab').onclick=showSaved;
@@ -623,7 +666,7 @@ async function sendRequest(){
    if(m.content.startsWith('~NOVA_SPACE_IMAGE~')){const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);if(file?.signedUrl){const img=document.createElement('img');img.src=file.signedUrl;img.alt='تصویر ارسال‌شده';img.className='spaceMessageImage';el.append(img);}else{const p=document.createElement('p');p.textContent='تصویر در دسترس نیست';el.append(p);}}
    else if(m.content.startsWith('~NOVA_SPACE_VIDEO~')){const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);if(file?.signedUrl){const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=file.signedUrl;video.className='spaceMessageVideo';el.append(video);}else{const p=document.createElement('p');p.textContent='فیلم در دسترس نیست';el.append(p);}}
    else if(m.content.startsWith('~NOVA_SPACE_AUDIO~')){const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);if(file?.signedUrl){const audio=document.createElement('audio');audio.controls=true;audio.src=file.signedUrl;el.append(audio);}else{const p=document.createElement('p');p.textContent='ویس در دسترس نیست';el.append(p);}}
-   else{const p=document.createElement('p');p.textContent=m.content;el.append(p);}
+   else{const p=document.createElement('p');appendNovaMentions(p,m.content);el.append(p);}
    const actions=document.createElement('div');actions.className='spaceActions';
    const reply=document.createElement('button');reply.textContent='↩ پاسخ';reply.onclick=()=>{ $('spaceText').value='@'+m.sender_username+' ';$('spaceText').focus();};actions.append(reply);
    const save=document.createElement('button');save.textContent='⭐ ذخیره';save.onclick=async()=>{const {error}=await db.from('saved_messages').insert({user_id:user.id,content:m.content,source_username:m.sender_username});spaceStatus(error?'ذخیره ناموفق: '+error.message:'پیام ذخیره شد.');};actions.append(save);
@@ -803,4 +846,14 @@ body main{height:100%;min-height:0;display:flex;flex-direction:column;overflow:h
 #settingsPanel #authCard:not(.hidden){display:block!important;visibility:visible!important;opacity:1!important;}
 #settingsPanel #authCard .actions{display:flex!important;gap:8px!important;}
 #settingsPanel #authCard .actions button{display:block!important;flex:1;min-height:44px;}
+</style>
+
+<style>
+.savedComposer{flex:none;padding:10px 14px;background:#0b1929;border-top:1px solid #29445e}
+.savedQuick{display:flex;gap:7px;overflow:auto;padding-bottom:8px}.savedQuick button{background:#19344b;border:1px solid #35516b;border-radius:20px;padding:5px 12px}
+#savedSendForm{display:flex;gap:7px;align-items:center}#savedSendForm input{flex:1;min-width:0;background:#12283e;border:1px solid #35516b;border-radius:14px}#savedSendForm button{white-space:nowrap}
+.savedActions{display:flex;gap:7px;margin-top:9px}.savedActions button{font-size:11px;padding:5px 10px}.savedBody{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;margin-bottom:7px}.savedBody audio{width:min(100%,360px)}
+.novaMention{display:inline;border:0;background:#194d70;color:#80d2ff;padding:0 5px;border-radius:6px;font-weight:800;cursor:pointer}
+#savedMessages{padding-bottom:12px}
+@media(max-width:650px){#savedSendForm{flex-wrap:wrap}#savedSendForm input{flex:1 1 100%}#savedSendForm button{flex:1}.savedComposer{padding:8px}}
 </style>
