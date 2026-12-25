@@ -754,7 +754,16 @@ async function sendRequest(){
    }
    if(joinError)throw joinError;
    say('گروه یا کانالی با این کد پیدا نشد.');
-  }catch(err){say('سفر به @'+code+' ناموفق بود: '+(err?.message||'خطای نامشخص'));}
+  }catch(err){
+   const message='سفر به @'+code+' ناموفق بود: '+(err?.message||'خطای نامشخص');
+   hideMainViews();
+   $('dmPanel').classList.remove('hidden');
+   $('privateTools').classList.remove('hidden');
+   $('roomTitle').textContent='چت خصوصی';
+   $('roomSubtitle').textContent='مشکل در بازکردن مخاطب';
+   say(message);
+   console.error('NOVA Travel lookup:',err);
+  }
  }
  // Capture-phase delegation: message cards may stop bubbling clicks, so Travel must be caught first.
  let novaTravelBusy=false;
@@ -770,7 +779,7 @@ async function sendRequest(){
   const oldText=travel?.textContent;
   if(travel){travel.disabled=true;travel.textContent='در حال بازکردن چت...';}
   try{
-   await openNovaMention(target.dataset.novaTravel||target.dataset.novaMention,false);
+   await openNovaMention(target.dataset.novaTravel||target.dataset.novaMention,true);
   }catch(err){
    const msg='سفر ناموفق بود: '+(err?.message||'خطای نامشخص');
    if($('savedStatus'))$('savedStatus').textContent=msg;
