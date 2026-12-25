@@ -193,13 +193,7 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
  <div id="dmContacts" class="dmContacts inboxContacts"><div class="muted">هنوز گفتگوی خصوصی‌ای نداری.</div></div>
 </section>
 <section id="settingsPanel" class="settingsPanel hidden"><div class="settingsHead"><div><b>تنظیمات حساب</b><div class="muted">مدیریت حساب و پروفایل NOVA</div></div><button type="button" class="secondary" id="closeSettings">✕ بستن</button></div>
-<section class="card mySpacesSettingsCard">
- <div style="display:flex;align-items:center;gap:13px">
-  <div class="spacesMark" aria-hidden="true">✦</div>
-  <div style="flex:1;min-width:0"><b style="display:block;font-size:16px">فضای من</b><div class="muted">گروه‌ها و کانال‌هایی که عضو آن‌ها هستی</div></div>
-  <button type="button" id="openMySpaces" class="secondary" style="white-space:nowrap">مشاهده فضاها</button>
- </div>
-</section><section class="card hidden" id="userCard"><div class="muted">حساب واردشده</div><b id="userLabel"></b><div class="actions"><button id="logout" class="secondary">خروج از حساب</button></div></section>
+<section class="card hidden" id="userCard"><div class="muted">حساب واردشده</div><b id="userLabel"></b><div class="actions"><button id="logout" class="secondary">خروج از حساب</button></div></section>
 
 <section class="card hidden" id="profileCard">
  <div class="profileTools">
@@ -540,12 +534,15 @@ async function sendRequest(){
   const all=[...(members||[]).map(m=>({id:m.space_id,role:m.role})),...own.map(x=>({id:x.id,role:'owner'}))];
   const unique=[...new Map(all.map(x=>[x.id,x])).values()];
   if(!unique.length){$('spacesList').innerHTML='<div class="muted">هنوز عضو گروه یا کانالی نیستی.</div>';return;}
-  const {data:spaces}=await db.from('nova_spaces').select('*').in('id',unique.map(x=>x.id));
+  const {data:spaces,error:spacesError}=await db.from('nova_spaces').select('*').in('id',unique.map(x=>x.id));
+  if(spacesError){$('spacesList').innerHTML='<div class="muted">عضویت ثبت شده، اما دریافت فهرست فضاها ناموفق بود: '+esc(spacesError.message)+'</div>';return;}
   $('spacesList').innerHTML='';
   const mine=(spaces||[]).filter(sp=>unique.some(x=>x.id===sp.id));
+  if(!mine.length){$('spacesList').innerHTML='<div class="muted">هنوز فضایی به فهرستت اضافه نشده است. کد دعوت را وارد کن و عضو شو.</div>';return;}
+  const title=document.createElement('div');title.className='spacesListTitle';title.textContent='✦ فضای من';$('spacesList').append(title);
   const groups=mine.filter(sp=>sp.space_type==='group'),channels=mine.filter(sp=>sp.space_type==='channel');
   const addSection=(label,items,icon)=>{if(!items.length)return;const heading=document.createElement('div');heading.className='spacesListTitle';heading.textContent=label;$('spacesList').append(heading);for(const sp of items){const item=document.createElement('button');item.type='button';item.className='spaceListItem'+(activeSpace?.id===sp.id?' active':'');item.innerHTML='<span class="spaceGlyph">'+icon+'</span><span><b>'+esc(sp.name)+'</b><small>'+(sp.owner_id===user.id?'مدیر · ':'عضو · ')+ 'کد '+esc(sp.invite_code||'')+'</small></span>';item.onclick=()=>openSpace(sp);$('spacesList').append(item);}};
-  addSection('👥 گروه‌هایی که عضوشان هستی',groups,'👥');addSection('📣 کانال‌هایی که عضوشان هستی',channels,'📣');
+  addSection('👥 گروه‌ها',groups,'👥');addSection('📣 کانال‌ها',channels,'📣');
  }
  async function createSpace(){
   if(!user){spaceStatus('ابتدا وارد حساب شو.');return;}
@@ -564,11 +561,20 @@ async function sendRequest(){
   if(joiningSpace)return;if(!user){spaceStatus('ابتدا وارد حساب شو.');return;}
   const code=$('spaceInvite').value.trim().toUpperCase();if(!code){spaceStatus('کد دعوت را وارد کن.');return;}
   joiningSpace=true;$('joinSpace').disabled=true;
-  try{const {data:id,error}=await db.rpc('join_nova_space',{p_invite_code:code});
-  if(error){spaceStatus('عضویت ناموفق بود: '+error.message);return;}
-  $('spaceInvite').value='';const {data:sp,error:spaceError}=await db.from('nova_spaces').select('*').eq('id',id).single();
-  if(spaceError||!sp){spaceStatus('عضویت انجام شد، اما دریافت اطلاعات گروه ممکن نشد. فهرست را دوباره باز کن.');await loadSpaces();return;}
-  await openSpace(sp);await loadSpaces();spaceStatus('عضو شدی؛ این فضا از این به بعد در «فضاهای من» می‌ماند و برای ورود دوباره نیازی به جست‌وجو یا واردکردن کد نیست.');
+  try{
+   const {data:joinedId,error}=await db.rpc('join_nova_space',{p_invite_code:code});
+   if(error)throw error;
+   const id=typeof joinedId==='string'?joinedId:(joinedId?.id||joinedId?.space_id);
+   if(!id)throw new Error('عضویت تأیید شد اما شناسه فضا برنگشت؛ دوباره تلاش کن.');
+   const {data:sp,error:spaceError}=await db.from('nova_spaces').select('*').eq('id',id).single();
+   if(spaceError||!sp)throw spaceError||new Error('اطلاعات گروه پیدا نشد.');
+   const {data:membership,error:membershipError}=await db.from('nova_space_members').select('space_id').eq('space_id',id).eq('user_id',user.id).maybeSingle();
+   if(membershipError)throw membershipError;
+   if(!membership)throw new Error('عضویت در پایگاه داده ثبت نشده؛ دوباره کد را وارد کن.');
+   $('spaceInvite').value='';
+   await loadSpaces();
+   await openSpace(sp);
+   spaceStatus('عضویت ثبت شد؛ این فضا در بخش «فضای من» ذخیره شد و دفعه بعد هم در همین فهرست می‌بینی.');
   }finally{joiningSpace=false;$('joinSpace').disabled=false;}
  }
  async function openSpace(sp){
@@ -684,7 +690,6 @@ async function sendRequest(){
  $('spaceBanMember')?.addEventListener('click',banSpaceMember);
  $('spacesTab').onclick=async()=>{hideMainViews();$('spacesPanel').classList.remove('hidden');$('roomTitle').textContent='گروه‌ها و کانال‌ها';$('roomSubtitle').textContent='فضاهای اجتماعی NOVA';await loadSpaces();};
  $('spacesShortcut').onclick=()=>$('spacesTab').click();
- $('openMySpaces').onclick=()=>$('spacesTab').click();
  function hideMainViews(){$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.add('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('spacesPanel').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');}
  $('createSpace').onclick=createSpace;$('joinSpace').onclick=joinSpace;$('spaceComposer').onsubmit=sendSpaceMessage;
  $('spaceImage').onchange=e=>{const f=e.target.files?.[0];if(f)sendSpaceImage(f);e.target.value='';};
