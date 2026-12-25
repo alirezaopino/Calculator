@@ -166,3 +166,31 @@ create policy "nova app owner deletes public messages" on public.messages
 drop policy if exists "nova app owner deletes private messages" on public.private_messages;
 create policy "nova app owner deletes private messages" on public.private_messages
  for delete to authenticated using(public.nova_is_app_owner());
+
+-- Persistent group lock: only a space owner or NOVA app owner can change it.
+alter table public.nova_spaces add column if not exists locked boolean not null default false;
+
+drop policy if exists "nova spaces owners can update" on public.nova_spaces;
+drop policy if exists "nova moderators update spaces" on public.nova_spaces;
+create policy "nova moderators update spaces" on public.nova_spaces
+ for update to authenticated
+ using(public.nova_space_can_moderate(id))
+ with check(public.nova_space_can_moderate(id));
+
+drop policy if exists "nova members send permitted space messages" on public.nova_space_messages;
+create policy "nova members send permitted space messages" on public.nova_space_messages
+ for insert to authenticated with check(
+  auth.uid()=sender_id
+  and exists(select 1 from public.profiles p where p.id=auth.uid() and p.username=nova_space_messages.sender_username)
+  and not exists(select 1 from public.nova_space_bans b where b.space_id=nova_space_messages.space_id and b.user_id=auth.uid())
+  and exists(
+   select 1 from public.nova_space_members m join public.nova_spaces s on s.id=m.space_id
+   where m.space_id=nova_space_messages.space_id and m.user_id=auth.uid()
+   and (
+    (s.space_type='group' and (not s.locked or public.nova_space_can_moderate(s.id)))
+    or (s.space_type='channel' and (s.owner_id=auth.uid() or public.nova_is_app_owner()))
+   )
+  )
+ );
+grant update on public.nova_spaces to authenticated;
+notify pgrst,'reload schema';
