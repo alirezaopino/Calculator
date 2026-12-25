@@ -63,6 +63,29 @@ main{min-width:0;display:flex;flex-direction:column;background:linear-gradient(1
 
 .tabs{align-items:center;flex-wrap:wrap}.tabs input{width:min(190px,32vw);padding:8px 10px;font-size:11px}.tabs button{white-space:nowrap;min-height:38px;touch-action:manipulation}.tabs button:focus-visible,button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}button{-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}button:active{filter:brightness(.92);transform:scale(.97)}button:disabled{filter:grayscale(.35)}
 @media(max-width:720px){.tabs{gap:5px}.tabs input{order:2;width:100%;max-width:none;flex-basis:100%}.tabs button{flex:1;padding:7px 8px;min-width:0;font-size:10px}.tabs #refreshPublic{flex:0 0 38px}}
+
+/* NOVA CHAT visual refresh */
+:root{--bg:#070b18;--panel:#10182b;--panel2:#17233c;--line:#2b3a5c;--muted:#9baac9;--text:#f4f7ff;--purple:#9b8cff;--cyan:#54e5d0}
+body{background:radial-gradient(ellipse at 12% 0%,#45358a55,transparent 36%),radial-gradient(ellipse at 95% 100%,#087e7960,transparent 34%),#070b18!important}
+.app{border:1px solid #53628a!important;border-radius:30px!important;background:linear-gradient(145deg,#111a30f5,#0b1427f5)!important;box-shadow:0 30px 100px #000b,0 0 55px #8574ff22!important}
+aside{background:linear-gradient(165deg,#1b2543,#101a30 68%,#102b35)!important;border-color:#344467!important}
+.brand b,.top h1{letter-spacing:.5px}
+.logo{background:linear-gradient(135deg,#b2a5ff,#7975ff 52%,#55e4d0)!important;box-shadow:0 8px 30px #8b7cff66!important}
+.card,.onlineCard{background:linear-gradient(145deg,#202d4bcc,#111d34e8)!important;border:1px solid #3c4d72!important;border-radius:19px!important}
+input,textarea,select{background:#0a1327!important;border:1px solid #3a4b70!important;border-radius:14px!important}
+input:focus,textarea:focus,select:focus{border-color:#a295ff!important;box-shadow:0 0 0 3px #9b8cff25!important}
+button{border-radius:14px!important;background:linear-gradient(120deg,#9d8eff,#657cff)!important;box-shadow:0 7px 22px #7770ff30!important}
+button.secondary,.secondary,.refreshBtn{background:#243452!important;border:1px solid #405477!important;box-shadow:none!important}
+main{background:linear-gradient(180deg,#111a2e,#091426)!important}
+.top{background:#18233bd9!important;border-bottom:1px solid #354565!important}
+#messages{background:radial-gradient(ellipse at 50% 0%,#28355b22,transparent 65%)}
+.bubble,.dmBubble{background:linear-gradient(145deg,#1d2c4b,#17243e)!important;border:1px solid #3b4e73!important;border-radius:20px 20px 20px 7px!important;box-shadow:0 8px 22px #0003!important}
+.bubble.mine,.dmBubble.mine{background:linear-gradient(145deg,#41417d,#293968)!important;border-color:#6966ad!important;border-radius:20px 20px 7px 20px!important}
+.composer,.dmComposer{background:#111c31!important;border-top:1px solid #344565!important}
+.stickerbar{background:#101a2d!important;border-top:1px solid #2c3b5c!important}
+.online{background:#123d38!important;border-color:#317b6c!important}
+@media(max-width:720px){.app{border-radius:0!important}aside{background:linear-gradient(165deg,#1b2543,#101a30)!important}}
+
 </style></head>
 <body><div class="app">
 <aside>
