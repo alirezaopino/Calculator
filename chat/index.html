@@ -10,7 +10,7 @@
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--text);font:14px/1.8 Vazirmatn,Tahoma,sans-serif;overflow:hidden}
 button,input,textarea{font:inherit;color:inherit}button{border:0;border-radius:12px;background:var(--acc);padding:7px 13px;cursor:pointer;touch-action:manipulation;transition:filter .12s,transform .12s}button:hover{filter:brightness(1.12)}button:active{transform:scale(.97)}button:disabled{opacity:.48;cursor:wait}button.secondary,.toolBtn,.refreshBtn{background:var(--card);border:1px solid var(--line);box-shadow:none}.dangerBtn,.deleteMsg,.dmDelete{background:#612d43!important;color:#ffdce4!important}
 input,textarea{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:15px;outline:none}input:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px #6d7cff22}:focus-visible{outline:2px solid var(--ok);outline-offset:2px}.hidden{display:none!important}
-.app{width:100%;height:100dvh;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr);overflow:hidden;border:0;border-radius:0;background:var(--bg);box-shadow:none}
+.app{width:100%;height:100dvh;min-height:0;display:block;overflow:hidden;border:0;border-radius:0;background:var(--bg)}
 aside,main{display:flex;flex-direction:column;min-height:0;min-width:0}aside{background:var(--side);border-left:1px solid var(--line);padding:0 12px 12px;gap:9px;overflow:auto}
 .brand{display:flex;align-items:center;gap:12px;padding:15px 7px 13px;border-bottom:1px solid var(--line)}.logo{width:42px;height:42px;flex:none;border-radius:14px;background:var(--acc);display:grid;place-items:center;color:white;font-size:24px;font-weight:900;box-shadow:none}.logo:after{display:none}.brand b{font-size:18px;letter-spacing:1px;font-weight:900}.brand small{display:block;color:var(--mut);font-size:9px;letter-spacing:1.6px}
 .online{display:flex;align-items:center;gap:8px;color:#b9f9e9;font-size:12px;background:#14352f;border:1px solid #28594f;border-radius:12px;padding:7px 10px;width:100%}.dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--ok);box-shadow:0 0 9px #43d9ad66}
@@ -19,8 +19,8 @@ aside,main{display:flex;flex-direction:column;min-height:0;min-width:0}aside{bac
 .onlineTitle{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:8px}.onlineTitle b{background:#14352f;color:var(--ok);border-radius:20px;padding:0 9px}.onlineUsers{display:flex;flex-wrap:wrap;gap:6px}.onlineUser{font-size:11px;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:4px 8px;display:flex;align-items:center;gap:6px}
 .warning{margin-top:auto;color:#aab7cf;background:#151e30;border:1px solid var(--line);border-radius:12px;padding:9px;font-size:10px;line-height:1.8}.socialCard{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.dmContacts{display:flex;flex-direction:column;gap:7px;margin-top:7px;max-height:260px;overflow:auto}.dmContact{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:8px}.dmContactMain{flex:1;min-width:0;text-align:right;background:transparent;box-shadow:none;padding:4px 7px}.dmContactMain small{display:block;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}.dmContactRemove{font-size:10px;padding:4px 7px;background:#612d43}
 .requestItem{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:11px}.requestActions{display:flex;gap:4px}.requestActions button{font-size:10px;padding:3px 8px}
-main{background:var(--bg);position:relative}
-.settingsPanel{position:absolute;inset:67px 0 0;z-index:5;overflow:auto;padding:clamp(16px,3vw,34px);background:linear-gradient(145deg,#111d34,#0b1120 65%);display:flex;flex-direction:column;gap:14px}.settingsPanel.hidden{display:none!important}.settingsHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 14px;border-bottom:1px solid var(--line)}.settingsHead b{font-size:20px}.settingsPanel>.card{width:min(100%,760px);align-self:center;background:#14213a;border:1px solid #344565;border-radius:20px;padding:20px}.settingsPanel .profileTools{gap:12px}.settingsPanel .avatarPreview{width:72px;height:72px;border:2px solid #6d7cff}.settingsPanel input[type=file]{padding:12px;background:#0b1427}.settingsPanel textarea{min-height:110px}.settingsPanel .actions button,.settingsPanel .profileActions button{min-height:44px}.settingsPanel #userLabel{display:block;font-size:20px;margin-top:5px}.settingsPanel #logout{min-height:44px}.settingsPanel #authCard{display:none!important}
+main{background:var(--bg);position:relative;height:100dvh;width:100%;}
+.settingsPanel{position:absolute;inset:67px 0 0;z-index:5;overflow:auto;padding:clamp(16px,3vw,34px);background:linear-gradient(145deg,#111d34,#0b1120 65%);display:flex;flex-direction:column;gap:14px}.settingsPanel.hidden{display:none!important}.settingsHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 14px;border-bottom:1px solid var(--line)}.settingsHead b{font-size:20px}.settingsPanel>.card{width:min(100%,900px);align-self:center;background:#14213a;border:1px solid #344565;border-radius:20px;padding:20px}.settingsPanel .profileTools{gap:12px}.settingsPanel .avatarPreview{width:72px;height:72px;border:2px solid #6d7cff}.settingsPanel input[type=file]{padding:12px;background:#0b1427}.settingsPanel textarea{min-height:110px}.settingsPanel .actions button,.settingsPanel .profileActions button{min-height:44px}.settingsPanel #userLabel{display:block;font-size:20px;margin-top:5px}.settingsPanel #logout{min-height:44px}.settingsPanel #authCard{display:none!important}
  #messages,.dmMessages{padding:clamp(22px,3.5vw,36px);gap:16px}.bubble,.dmBubble{max-width:min(92%,980px);padding:15px 19px;border-radius:20px 20px 20px 6px}.body{font-size:15px;line-height:2}.meta{font-size:12px}.dmBubble audio{width:min(320px,100%);height:42px}
 .top{min-height:67px;padding:10px 18px;background:var(--side);border:0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.top h1{font-size:16px;margin:0;font-weight:700;letter-spacing:0}.top p{margin:0;color:var(--mut);font-size:11px}.tabs{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.tabs input{width:min(190px,24vw);font-size:12px;padding:7px 10px}.tabs button{font-size:11px;padding:7px 11px}
 #messages,.dmMessages{flex:1;min-height:0;overflow:auto;padding:22px clamp(14px,3vw,34px);display:flex;flex-direction:column;gap:13px;background:var(--bg)}.empty,.dmHint{margin:auto;color:var(--mut);text-align:center;padding:22px;font-size:13px}
@@ -28,38 +28,12 @@ main{background:var(--bg);position:relative}
 .dmLayout,.socialPanel{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}.dmHeader{padding:10px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:var(--side)}.dmHeader img{width:40px;height:40px;object-fit:cover;border-radius:50%;background:var(--card)}.dmHeader b{font-size:13px}.dmHeader .refreshBtn{margin-right:auto}.dmBubble img{display:block;width:230px;max-width:100%;max-height:280px;object-fit:cover;border-radius:10px}.dmBubble audio{max-width:100%;width:230px}
 .dmMediaTools{padding:8px 12px;display:flex;gap:7px;border-top:1px solid var(--line);background:var(--side)}.dmMediaTools input[type=file]{display:none}.dmComposer,.composer{display:flex;gap:8px;padding:10px 12px;background:var(--side);border-top:1px solid var(--line);align-items:center}.dmComposer input,.composer input{flex:1;min-width:0}.dmComposer button,.composer button{min-width:76px}.stickerbar{display:flex;gap:5px;padding:7px 12px 0;background:var(--side);overflow:auto}.sticker{background:var(--card);border:1px solid var(--line);padding:2px 10px;font-size:17px}
 .socialPanel .dmMessages{background:var(--bg)}.savedItem{width:min(100%,700px);align-self:center;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:8px;overflow-wrap:anywhere}#toast{position:fixed;z-index:20;bottom:22px;left:50%;transform:translateX(-50%);background:#eef2fb;color:#101828;border-radius:12px;padding:8px 16px;max-width:90%;box-shadow:0 8px 28px #0008}
-@media(max-width:850px){.app{grid-template-columns:250px minmax(0,1fr)}aside{padding:0 9px 9px}.top{align-items:flex-start;flex-direction:column}.tabs{width:100%}.tabs input{flex:1;width:100%}}
+@media(max-width:850px){.top{align-items:flex-start;flex-direction:column}.tabs{width:100%}.tabs input{flex:1;width:100%}}
 @media(max-width:650px){.settingsPanel{inset:0;padding:14px}.settingsPanel>.card{padding:14px}.settingsHead b{font-size:17px}body{overflow:hidden}.app{display:flex;flex-direction:column}aside{width:100%;height:24dvh;min-height:145px;border-left:0;border-bottom:1px solid var(--line);gap:6px;overflow:auto}main{flex:1;min-height:0}.brand{padding:8px 5px}.intro,.onlineCard,.warning{display:none}#authCard{padding:8px}#userCard,#profileCard{padding:14px}.top{min-height:auto;padding:8px 10px;gap:6px}.top h1{font-size:14px}.top p{display:none}.tabs button{padding:5px 8px}.tabs input{font-size:12px}.card{padding:9px}.dmContacts{max-height:65px}#messages,.dmMessages{padding:14px}.bubble,.dmBubble{max-width:94%;padding:11px 14px}.body{font-size:14px}.composer,.dmComposer{padding:8px}.composer button,.dmComposer button{min-width:62px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body><div class="app">
-<aside>
- <div class="brand"><div class="logo">N</div><div><b>NOVA CHAT</b><small>CONNECT • SHARE • CHAT</small></div></div>
- <div class="online"><span class="dot"></span> اتاق گفت‌وگوی عمومی</div>
- <div class="intro"><h2>دنیای گفت‌وگو، یک‌جا.</h2><p class="muted">به جمع NOVA خوش آمدی! یک نام کاربری انتخاب کن و گفت‌وگو را شروع کن.</p></div>
- <section class="card" id="authCard">
-  <label>حساب NOVA</label>
-  <input id="displayName" type="text" maxlength="20" placeholder="نام کاربری یا ایمیل حساب" autocomplete="username">
-  <input id="password" type="password" minlength="8" placeholder="رمز عبور (حداقل ۸ حرف)" autocomplete="current-password" style="margin-top:8px">
-  <div class="actions"><button id="signup">ساخت حساب</button><button id="login" class="secondary">ورود</button></div>
-  <div class="status" id="status">نام کاربری و رمز عبور انتخاب کن.</div>
-</section>
-<section class="card hidden" id="privateTools">
- <label>چت خصوصی</label>
- <div style="display:flex;gap:6px"><input id="peerName" maxlength="20" placeholder="نام کاربری مخاطب"><button id="openPrivate" class="toolBtn">شروع</button></div>
- <div class="status" id="privateStatus">نام کاربری دقیق مخاطب را وارد کن.</div>
- <div id="requestArea" class="status"></div>
- <section class="socialCard">
-  <label>پیام‌های ذخیره‌شده</label><button id="openSaved" type="button" class="secondary toolBtn">⭐ پیام‌های ذخیره‌شده</button>
- </section>
- 
- <div id="incomingRequests" class="status">درخواست‌های پیام در اینجا نمایش داده می‌شوند.</div>
-  <div class="socialCard"><label>گفتگوهای قبلی</label><div class="muted">گفتگوها باقی می‌مانند؛ حذف از فهرست، پیام‌ها را پاک نمی‌کند.</div><div id="dmContacts" class="dmContacts"><div class="muted">هنوز گفتگویی نیست.</div></div></div>
-</section>
 
-<section class="card onlineCard"><div class="onlineTitle"><span>اعضای آنلاین</span><b id="onlineCount">۰</b></div><div id="onlineUsers" class="onlineUsers"><span class="muted">در حال دریافت...</span></div></section>
- <div class="warning">🔒 رمز عبور خود را با هیچ‌کس به اشتراک نگذار.  از نام مستعار استفاده کن و اطلاعات شخصی یا رمزهایت را در پیام‌ها ننویس.</div>
-</aside>
 <main><header class="top"><div><h1 id="roomTitle">گفت‌وگوی عمومی</h1><p id="roomSubtitle">با همه در ارتباط باش؛ زنده و آنلاین</p></div><div class="tabs"><input id="messageSearch" type="search" placeholder="جست‌وجو در پیام‌ها..." aria-label="جست‌وجو در پیام‌ها"><button id="publicTab">عمومی</button><button id="privateTab" class="secondary">خصوصی</button><button id="savedTab" class="secondary">ذخیره‌ها</button><button id="settingsTab" class="secondary">⚙ تنظیمات</button><button id="refreshPublic" class="refreshBtn" type="button">⟳</button></div></header>
 <section id="settingsPanel" class="settingsPanel hidden"><div class="settingsHead"><div><b>تنظیمات حساب</b><div class="muted">مدیریت حساب و پروفایل NOVA</div></div><button type="button" class="secondary" id="closeSettings">✕ بستن</button></div><section class="card hidden" id="userCard"><div class="muted">حساب واردشده</div><b id="userLabel"></b><div class="actions"><button id="logout" class="secondary">خروج از حساب</button></div></section>
 
@@ -72,12 +46,22 @@ main{background:var(--bg);position:relative}
   <div class="status" id="profileStatus"></div>
  </div>
 </section>
+
+<section class="card" id="authCard">
+  <label>حساب NOVA</label>
+  <input id="displayName" type="text" maxlength="20" placeholder="نام کاربری یا ایمیل حساب" autocomplete="username">
+  <input id="password" type="password" minlength="8" placeholder="رمز عبور (حداقل ۸ حرف)" autocomplete="current-password" style="margin-top:8px">
+  <div class="actions"><button id="signup">ساخت حساب</button><button id="login" class="secondary">ورود</button></div>
+  <div class="status" id="status">نام کاربری و رمز عبور انتخاب کن.</div>
+</section>
+
+
 </section>
 <section id="messages"><div class="empty">به NOVA CHAT خوش آمدی<br>اولین پیام این جمع را تو بفرست!</div></section>
 
 <section id="dmPanel" class="dmLayout hidden">
  <div class="dmHeader"><img id="peerAvatar" alt=""><div style="flex:1"><b id="peerTitle">گفت‌وگوی خصوصی</b><div class="muted" id="peerBio"></div></div><button id="refreshDm" class="refreshBtn" type="button">⟳ رفرش</button></div>
- <div id="dmMessages" class="dmMessages"><div class="dmHint">برای شروع، نام کاربری مخاطب را در بخش کناری وارد کن.</div></div>
+ <div id="dmMessages" class="dmMessages"><div class="dmHint">برای شروع، نام کاربری مخاطب را در تنظیمات وارد کن.</div></div>
  <div class="dmMediaTools" id="dmMediaTools"><label><button type="button" class="secondary" id="pickImage">📷 عکس</button><input id="dmImage" type="file" accept="image/*"></label><button type="button" class="secondary" id="recordVoice">🎙️ ضبط ویس</button><button type="button" class="secondary hidden" id="stopVoice">توقف و ارسال</button></div>
  <form id="dmComposer" class="dmComposer"><input id="dmText" type="text" maxlength="1000" placeholder="پیام خصوصی..." disabled><button id="dmSend" disabled>ارسال</button></form>
 </section>
@@ -225,7 +209,7 @@ async function sendRequest(){
  $('settingsTab').onclick=()=>{$('settingsPanel').classList.remove('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');$('roomTitle').textContent='تنظیمات';$('roomSubtitle').textContent='حساب و پروفایل خودت را مدیریت کن';};
  $('closeSettings').onclick=()=>{$('settingsPanel').classList.add('hidden');$('publicTab').click();};
  $('publicTab').onclick=()=>{$('settingsPanel').classList.add('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.remove('hidden');$('stickerbar').classList.remove('hidden');$('composer').classList.remove('hidden');$('roomTitle').textContent='گفت‌وگوی عمومی';$('roomSubtitle').textContent='با همه در ارتباط باش؛ زنده و آنلاین';};
- $('privateTab').onclick=()=>{$('settingsPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');$('dmPanel').classList.remove('hidden');$('privateTools').classList.remove('hidden');$('roomTitle').textContent='چت خصوصی';$('roomSubtitle').textContent=activePeer?'گفتگو با '+activePeer.username:'برای شروع، نام کاربری مخاطب را وارد کن';if(!activePeer){$('dmMessages').innerHTML='<div class="dmHint">از بخش «چت خصوصی» در پنل کناری، نام کاربری مخاطب را وارد کن و دکمه شروع را بزن.</div>';$('dmText').disabled=true;$('dmSend').disabled=true;$('privateStatus').textContent='هنوز مخاطبی انتخاب نکردی.';}else{$('dmText').disabled=true;$('dmSend').disabled=true;refreshRequestState();}};
+ $('privateTab').onclick=()=>{$('settingsPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');$('dmPanel').classList.remove('hidden');$('privateTools').classList.remove('hidden');$('roomTitle').textContent='چت خصوصی';$('roomSubtitle').textContent=activePeer?'گفتگو با '+activePeer.username:'برای شروع، نام کاربری مخاطب را وارد کن';if(!activePeer){$('dmMessages').innerHTML='<div class="dmHint">از بخش «تنظیمات»، نام کاربری مخاطب را وارد کن و دکمه شروع را بزن.</div>';$('dmText').disabled=true;$('dmSend').disabled=true;$('privateStatus').textContent='هنوز مخاطبی انتخاب نکردی.';}else{$('dmText').disabled=true;$('dmSend').disabled=true;refreshRequestState();}};
  $('pickImage').onclick=()=>$('dmImage').click();
  $('dmImage').onchange=async e=>{const file=e.target.files?.[0];if(file){if(!/^image\/(jpeg|png|webp)$/.test(file.type)){$('privateStatus').textContent='فقط عکس JPG، PNG یا WebP انتخاب کن.';e.target.value='';return;}const ok=await sendPrivate('',file,'image');if(ok)e.target.value='';}};
  $('dmComposer').onsubmit=async e=>{e.preventDefault();const t=$('dmText').value.trim();if(!t)return;$('dmSend').disabled=true;try{if(await sendPrivate(t))$('dmText').value='';}finally{$('dmSend').disabled=false;}};
