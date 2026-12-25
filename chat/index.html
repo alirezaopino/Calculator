@@ -664,8 +664,9 @@ async function sendRequest(){
   bar.replaceChildren();
   for(const token of tokens){
    const btn=document.createElement('button');btn.type='button';btn.className='novaTravelButton';btn.dataset.novaTravel=token;
-   btn.textContent='✈ سفر';btn.title='رفتن به گروه، کانال یا گفت‌وگوی این کاربر';
-   btn.style.cssText='display:inline-flex!important;align-items:center;justify-content:center;min-height:34px;border:1px solid #4b8fc5;border-radius:10px;padding:5px 14px;background:#173d5e;color:#e3f3ff;font:700 12px Vazirmatn,Tahoma,sans-serif;cursor:pointer;visibility:visible!important;opacity:1!important;';
+   btn.textContent='✈ سفر به گفتگو';btn.title='بازکردن گفت‌وگوی @'+token+' و ارسال پیام';
+   btn.setAttribute('aria-label','بازکردن گفت‌وگوی خصوصی با '+token);
+   btn.style.cssText='display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:40px;border:1px solid #3d9ee0;border-radius:13px;padding:7px 17px;background:linear-gradient(135deg,#17649a,#344fc0);color:#fff;font:800 12px Vazirmatn,Tahoma,sans-serif;cursor:pointer;box-shadow:0 5px 16px #167ac533;visibility:visible!important;opacity:1!important;';
    bar.appendChild(btn);
   }
  }
@@ -686,8 +687,18 @@ async function sendRequest(){
    const {data:p,error:profileError}=await db.from('profiles').select('id,username,bio,avatar_path').ilike('username',code).maybeSingle();
    if(profileError)throw profileError;
    if(p){
-    hideMainViews();await activatePeer(p);
-    say('گفت‌وگوی '+p.username+' باز شد. اگر دریافت درخواست را فعال کرده باشد، باید درخواست بفرستی.');
+    if(p.id===user.id){say('این نام کاربری متعلق به حساب خودت است.');return;}
+    hideMainViews();
+    await activatePeer(p);
+    // Bring the conversation and message box into immediate reach after travelling.
+    $('dmPanel').classList.remove('hidden');
+    const composer=$('dmComposer'),field=$('dmText');
+    if(!composer.classList.contains('hidden')&&!field.disabled){
+     requestAnimationFrame(()=>{field.focus({preventScroll:true});composer.scrollIntoView({block:'end',behavior:'smooth'});});
+     say('گفت‌وگوی @'+p.username+' باز شد؛ پیام خودت را پایین صفحه بنویس و ارسال کن.');
+    }else{
+     say('گفت‌وگوی @'+p.username+' باز شد. برای شروع، دکمه «ارسال درخواست پیام» را بزن؛ بعد از تأیید می‌توانی پیام بدهی.');
+    }
     return;
    }
    // If it is not a username, try it as a group/channel invite code.
