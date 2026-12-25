@@ -194,3 +194,50 @@ create policy "nova members send permitted space messages" on public.nova_space_
  );
 grant update on public.nova_spaces to authenticated;
 notify pgrst,'reload schema';
+
+
+-- NOVA private-message privacy: direct messages are open by default.
+-- Users can opt into request-only mode from account settings.
+create table if not exists public.dm_preferences (
+ user_id uuid primary key references auth.users(id) on delete cascade,
+ require_request boolean not null default false,
+ updated_at timestamptz not null default now()
+);
+alter table public.dm_preferences enable row level security;
+drop policy if exists "authenticated users can read dm privacy preferences" on public.dm_preferences;
+create policy "authenticated users can read dm privacy preferences" on public.dm_preferences
+ for select to authenticated using (true);
+drop policy if exists "users manage own dm privacy preference" on public.dm_preferences;
+create policy "users manage own dm privacy preference" on public.dm_preferences
+ for all to authenticated using (user_id=auth.uid()) with check (user_id=auth.uid());
+grant select,insert,update,delete on public.dm_preferences to authenticated;
+
+drop policy if exists "nova open dm insert when recipient allows" on public.private_messages;
+create policy "nova open dm insert when recipient allows" on public.private_messages
+ for insert to authenticated with check (
+  sender_id=auth.uid()
+  and (
+   not exists(select 1 from public.dm_preferences p where p.user_id=receiver_id and p.require_request=true)
+   or exists(
+    select 1 from public.dm_requests r
+    where r.status='accepted'
+    and ((r.requester_id=sender_id and r.recipient_id=receiver_id)
+      or (r.requester_id=receiver_id and r.recipient_id=sender_id))
+   )
+  )
+ );
+drop policy if exists "nova open dm read when recipient allows" on public.private_messages;
+create policy "nova open dm read when recipient allows" on public.private_messages
+ for select to authenticated using (
+  (sender_id=auth.uid() or receiver_id=auth.uid())
+  and (
+   not exists(select 1 from public.dm_preferences p where p.user_id=private_messages.receiver_id and p.require_request=true)
+   or exists(
+    select 1 from public.dm_requests r
+    where r.status='accepted'
+    and ((r.requester_id=private_messages.sender_id and r.recipient_id=private_messages.receiver_id)
+      or (r.requester_id=private_messages.receiver_id and r.recipient_id=private_messages.sender_id))
+   )
+  )
+ );
+notify pgrst,'reload schema';
