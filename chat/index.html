@@ -952,6 +952,28 @@ async function sendRequest(){
  document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.add('hidden');});
 })();
 </script>
+
+<style>
+/* NOVA settings interaction repair */
+#settingsPanel{z-index:30;pointer-events:auto;isolation:isolate}
+#settingsPanel button,#settingsPanel input,#settingsPanel textarea{pointer-events:auto;touch-action:manipulation}
+#settingsPanel .settingsHead{position:sticky;top:-14px;z-index:2;background:#0e2035;padding:12px 4px}
+</style>
+<script>
+/* Keep settings navigation responsive on touch devices */
+(()=> {
+ const panel=document.getElementById('settingsPanel');
+ const open=document.getElementById('settingsTab');
+ const close=document.getElementById('closeSettings');
+ if(open&&panel){
+  open.addEventListener('click',()=>{panel.classList.remove('hidden');},{passive:true});
+ }
+ if(close&&panel){
+  close.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();panel.classList.add('hidden');},{passive:false});
+ }
+})();
+</script>
+
 </body></html>
 <!-- NOVA CHAT: trigger a fresh GitHub Pages build -->
 
