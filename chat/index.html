@@ -166,10 +166,24 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
  #spacesPanel .spacesList{max-height:100px;overflow:auto}
 }
 
-</style></head>
+</style>
+<style>
+.novaRulesModal{position:fixed;z-index:1000;inset:0;background:#020916d9;backdrop-filter:blur(12px);display:grid;place-items:center;padding:16px;overflow:auto}
+.novaRulesModal.hidden{display:none!important}
+.novaRulesCard{width:min(100%,620px);max-height:min(90dvh,850px);overflow:auto;background:linear-gradient(145deg,#132d45,#0b1929);border:1px solid #34739a;border-radius:22px;padding:clamp(17px,4vw,27px);box-shadow:0 24px 80px #0009;color:#edf7ff}
+.novaRulesHead{display:flex;align-items:center;gap:12px;border-bottom:1px solid #2a4962;padding-bottom:15px}
+.novaRulesHead>div{flex:1}.novaRulesHead b{display:block;font-size:19px;letter-spacing:1px}.novaRulesHead small{color:#8fb4ce}
+.novaBotIcon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#174b6d;font-size:25px}
+.novaRulesCard h3{font-size:15px;color:#67ceff;margin:20px 0 8px}
+.novaRulesCard li{padding:4px 0;line-height:1.9;color:#d9e8f4}
+.novaRulesNotice{padding:12px;border-radius:13px;background:#102d40;border:1px solid #2c6684;color:#ccecff;font-size:12px;line-height:2}
+.novaRulesFoot{text-align:center;border-top:1px solid #29465e;margin-top:18px;padding-top:13px;color:#7fcaff;font-size:11px}
+#rulesTab{border-color:#347ba0;background:linear-gradient(120deg,#123b55,#173a60);white-space:nowrap}
+</style>
+</head>
 <body><div class="app">
 
-<main><header class="top"><div><h1 id="roomTitle">NOVA CHAT</h1><p id="roomSubtitle">با همه در ارتباط باش؛ زنده و آنلاین</p></div><div class="tabs"><input id="messageSearch" type="search" placeholder="⌕" aria-label="جست‌وجو در پیام‌ها"><button id="homeTab" class="secondary">خانه</button><button id="publicTab">عمومی</button><button id="privateTab" class="secondary">خصوصی</button><button id="spacesTab" class="secondary">گروه‌ها و کانال‌ها</button><button id="savedTab" class="secondary">ذخیره‌ها</button><button id="settingsTab" class="secondary">⚙ تنظیمات</button><button id="accountAccess" class="secondary" type="button">ثبت‌نام / ورود</button></div></header>
+<main><header class="top"><div><h1 id="roomTitle">NOVA CHAT</h1><p id="roomSubtitle">با همه در ارتباط باش؛ زنده و آنلاین</p></div><div class="tabs"><input id="messageSearch" type="search" placeholder="⌕" aria-label="جست‌وجو در پیام‌ها"><button id="homeTab" class="secondary">خانه</button><button id="publicTab">عمومی</button><button id="privateTab" class="secondary">خصوصی</button><button id="spacesTab" class="secondary">گروه‌ها و کانال‌ها</button><button id="savedTab" class="secondary">ذخیره‌ها</button><button id="settingsTab" class="secondary">⚙ تنظیمات</button><button id="rulesTab" class="secondary" type="button">🛡 قوانین و ربات</button><button id="accountAccess" class="secondary" type="button">ثبت‌نام / ورود</button></div></header>
 <section id="inboxPanel" class="inboxPanel">
  <button type="button" id="inboxAccountAccess" class="inboxRow" style="border:1px solid var(--acc);margin-bottom:14px"><span class="inboxAvatar publicAvatar">＋</span><span class="inboxDetails"><b>ثبت‌نام یا ورود به NOVA</b><small>برای ساخت حساب یا ورود، اینجا بزن</small></span><span class="inboxTime">حساب</span></button>
  <div class="inboxHeading"><b>گفتگوها</b><span>پیام‌های اخیر و اتاق عمومی</span></div>
@@ -241,6 +255,29 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
 
 <div class="stickerbar hidden" id="stickerbar"><button type="button" class="sticker" data-sticker="😂">😂</button><button type="button" class="sticker" data-sticker="❤️">❤️</button><button type="button" class="sticker" data-sticker="🔥">🔥</button><button type="button" class="sticker" data-sticker="👍">👍</button><button type="button" class="sticker" data-sticker="🎉">🎉</button><button type="button" class="sticker" data-sticker="😎">😎</button><button type="button" class="sticker" data-sticker="🥳">🥳</button></div>
 <div id="replyPreview" class="replyPreview hidden"><span id="replyPreviewText"></span><button type="button" data-cancel-reply="public">✕</button></div><form class="composer hidden" id="composer"><input id="message" maxlength="1000" placeholder="پیامت را اینجا بنویس..." disabled><button id="send" disabled>ارسال ↗</button></form>
+
+<section id="novaRulesModal" class="novaRulesModal hidden" role="dialog" aria-modal="true" aria-labelledby="novaRulesTitle">
+ <div class="novaRulesCard">
+  <div class="novaRulesHead"><span class="novaBotIcon">🤖</span><div><b id="novaRulesTitle">NOVA GUARD</b><small>ربات خودکار مدیریت و ضداسپم</small></div><button type="button" id="closeNovaRules" class="secondary">✕</button></div>
+  <p class="novaRulesNotice">این ربات به‌صورت خودکار در گفت‌وگوی عمومی، خصوصی و گروه‌ها/کانال‌ها محدودیت ضداسپم اعمال می‌کند. پیام خصوصی برای مالک یا مدیر قابل مشاهده نمی‌شود؛ بررسی ضداسپم فقط خودکار است و متن پیام‌ها در گزارش جداگانه ذخیره نمی‌شود.</p>
+  <h3>📜 قوانین NOVA CHAT</h3>
+  <ol>
+   <li>ارسال اسپم، پیام‌های تکراری و پشت‌سرهم ممنوع است.</li>
+   <li>تبلیغات ناخواسته، لینک‌های مشکوک و مزاحمت برای اعضا ممنوع است.</li>
+   <li>توهین، تهدید، آزار و جعل هویت دیگران ممنوع است.</li>
+   <li>انتشار اطلاعات خصوصی دیگران بدون اجازه ممنوع است.</li>
+   <li>به اعضا، مدیران و قوانین هر گروه احترام بگذارید.</li>
+   <li>ارسال محتوای غیرقانونی یا آسیب‌زا ممنوع است.</li>
+  </ol>
+  <h3>⚖️ برخورد خودکار ربات</h3>
+  <ul>
+   <li>بیش از ۵ پیام در ۱۰ ثانیه: پیام بعدی رد می‌شود و باید ۱۰ ثانیه صبر کنید.</li>
+   <li>ارسال متن یکسان برای بار چهارم در یک دقیقه: پیام رد می‌شود و محدودیت تکرار تا پایان بازه ۶۰ ثانیه‌ای ادامه دارد.</li>
+   <li>این نسخه محدودیت ضداسپم دارد؛ محرومیت دائمی یا جریمه حساب به‌صورت خودکار اعمال نمی‌کند.</li>
+  </ul>
+  <div class="novaRulesFoot">NOVA GUARD · محافظت خودکار از فضای گفت‌وگو</div>
+ </div>
+</section>
 </main></div>
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -610,6 +647,20 @@ async function sendRequest(){
  const {data:{session}}=await db.auth.getSession();if(session?.user?.is_anonymous){pendingAnon=session.user;show(null);$('displayName').value=session.user.user_metadata?.display_name||'';setStatus('برای تبدیل حساب مهمان قبلی به حساب دائمی، نام کاربری و رمزت را وارد کن.');}else if(session){try{await finishLogin(session.user);}catch(e){setStatus(e.message,true);}}else{show(null);setStatus('برای شروع حساب بساز یا وارد شو.');}
  $('composer').onsubmit=async e=>{e.preventDefault();const content=$('message').value.trim();if(!user||!content)return;const b=$('send');b.disabled=true;const old=b.textContent;b.textContent='...';try{if(await sendContent(content))$('message').value='';}finally{b.disabled=false;b.textContent=old;}};
 }catch(e){setStatus('راه‌اندازی چت ناموفق بود: '+(e?.message||'اتصال برقرار نشد.'),true);}
+</script>
+
+<script>
+/* NOVA_RULES_UI_V1 */
+(()=>{
+ const open=document.getElementById('rulesTab');
+ const modal=document.getElementById('novaRulesModal');
+ const close=document.getElementById('closeNovaRules');
+ if(!open||!modal||!close)return;
+ open.addEventListener('click',()=>modal.classList.remove('hidden'));
+ close.addEventListener('click',()=>modal.classList.add('hidden'));
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('hidden');});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.add('hidden');});
+})();
 </script>
 </body></html>
 <!-- NOVA CHAT: trigger a fresh GitHub Pages build -->
