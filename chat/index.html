@@ -309,7 +309,7 @@ try{
  async function load(){const {data,error}=await db.from('messages').select('*').order('created_at',{ascending:true}).limit(100);if(error){setStatus('خطای دریافت پیام‌ها: '+error.message,true);return;}$('messages').innerHTML='';if(!data.length)$('messages').innerHTML='<div class="empty">هنوز پیامی نیست؛ اولین پیام را بفرست ✦</div>';data.forEach(add);}
  async function renderOnline(){if(!live)return;const state=live.presenceState();const ids=[...new Set(Object.values(state).flat().map(x=>x.user_id).filter(Boolean))];onlineIds=ids;$('onlineCount').textContent=String(ids.length);if(!ids.length){$('onlineUsers').innerHTML='<span class="muted">فعلاً کسی آنلاین نیست.</span>';return;}const {data}=await db.from('profiles').select('id,username').in('id',ids);const rows=data||[];$('onlineUsers').innerHTML=rows.map(p=>'<div class="onlineUser"><span class="dot"></span>'+esc(p.username)+(p.id===user?.id?' (شما)':'')+'</div>').join('')||'<span class="muted">در حال نمایش اعضا...</span>';}
  async function startChat(){if(live)await db.removeChannel(live);await load();live=db.channel('nova-online',{config:{presence:{key:user.id}}}).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>add(p.new)).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>{const el=$('messages').querySelector('[data-id="'+p.old.id+'"]');if(el)el.remove();}).on('presence',{event:'sync'},renderOnline).subscribe(async status=>{if(status==='SUBSCRIBED'){await live.track({user_id:user.id});await renderOnline();}});}
- async function finishLogin(u){user=u;const {data:profile,error}=await db.from('profiles').select('username').eq('id',u.id).single();if(error||!profile){await db.auth.signOut();user=null;show(null);throw new Error('پروفایل حساب پیدا نشد. اگر حساب قدیمی ناشناس داری، باید حساب جدید بسازی.');}username=profile.username;const {data:ownerRow}=await db.from('nova_app_owners').select('user_id').eq('user_id',u.id).maybeSingle();isNovaOwner=!!ownerRow;show(u);await loadRequests();$('profileCard').classList.remove('hidden');$('privateTools').classList.remove('hidden');setStatus('خوش آمدی، '+username+'!');await loadMyProfile();await startChat();await loadDmContacts();await loadSpaces();if(requestChannel)await db.removeChannel(requestChannel);requestChannel=db.channel('nova-requests-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'dm_requests',filter:'recipient_id=eq.'+user.id},()=>loadRequests()).subscribe();}
+ async function finishLogin(u){user=u;const {data:profile,error}=await db.from('profiles').select('username').eq('id',u.id).single();if(error||!profile){await db.auth.signOut();user=null;show(null);throw new Error('پروفایل حساب پیدا نشد. اگر حساب قدیمی ناشناس داری، باید حساب جدید بسازی.');}username=profile.username;const {data:ownerRow}=await db.from('nova_app_owners').select('user_id').eq('user_id',u.id).maybeSingle();isNovaOwner=!!ownerRow;show(u);await loadRequests();$('profileCard').classList.remove('hidden');$('privateTools').classList.remove('hidden');setStatus('خوش آمدی، '+username+'!');await loadMyProfile();await startChat();await loadDmContacts();await loadSpaces();await restoreLastSpace();if(requestChannel)await db.removeChannel(requestChannel);requestChannel=db.channel('nova-requests-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'dm_requests',filter:'recipient_id=eq.'+user.id},()=>loadRequests()).subscribe();}
  async function createAccount(){
   const name=$('displayName').value.trim(),pass=$('password').value;
   if(!USER_RE.test(name)){setStatus('نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد.',true);return;}
@@ -577,8 +577,29 @@ async function sendRequest(){
    spaceStatus('عضویت ثبت شد؛ این فضا در بخش «فضای من» ذخیره شد و دفعه بعد هم در همین فهرست می‌بینی.');
   }finally{joiningSpace=false;$('joinSpace').disabled=false;}
  }
+ async function restoreLastSpace(){
+  if(!user)return;
+  let lastId=null;
+  try{lastId=localStorage.getItem('nova_last_space_'+user.id);}catch(e){}
+  if(!lastId)return;
+  const {data:membership,error:membershipError}=await db.from('nova_space_members').select('space_id').eq('user_id',user.id).eq('space_id',lastId).maybeSingle();
+  if(membershipError){spaceStatus('بازیابی فضای قبلی ناموفق بود: '+membershipError.message);return;}
+  if(!membership){
+   try{localStorage.removeItem('nova_last_space_'+user.id);}catch(e){}
+   return;
+  }
+  const {data:sp,error}=await db.from('nova_spaces').select('*').eq('id',lastId).single();
+  if(error||!sp){spaceStatus('فضای قبلی پیدا نشد؛ فهرست عضویت‌ها را بررسی کن.');return;}
+  hideMainViews();
+  $('spacesPanel').classList.remove('hidden');
+  $('roomTitle').textContent='گروه‌ها و کانال‌ها';
+  $('roomSubtitle').textContent='فضای قبلی تو بازیابی شد';
+  await openSpace(sp);
+ }
  async function openSpace(sp){
-  activeSpace=sp;$('spaceWelcome').classList.add('hidden');$('spaceChatHead').classList.remove('hidden');$('spaceMessages').classList.remove('hidden');
+  activeSpace=sp;
+  try{localStorage.setItem('nova_last_space_'+user.id,sp.id);}catch(e){console.warn('NOVA: ذخیره فضای اخیر ممکن نشد',e);}
+  $('spaceWelcome').classList.add('hidden');$('spaceChatHead').classList.remove('hidden');$('spaceMessages').classList.remove('hidden');
   $('spaceChatName').textContent=sp.name;$('spaceChatInfo').textContent=sp.space_type==='group'?'گروه چندنفره':'کانال انتشار پیام';
   const canManage=!!(isNovaOwner||sp.owner_id===user?.id);
   $('spaceLockToggle').classList.toggle('hidden',!canManage||sp.space_type!=='group');
