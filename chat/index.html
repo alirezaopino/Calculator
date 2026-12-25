@@ -677,7 +677,15 @@ async function sendRequest(){
   if(!/^[A-Z0-9_]{3,20}$/.test(code)){say('کد گروه معتبر نیست.');return;}
   say('در حال بازکردن @'+code+' ...');
   try{
-   // First try to find the space directly; this also works for users who already joined.
+   // Usernames take priority: tapping @AlirezaOP should open the private chat directly.
+   const {data:p,error:profileError}=await db.from('profiles').select('id,username,bio,avatar_path').ilike('username',code).maybeSingle();
+   if(profileError)throw profileError;
+   if(p){
+    hideMainViews();await activatePeer(p);
+    say('گفت‌وگوی '+p.username+' باز شد. اگر دریافت درخواست را فعال کرده باشد، باید درخواست بفرستی.');
+    return;
+   }
+   // If it is not a username, try it as a group/channel invite code.
    let {data:sp,error:findError}=await db.from('nova_spaces').select('*').ilike('invite_code',code).maybeSingle();
    if(findError)throw findError;
    if(sp){
@@ -699,9 +707,6 @@ async function sendRequest(){
     if(id){const result=await db.from('nova_spaces').select('*').eq('id',id).single();if(result.error)throw result.error;
      hideMainViews();$('spacesPanel').classList.remove('hidden');$('roomTitle').textContent='گروه‌ها و کانال‌ها';$('roomSubtitle').textContent='بازشده از پیام‌های ذخیره‌شده';await loadSpaces();await openSpace(result.data);say('عضویت انجام شد و فضا باز شد.');return;}
    }
-   const {data:p,error:profileError}=await db.from('profiles').select('id,username,bio,avatar_path').ilike('username',code).maybeSingle();
-   if(profileError)throw profileError;
-   if(p){hideMainViews();$('dmPanel').classList.remove('hidden');await activatePeer(p);say('گفت‌وگوی کاربر باز شد.');return;}
    if(joinError)throw joinError;
    say('گروه یا کانالی با این کد پیدا نشد. کد دعوت را دقیق بررسی کن.');
   }catch(err){say('بازکردن @'+code+' ناموفق بود: '+(err?.message||'خطای نامشخص'));}
