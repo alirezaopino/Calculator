@@ -515,11 +515,19 @@ async function sendRequest(){
 
  // Saved messages: text, voice, likes and clickable @mentions
  function appendNovaTravelActions(container,text){
-  const value=String(text||''),tokens=[...new Set([...value.matchAll(/@([A-Za-z0-9_]{3,20})/g)].map(x=>x[1]))];
-  if(!tokens.length)return;
-  const bar=document.createElement('div');bar.className='novaTravelActions';bar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;';
-  for(const token of tokens){const btn=document.createElement('button');btn.type='button';btn.className='novaTravelButton';btn.dataset.novaTravel=token;btn.textContent='✈ سفر';btn.title='رفتن به گروه، کانال یا گفت‌وگوی این کاربر';btn.style.cssText='border:1px solid #37618f;border-radius:9px;padding:5px 12px;background:#183454;color:#c5e1ff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;';bar.append(btn);}
-  container.append(bar);
+  const value=String(text||'');
+  const tokens=[...new Set([...value.matchAll(/@([A-Za-z0-9_]{3,20})/g)].map(x=>x[1]))];
+  if(!container||!tokens.length)return;
+  let bar=container.querySelector(':scope > .novaTravelActions');
+  if(!bar){bar=document.createElement('div');bar.className='novaTravelActions';container.appendChild(bar);}
+  bar.style.cssText='display:flex!important;flex-wrap:wrap;gap:7px;margin:10px 0 2px;padding:2px 0;visibility:visible!important;';
+  bar.replaceChildren();
+  for(const token of tokens){
+   const btn=document.createElement('button');btn.type='button';btn.className='novaTravelButton';btn.dataset.novaTravel=token;
+   btn.textContent='✈ سفر';btn.title='رفتن به گروه، کانال یا گفت‌وگوی این کاربر';
+   btn.style.cssText='display:inline-flex!important;align-items:center;justify-content:center;min-height:34px;border:1px solid #4b8fc5;border-radius:10px;padding:5px 14px;background:#173d5e;color:#e3f3ff;font:700 12px Vazirmatn,Tahoma,sans-serif;cursor:pointer;visibility:visible!important;opacity:1!important;';
+   bar.appendChild(btn);
+  }
  }
  function appendNovaMentions(node,text){
   const value=String(text||''),re=/@([A-Za-z0-9_]{3,20})/g;let last=0,m;
@@ -596,12 +604,11 @@ async function sendRequest(){
      if(file?.signedUrl){const audio=document.createElement('audio');audio.controls=true;audio.src=file.signedUrl;body.append(audio);}
      else body.textContent='ویس در دسترس نیست';
     }else appendNovaMentions(body,m.content);
-    appendNovaTravelActions(el,m.content);
     const meta=document.createElement('small');meta.className='muted';meta.textContent=(m.source_username||'پیام ذخیره‌شده')+' • '+new Date(m.created_at).toLocaleString('fa-IR');
     const actions=document.createElement('div');actions.className='savedActions';
     const like=document.createElement('button');like.type='button';like.dataset.savedLike=m.id;like.dataset.liked=String(!!m.is_liked);like.textContent=m.is_liked?'❤️ پسندیدی':'♡ لایک';
     const del=document.createElement('button');del.type='button';del.className='dangerBtn';del.dataset.unsave=m.id;del.textContent='حذف';
-    actions.append(like,del);el.append(body,meta,actions);box.append(el);
+    actions.append(like,del);el.append(body,meta,actions);appendNovaTravelActions(el,m.content);box.append(el);
    }
    const ordered=rows.map(m=>box.querySelector('[data-savedid="'+m.id+'"]')).filter(Boolean);
    ordered.forEach(el=>box.append(el));
