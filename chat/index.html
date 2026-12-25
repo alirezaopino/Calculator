@@ -974,6 +974,37 @@ async function sendRequest(){
 })();
 </script>
 
+
+<style>
+/* NOVA universal mobile tap reliability */
+html,body,.app,main{touch-action:pan-y}
+button,[role="button"],label,.novaMention,.spaceListItem,.inboxRow{
+  pointer-events:auto!important;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+input,textarea,select{pointer-events:auto!important;touch-action:manipulation}
+button:disabled{pointer-events:none!important}
+.novaRulesModal.hidden,.settingsPanel.hidden{pointer-events:none!important}
+</style>
+<script>
+/* Normalize Android touch taps into one reliable click.
+   Prevent the browser's follow-up synthetic click to avoid double actions. */
+(()=>{
+ let lastTap=0;
+ document.addEventListener('pointerup',e=>{
+  if(e.pointerType!=='touch'||!e.isPrimary)return;
+  const target=e.target instanceof Element?e.target:null;
+  const control=target?.closest('button:not(:disabled),[role="button"],label,.novaMention');
+  if(!control||control.closest('[inert]'))return;
+  const now=Date.now();
+  if(now-lastTap<250)return;
+  lastTap=now;
+  e.preventDefault();
+  control.click();
+ },{capture:true,passive:false});
+})();
+</script>
 </body></html>
 <!-- NOVA CHAT: trigger a fresh GitHub Pages build -->
 
