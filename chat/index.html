@@ -763,7 +763,7 @@ async function sendRequest(){
  });
  $('savedMessages').addEventListener('click',async e=>{
   const mention=e.target.closest('[data-nova-mention]');
-  if(mention){e.preventDefault();e.stopPropagation();await openNovaMention(mention.dataset.novaMention);return;}
+  if(mention){e.preventDefault();e.stopPropagation();await openNovaMention(mention.dataset.novaMention,true);return;}
   const like=e.target.closest('[data-saved-like]');if(like){const next=like.dataset.liked!=='true';const {error}=await db.from('saved_messages').update({is_liked:next}).eq('id',like.dataset.savedLike).eq('user_id',user.id);if(error){$('savedStatus').textContent='برای فعال‌کردن لایک، فایل saved-messages-upgrade.sql را اجرا کن.';return;}like.dataset.liked=String(next);like.textContent=next?'❤️ پسندیدی':'♡ لایک';return;}
   const b=e.target.closest('[data-unsave]');if(!b)return;const {error}=await db.from('saved_messages').delete().eq('id',b.dataset.unsave).eq('user_id',user.id);if(!error)b.closest('.savedItem')?.remove();
  });
