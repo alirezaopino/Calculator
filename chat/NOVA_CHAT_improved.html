@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101828">
+<title>NOVA CHAT</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1120;--side:#101828;--card:#1a2438;--line:#26324a;--text:#eef2fb;--mut:#8e9cb8;--acc:#6d7cff;--mine:#3b47a8;--ok:#43d9ad;--bad:#ff7d8e;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:14px/1.8 Vazirmatn,Tahoma,sans-serif}
+.hide{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;border-radius:12px;background:var(--acc);padding:6px 14px;cursor:pointer;touch-action:manipulation;transition:transform .1s,filter .1s}
+button:hover{filter:brightness(1.12)}button:active{transform:scale(.95)}button:disabled{opacity:.5;cursor:wait}
+button.g{background:var(--card)}button.d{background:#6b2e45}
+:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+input,textarea{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:16px}
+#auth{height:100%;display:grid;place-content:center;gap:10px;width:min(360px,100%);margin:auto;padding:20px}
+#auth h1{margin:0;font-size:32px;letter-spacing:1px}
+#app{height:100dvh;display:grid;grid-template-columns:340px minmax(0,1fr);max-width:1280px;margin:auto}
+aside,main{display:flex;flex-direction:column;min-height:0}
+aside{background:var(--side);border-left:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+header,nav,form,.row{display:flex;align-items:center;gap:8px}
+header{padding:10px 12px;border-bottom:1px solid var(--line)}
+header .grow,.row .grow{flex:1;min-width:0}
+nav{padding:8px;gap:4px;border-top:1px solid var(--line);padding-bottom:max(8px,env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;font-size:12px;padding:6px 2px}nav button.on{background:var(--card)}
+.panel{flex:1;overflow:auto;padding:8px}
+.row{padding:9px;border-radius:14px;cursor:pointer;margin-bottom:3px}.row:hover,.row.on{background:var(--card)}
+.row small,header small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.av{width:42px;height:42px;flex:none;border-radius:50%;background:var(--mine) center/cover;display:grid;place-items:center;font-weight:700;position:relative}
+.av.live:after{content:"";position:absolute;bottom:0;left:0;width:11px;height:11px;border-radius:50%;background:var(--ok);border:2px solid var(--side)}
+.badge{background:var(--ok);color:#06241b;border-radius:20px;padding:0 7px;font-size:11px;font-weight:700}
+#msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:7px}
+.b{align-self:flex-start;max-width:min(80%,560px);background:var(--card);border-radius:16px 16px 16px 4px;padding:6px 12px;overflow-wrap:anywhere;white-space:pre-wrap;flex:none}
+.b.mine{align-self:flex-end;background:var(--mine);border-radius:16px 16px 4px 16px}
+.b small{display:block;color:#b4c0da;font-size:10px}.b img{display:block;width:240px;max-width:100%;min-height:90px;max-height:300px;object-fit:cover;border-radius:10px}.b audio{display:block;width:230px;max-width:100%}
+.acts{display:none;gap:5px;margin-top:5px}.b.open .acts{display:flex;flex-wrap:wrap}.acts button,.retry{font-size:11px;padding:2px 9px;background:#0005}
+.empty{margin:auto;color:var(--mut);text-align:center;padding:20px}
+#bar{border-top:1px solid var(--line);padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#stickers{display:flex;gap:4px;overflow:auto;margin-bottom:6px}#stickers button{background:var(--card);font-size:18px;padding:0 10px}
+#gate{text-align:center;padding:10px}
+#toast{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#eef2fb;color:#101828;border-radius:12px;padding:7px 16px;max-width:90%;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
+#back{display:none}
+@media(max-width:720px){#app{grid-template-columns:100%;grid-template-rows:100%}main,.chat aside{display:none}.chat main{display:flex;padding-top:env(safe-area-inset-top)}#back{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="toast" role="status"></div>
+<div id="auth">
+ <h1>NOVA CHAT</h1>
+ <div id="authMsg">در حال اتصال…</div>
+ <input id="name" maxlength="80" placeholder="نام کاربری یا ایمیل حساب" autocomplete="username" dir="auto">
+ <input id="pass" type="password" placeholder="رمز عبور (حداقل ۸ حرف)" autocomplete="current-password">
+ <button id="login">ورود</button><button id="signup" class="g">ساخت حساب</button>
+ <button id="retry" class="g hide">تلاش دوباره</button>
+</div>
+
+<div id="app" class="hide">
+<aside>
+ <header><b class="grow">NOVA CHAT</b><small id="count"></small></header>
+ <header id="findBar"><input id="find" type="search" placeholder="جست‌وجوی مخاطبان و گفتگوها" aria-label="جست‌وجوی مخاطبان و گفتگوها"></header>
+ <div class="panel" id="chats"></div>
+ <div class="panel hide" id="people"></div>
+ <div class="panel hide" id="saved"></div>
+ <div class="panel hide" id="me">
+  <div class="row"><div class="av" id="myAv"></div><b class="grow" id="myName"></b></div>
+  <p>عکس پروفایل <input id="avFile" type="file" accept="image/jpeg,image/png,image/webp"></p>
+  <textarea id="bio" maxlength="160" rows="3" placeholder="بیوگرافی"></textarea>
+  <p><button id="saveBio">ذخیره پروفایل</button> <button id="delAv" class="d">حذف عکس</button></p>
+  <p><button id="notify" class="g">فعال‌کردن اعلان‌ها</button> <button id="logout" class="d">خروج از حساب</button></p>
+  <small>رمز عبور و اطلاعات حساس را در پیام‌ها ننویس.</small>
+ </div>
+ <nav id="nav"><button data-tab="chats" class="on">💬 گفتگوها</button><button data-tab="people">🟢 آنلاین</button><button data-tab="saved">⭐ ذخیره‌ها</button><button data-tab="me">👤 پروفایل</button></nav>
+</aside>
+<main>
+ <header><button id="back" class="g" aria-label="بازگشت">›</button><div class="av" id="roomAv"></div><div class="grow"><b id="title"></b><small id="sub"></small></div><button id="searchBtn" class="g" aria-label="جست‌وجو در پیام‌ها">🔍</button><button id="refresh" class="g" aria-label="تازه‌سازی">⟳</button></header>
+ <header id="searchBar" class="hide"><input id="msgFind" type="search" placeholder="جست‌وجو در کل تاریخچه این گفتگو" aria-label="جست‌وجو در پیام‌ها"></header>
+ <div id="msgs"></div>
+ <div id="gate" class="hide"></div>
+ <div id="bar">
+  <div id="stickers"></div>
+  <div class="row hide" id="recBar"><span class="grow">🔴 در حال ضبط…</span><button id="recCancel" class="d">لغو</button><button id="recSend">ارسال ویس</button></div>
+  <form id="form">
+   <button type="button" class="g" id="photoBtn" aria-label="ارسال عکس">📷</button><input id="photo" type="file" accept="image/*" class="hide">
+   <button type="button" class="g" id="recBtn" aria-label="ضبط ویس">🎙️</button>
+   <input id="text" maxlength="1000" placeholder="پیام…" autocomplete="off" dir="auto"><button>ارسال</button>
+  </form>
+ </div>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const toast=(t)=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),3000)};
+const say=t=>$('authMsg').textContent=t;
+if(!window.supabase){say('کتابخانه اتصال بارگذاری نشد. اینترنت را بررسی کن و صفحه را تازه کن.');return}
+const db=supabase.createClient('https://iwlhikojxlfvyypjfocc.supabase.co','sb_publishable_GEFWDzdnMVa94PAUA76G8w_iJVIJbL1',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+const USER_RE=/^[a-zA-Z0-9_]{3,20}$/;
+const emailFor=n=>n.includes('@')?n.toLowerCase():n.toLowerCase()+'@nova-chat.app';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+async function copyText(value){
+ const text=String(value??'');
+ try{
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return true;}
+ }catch{}
+ const area=document.createElement('textarea');
+ area.value=text;area.setAttribute('readonly','');
+ area.style.position='fixed';area.style.opacity='0';area.style.pointerEvents='none';
+ document.body.append(area);area.select();
+ let ok=false;try{ok=document.execCommand('copy')}catch{}
+ area.remove();
+ if(!ok)throw Error('کپی در این مرورگر پشتیبانی نمی‌شود');
+ return true;
+}
+const time=d=>new Date(d).toLocaleString('fa-IR',new Date(d).toDateString()===new Date().toDateString()?{hour:'2-digit',minute:'2-digit'}:{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+let me=null,room='pub',seq=0,channels=[],online=new Set(),last=new Map(),reqs=[],hidden=new Set(),unread={},seen={},rows=new Map(),hasCid=true,rec=null,anon=null,starting=false;
+const profiles=new Map(),urls=new Map();
+
+async function check(q){const{data,error}=await q;if(error)throw error;return data}
+async function busy(btn,fn){if(btn.disabled)return;btn.disabled=true;try{await fn()}catch(e){toast('خطا: '+(e.message||'اتصال برقرار نشد'))}finally{btn.disabled=false}}
+async function signed(path){if(!path)return'';const c=urls.get(path);if(c&&c.exp>Date.now())return c.url;const d=await check(db.storage.from('nova-media').createSignedUrl(path,3600));urls.set(path,{url:d.signedUrl,exp:Date.now()+3e6});return d.signedUrl}
+async function need(ids){const miss=[...new Set(ids)].filter(i=>!profiles.has(i));if(miss.length)(await check(db.from('profiles').select('id,username,bio,avatar_path').in('id',miss))).forEach(p=>profiles.set(p.id,p))}
+async function paint(el,p){el.textContent=p?p.username[0].toUpperCase():'#';el.style.backgroundImage='';if(p?.avatar_path)try{el.style.backgroundImage=`url("${await signed(p.avatar_path)}")`;el.textContent=''}catch{}}
+const pair=(a,b)=>`and(sender_id.eq.${a},receiver_id.eq.${b}),and(sender_id.eq.${b},receiver_id.eq.${a})`;
+const reqFor=id=>{const l=reqs.filter(r=>r.requester_id===id||r.recipient_id===id);return l.find(r=>r.status==='accepted')||l[0]};
+
+/* ---------- auth ---------- */
+async function auth(isNew){
+ const name=$('name').value.trim(),password=$('pass').value;
+ if(!(USER_RE.test(name)||(!isNew&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name))))return say('نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد.');
+ if(!password||(isNew&&password.length<8))return say('رمز عبور باید حداقل ۸ کاراکتر باشد.');
+ say('کمی صبر کن…');
+ let res;
+ if(isNew){
+  const taken=await check(db.from('profiles').select('id').ilike('username',name.replace(/_/g,'\\_')).limit(1)).catch(()=>[]);
+  if(taken.length)return say('این نام کاربری قبلاً انتخاب شده است.');
+  const meta={display_name:name};
+  res=anon?await db.auth.updateUser({email:emailFor(name),password,data:meta}):await db.auth.signUp({email:emailFor(name),password,options:{data:meta}});
+  if(!res.error&&!anon&&!res.data.session)return say('در Supabase گزینه Confirm email را خاموش کن.');
+ }else res=await db.auth.signInWithPassword({email:emailFor(name),password});
+ if(res.error)return say(res.error.message==='Invalid login credentials'?'نام کاربری یا رمز عبور اشتباه است.':res.error.message);
+ anon=null;await start(res.data.user);
+}
+$('login').onclick=e=>busy(e.target,()=>auth(false));
+$('signup').onclick=e=>busy(e.target,()=>auth(true));
+$('pass').onkeydown=e=>{if(e.key==='Enter')$('login').click()};
+$('retry').onclick=()=>location.reload();
+
+async function start(user){
+ if(me||starting)return;starting=true;
+ try{
+  let p=await check(db.from('profiles').select('id,username,bio,avatar_path').eq('id',user.id).maybeSingle());
+  if(!p){
+   const typed=$('name').value.trim(),username=USER_RE.test(typed)?typed:user.user_metadata?.display_name;
+   const need=()=>{anon=user;say('برای تکمیل حساب، یک نام کاربری دیگر و رمز را وارد کن و «ساخت حساب» را بزن.')};
+   if(!USER_RE.test(username||''))return need();
+   const r=await db.from('profiles').insert({id:user.id,username}).select('id,username,bio,avatar_path').single();
+   if(r.error){if(r.error.code==='23505')return need();throw r.error}
+   p=r.data;
+  }
+  me=p;profiles.set(p.id,p);
+  try{seen=JSON.parse(localStorage.getItem('nova_seen_'+p.id))||{}}catch{seen={}}
+  if(!seen.since){seen.since=new Date().toISOString();keep()}
+  $('auth').classList.add('hide');$('app').classList.remove('hide');$('pass').value='';
+  $('myName').textContent=p.username;$('bio').value=p.bio||'';paint($('myAv'),p);
+  listen();await openRoom('pub',false);await lists();
+ }catch(e){say('حساب تو حفظ شده، اما دریافت اطلاعات ناموفق بود: '+e.message);$('retry').classList.remove('hide')}
+ finally{starting=false}
+}
+const keep=()=>{try{localStorage.setItem('nova_seen_'+me.id,JSON.stringify(seen))}catch{}};
+
+/* ---------- realtime ---------- */
+function listen(){
+ const live=db.channel('nova-online',{config:{presence:{key:me.id}}});
+ const on=(ev,table,fn,filter)=>live.on('postgres_changes',{event:ev,schema:'public',table,...(filter&&{filter})},fn);
+ on('INSERT','messages',({new:m})=>{last.set('pub',m);if(room==='pub')put(m);if(m.user_id!==me.id)notify('pub',m.username,m.content);draw()});
+ on('INSERT','private_messages',async({new:m})=>{
+  if(m.sender_id!==me.id&&m.receiver_id!==me.id)return;
+  const peer=m.sender_id===me.id?m.receiver_id:m.sender_id;await need([peer]);last.set(peer,m);hidden.delete(peer);
+  if(room===peer){put(m);if(!document.hidden){seen[peer]=m.created_at;keep()}}
+  if(m.sender_id!==me.id)notify(peer,profiles.get(peer)?.username,preview(m));
+  draw();
+ });
+ for(const t of['messages','private_messages'])on('DELETE',t,({old})=>{if((t==='messages')===(room==='pub'))$('msgs').querySelector(`[data-id="${old.id}"]`)?.remove()});
+ on('*','dm_requests',async p=>{await lists();if(room!=='pub')gate();if(p.eventType==='INSERT'&&p.new.recipient_id===me.id)toast('درخواست پیام جدید داری')});
+ live.on('presence',{event:'sync'},async()=>{online=new Set(Object.keys(live.presenceState()));await need([...online]).catch(()=>{});draw();head()});
+ live.subscribe(s=>{if(s==='SUBSCRIBED')live.track({user_id:me.id});else if(s==='CHANNEL_ERROR')toast('اتصال زنده قطع شد؛ دوباره تلاش می‌شود')});
+ channels=[live];
+}
+function notify(key,who,text){
+ if(room===key&&!document.hidden)return;
+ unread[key]=(unread[key]||0)+1;toast(who+': '+String(text).slice(0,60));
+ if(document.hidden&&window.Notification?.permission==='granted')try{new Notification(who,{body:String(text).slice(0,100),tag:key})}catch{}
+}
+const resync=()=>{if(me&&!document.hidden){lists().catch(()=>{});if(!$('msgFind').value)openRoom(room,false)}};
+addEventListener('online',resync);document.addEventListener('visibilitychange',resync);
+addEventListener('offline',()=>toast('اینترنت قطع است'));
+
+/* ---------- lists ---------- */
+const preview=m=>m.content||(m.media_type==='image'?'📷 عکس':'🎙️ پیام صوتی');
+async function lists(){
+ const[msgs,rq,hd,pub]=await Promise.all([
+  check(db.from('private_messages').select('sender_id,receiver_id,content,media_type,created_at').or(`sender_id.eq.${me.id},receiver_id.eq.${me.id}`).order('created_at',{ascending:false}).limit(1000)),
+  check(db.from('dm_requests').select('id,requester_id,recipient_id,status,created_at').or(`requester_id.eq.${me.id},recipient_id.eq.${me.id}`).order('created_at',{ascending:false})),
+  db.from('dm_hidden_chats').select('peer_id').eq('user_id',me.id),
+  check(db.from('messages').select('content,created_at').order('created_at',{ascending:false}).limit(1))
+ ]);
+ reqs=rq;
+ if(hd.error){hidden=new Set();toast('برای فهرست گفتگوهای مخفی، فایل upgrade.sql را در Supabase اجرا کن.');}
+ else hidden=new Set((hd.data||[]).map(x=>x.peer_id));
+ last=new Map(pub[0]?[['pub',pub[0]]]:[]);
+ const count={};
+ for(const m of msgs){const peer=m.sender_id===me.id?m.receiver_id:m.sender_id;if(!last.has(peer))last.set(peer,m);if(m.sender_id===peer&&peer!==room&&m.created_at>(seen[peer]||seen.since))count[peer]=(count[peer]||0)+1}
+ unread={...count,pub:unread.pub||0};
+ await need([...last.keys()].filter(k=>k!=='pub').concat(reqs.map(r=>r.requester_id===me.id?r.recipient_id:r.requester_id)));
+ draw();
+}
+function row(id,p,sub,extra=''){
+ const el=document.createElement('div');el.className='row'+(room===id?' on':'');el.dataset.room=id;el.tabIndex=0;
+ el.innerHTML=`<div class="av${online.has(id)?' live':''}"></div><div class="grow"><b>${esc(p?p.username:'گفت‌وگوی عمومی')}</b><small dir="auto">${esc(sub)}</small></div>${unread[id]?`<span class="badge">${unread[id]}</span>`:''}${extra}`;
+ paint(el.firstChild,p);return el;
+}
+function draw(){
+ const q=$('find').value.trim().toLowerCase(),match=p=>!q||p?.username.toLowerCase().includes(q);
+ const pm=last.get('pub'),out=[row('pub',null,pm?pm.content+' · '+time(pm.created_at):'با همه گفتگو کن')];
+ const ids=new Set([...last.keys(),...reqs.map(r=>r.requester_id===me.id?r.recipient_id:r.requester_id)]);ids.delete('pub');
+ for(const id of[...ids].sort((a,b)=>(last.get(b)?.created_at||'9').localeCompare(last.get(a)?.created_at||'9'))){
+  const p=profiles.get(id),m=last.get(id),r=reqFor(id);if(!p||!match(p)||(hidden.has(id)&&!q))continue;
+  const incoming=r?.status==='pending'&&r.recipient_id===me.id;
+  const sub=incoming?'درخواست پیام فرستاده است':r?.status==='pending'?'در انتظار تأیید':m?preview(m).slice(0,50)+' · '+time(m.created_at):'گفتگوی خصوصی';
+  out.push(row(id,p,sub,incoming?`<button data-ans="accepted" data-req="${r.id}">قبول</button><button class="d" data-ans="rejected" data-req="${r.id}">رد</button>`:`<button class="g" data-hide="${id}" title="حذف از فهرست">✕</button>`));
+ }
+ $('chats').replaceChildren(...out);
+ const others=(q?[...profiles.values()]:[...online].map(i=>profiles.get(i))).filter(p=>p&&p.id!==me.id&&match(p));
+ $('people').replaceChildren(...others.map(p=>row(p.id,p,p.bio||(online.has(p.id)?'آنلاین':'آفلاین'))));
+ if(!others.length)$('people').innerHTML='<div class="empty">کاربری پیدا نشد. نام کاربری را جست‌وجو کن.</div>';
+ $('count').textContent=online.size.toLocaleString('fa-IR')+' آنلاین';
+ const total=Object.values(unread).reduce((a,b)=>a+b,0);document.title=(total?`(${total}) `:'')+'NOVA CHAT';
+}
+let findTimer;
+$('find').oninput=()=>{draw();clearTimeout(findTimer);const q=$('find').value.trim();if(q)findTimer=setTimeout(async()=>{try{(await check(db.from('profiles').select('id,username,bio,avatar_path').ilike('username','%'+q.replace(/[%_\\]/g,'\\$&')+'%').limit(20))).forEach(p=>profiles.set(p.id,p));tab('people');draw()}catch(e){toast(e.message)}},350)};
+function tab(name){for(const b of $('nav').children){const on=b.dataset.tab===name;b.classList.toggle('on',on);$(b.dataset.tab).classList.toggle('hide',!on)}$('findBar').classList.toggle('hide',name==='saved'||name==='me')}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab(b.dataset.tab);if(b.dataset.tab==='saved')loadSaved()};
+
+async function answer(btn){await busy(btn,async()=>{await check(db.from('dm_requests').update({status:btn.dataset.ans}).eq('id',btn.dataset.req).eq('recipient_id',me.id));await lists();if(room!=='pub')gate()})}
+for(const id of['chats','people']){
+ $(id).onclick=e=>{
+  const a=e.target.closest('[data-ans]');if(a)return answer(a);
+  const h=e.target.closest('[data-hide]');
+  if(h){if(confirm('فقط از فهرست تو حذف شود؟ پیام‌ها پاک نمی‌شوند.'))busy(h,async()=>{await check(db.from('dm_hidden_chats').upsert({user_id:me.id,peer_id:h.dataset.hide},{onConflict:'user_id,peer_id'}));hidden.add(h.dataset.hide);draw()});return}
+  const r=e.target.closest('[data-room]');if(r)openRoom(r.dataset.room);
+ };
+ $(id).onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.room)openRoom(e.target.dataset.room)};
+}
+
+/* ---------- room ---------- */
+function head(){const p=profiles.get(room);$('title').textContent=p?p.username:'گفت‌وگوی عمومی';$('sub').textContent=p?(online.has(room)?'آنلاین':'آفلاین')+(p.bio?' · '+p.bio:''):'همه اعضای NOVA';paint($('roomAv'),p)}
+function gate(){
+ const r=reqFor(room),ok=room==='pub'||r?.status==='accepted',g=$('gate');
+ $('bar').classList.toggle('hide',!ok);g.classList.toggle('hide',ok);
+ $('photoBtn').classList.toggle('hide',room==='pub');$('recBtn').classList.toggle('hide',room==='pub');
+ if(ok)return;
+ g.innerHTML=r?.status==='pending'?(r.recipient_id===me.id?`درخواست پیام داری <button data-ans="accepted" data-req="${r.id}">قبول</button> <button class="d" data-ans="rejected" data-req="${r.id}">رد</button>`:'درخواست ارسال شده و منتظر تأیید است.'):'<button data-send>ارسال درخواست پیام</button>';
+}
+$('gate').onclick=e=>{const a=e.target.closest('[data-ans]');if(a)return answer(a);const s=e.target.closest('[data-send]');if(s)busy(s,async()=>{await lists();const r=reqFor(room);if(r?.status!=='pending'&&r?.status!=='accepted')await check(db.from('dm_requests').insert({requester_id:me.id,recipient_id:room,status:'pending'}));await lists();gate()})};
+
+async function openRoom(id,show=true){
+ const changed=id!==room,n=++seq;
+ if(changed){stopRec(false);$('msgFind').value='';$('searchBar').classList.add('hide');$('text').value=''}
+ room=id;unread[id]=0;
+ if(show){document.body.classList.add('chat');if(id!=='pub'&&hidden.delete(id))db.from('dm_hidden_chats').delete().eq('user_id',me.id).eq('peer_id',id).then(()=>{})}
+ if(changed){rows.clear();$('msgs').innerHTML='<div class="empty">در حال بارگذاری…</div>'}
+ head();gate();draw();
+ await history(n);
+}
+async function history(n=seq,before){
+ const box=$('msgs'),q=$('msgFind').value.trim();
+ let query=room==='pub'?db.from('messages').select('*'):db.from('private_messages').select('*').or(pair(me.id,room));
+ if(q)query=query.ilike('content','%'+q.replace(/[%_\\]/g,'\\$&')+'%');
+ if(before)query=query.lt('created_at',before);
+ const{data,error}=await query.order('created_at',{ascending:false}).limit(50);
+ if(n!==seq)return;
+ if(error){box.innerHTML=`<div class="empty">دریافت ناموفق: ${esc(error.message)}<br>دکمه ⟳ را بزن.</div>`;return}
+ const height=box.scrollHeight;
+ if(!before){const waiting=[...box.querySelectorAll(`[data-wait="${room}"]`)];box.innerHTML='';rows.clear();data.reverse().forEach(m=>put(m));box.append(...waiting)}
+ else{box.querySelector('#older')?.remove();data.forEach(m=>put(m,true))}
+ if(data.length===50){const b=document.createElement('button');b.id='older';b.className='g';b.textContent='پیام‌های قدیمی‌تر';const oldest=before?data[49].created_at:data[0].created_at;b.onclick=()=>{b.disabled=true;history(seq,oldest)};box.prepend(b)}
+ if(!box.children.length)box.innerHTML=`<div class="empty">${q?'نتیجه‌ای پیدا نشد.':'اولین پیام را بفرست.'}</div>`;
+ box.scrollTop=before?box.scrollHeight-height:box.scrollHeight;
+ if(room!=='pub'&&!q&&!document.hidden){seen[room]=new Date().toISOString();keep()}
+}
+function put(m,top,state){
+ const box=$('msgs'),mine=(m.user_id||m.sender_id)===me.id;
+ const old=box.querySelector(`[data-id="${m.id}"]`)||(m.client_id&&box.querySelector(`[data-c="${m.client_id}"]`));
+ const el=document.createElement('div');el.className='b'+(mine?' mine':'');el.dataset.id=m.id;if(m.client_id)el.dataset.c=m.client_id;
+ rows.set(String(m.id),m);
+ el.innerHTML=(room==='pub'&&!mine?`<small>${esc(m.username)}</small>`:'')+(m.media_path?'<div class="media">…</div>':'')+(m.content?`<div dir="auto">${esc(m.content)}</div>`:'')+`<small>${time(m.created_at)}${mine?' · '+(state||'✓ ارسال شد'):''}</small>`+(state?'':`<div class="acts"><button data-do="copy">نسخ</button><button data-do="save">⭐ ذخیره</button>${mine?'<button data-do="del">حذف برای همه</button>':''}</div>`);
+ if(m.media_path)signed(m.media_path).then(u=>{el.querySelector('.media').innerHTML=m.media_type==='image'?`<a href="${esc(u)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(u)}" alt="عکس"></a>`:`<audio controls preload="none" src="${esc(u)}"></audio>`}).catch(()=>el.querySelector('.media').textContent='فایل در دسترس نیست');
+ const stick=box.scrollHeight-box.scrollTop-box.clientHeight<150||(mine&&!old);
+ box.querySelector('.empty')?.remove();
+ if(old)old.replaceWith(el);else if(top)box.prepend(el);else box.append(el);
+ if(!top&&stick)box.scrollTop=box.scrollHeight;
+ return el;
+}
+$('msgs').onclick=e=>{
+ const b=e.target.closest('.b');if(!b)return;
+ const btn=e.target.closest('[data-do]');if(!btn){if(!e.target.closest('audio,a,button'))b.classList.toggle('open');return}
+ const m=rows.get(b.dataset.id);if(!m)return;
+ busy(btn,async()=>{
+  if(btn.dataset.do==='copy'){await copyText(preview(m));toast('کپی شد')}
+  else if(btn.dataset.do==='save'){
+   const who=m.username||(m.sender_id===me.id?me.username:profiles.get(room)?.username);
+   const content=[m.content,m.media_type==='image'?'[عکس پیوست]':m.media_type==='audio'?'[پیام صوتی]':''].filter(Boolean).join(' ');
+   const found=await check(db.from('saved_messages').select('id').eq('user_id',me.id).eq('content',content).eq('source_username',who).limit(1));
+   if(found.length)return toast('قبلاً ذخیره شده است');
+   await check(db.from('saved_messages').insert({user_id:me.id,content,source_username:who}));toast('ذخیره شد');
+  }else if(confirm('این پیام برای همه حذف شود؟')){
+   const pub=room==='pub';
+   const gone=await check(db.from(pub?'messages':'private_messages').delete().eq('id',m.id).eq(pub?'user_id':'sender_id',me.id).select('id'));
+   if(!gone.length)return toast('اجازه حذف این پیام را نداری');
+   if(m.media_path)await db.storage.from('nova-media').remove([m.media_path]);
+   b.remove();lists();
+  }
+ });
+};
+
+/* ---------- send ---------- */
+function send(content,file,type){
+ if(file){
+  if(file.size>10*1024*1024){toast('حجم فایل باید حداکثر ۱۰ مگابایت باشد');return}
+  const allowed=type==='image'?file.type.startsWith('image/'):type==='audio'?file.type.startsWith('audio/'):false;
+  if(!allowed){toast('نوع فایل انتخاب‌شده پشتیبانی نمی‌شود');return}
+ }
+ const to=room,pub=to==='pub',cid=crypto.randomUUID(),table=pub?'messages':'private_messages';
+ const temp={id:'tmp-'+cid,client_id:cid,content,created_at:new Date().toISOString(),...(pub?{user_id:me.id,username:me.username}:{sender_id:me.id,receiver_id:to})};
+ if(file)temp.content=type==='image'?'📷 عکس':'🎙️ پیام صوتی';
+ const el=put(temp,false,'در حال ارسال…');el.dataset.wait=to;
+ let path=null;
+ const run=async()=>{
+  el.querySelector('.retry')?.remove();el.querySelector('small:last-of-type').textContent='در حال ارسال…';
+  try{
+   if(file&&!path){const p=`${me.id}/${Date.now()}-${cid}.${type==='image'?'jpg':file.type.includes('mp4')?'mp4':'webm'}`;await check(db.storage.from('nova-media').upload(p,file,{contentType:file.type}));path=p}
+   const data=pub?{user_id:me.id,username:me.username,content}:{sender_id:me.id,receiver_id:to,content,media_path:path,media_type:type||null};
+   const insert=()=>db.from(table).insert(hasCid?{...data,client_id:cid}:data).select('*').single();
+   let r=await insert();
+   if(r.error&&hasCid&&/client_id/.test(r.error.message)&&r.error.code!=='23505'){hasCid=false;r=await insert()}
+   if(r.error?.code==='23505'&&hasCid)r=await db.from(table).select('*').eq('client_id',cid).single();
+   if(r.error)throw r.error;
+   last.set(to,r.data);
+   if($('msgs').querySelector(`[data-id="${r.data.id}"]`)){if(el.dataset.id!==String(r.data.id))el.remove()}
+   else if(room===to){el.remove();put(r.data)}
+   else el.remove();
+   draw();
+  }catch(e){
+   el.querySelector('small:last-of-type').textContent='ناموفق: '+e.message;toast('ارسال پیام ناموفق بود');
+   const b=document.createElement('button');b.className='retry';b.textContent='تلاش دوباره';b.onclick=run;el.append(b);
+  }
+ };
+ run();
+}
+$('form').onsubmit=e=>{e.preventDefault();const t=$('text').value.trim();if(!t)return;$('text').value='';send(t)};
+$('stickers').innerHTML=['😂','❤️','🔥','👍','🎉','😎','🥳'].map(s=>`<button type="button">${s}</button>`).join('');
+let stickAt=0;
+$('stickers').onclick=e=>{const b=e.target.closest('button');if(b&&Date.now()-stickAt>600){stickAt=Date.now();send(b.textContent)}};
+
+async function shrink(file,max){
+ const img=await createImageBitmap(file),s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+ c.width=img.width*s;c.height=img.height*s;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('پردازش عکس ناموفق بود')),'image/jpeg',.8));
+}
+$('photoBtn').onclick=()=>$('photo').click();
+$('photo').onchange=async e=>{const f=e.target.files[0],to=room;e.target.value='';if(!f)return;try{const b=await shrink(f,1280);if(to===room)send('',b,'image')}catch(err){toast(err.message)}};
+function recUI(on){$('recBar').classList.toggle('hide',!on);$('form').classList.toggle('hide',on)}
+function stopRec(sendIt){if(!rec)return;const r=rec;rec=null;r.sendIt=sendIt;clearTimeout(r.limit);if(r.state!=='inactive')r.stop();recUI(false)}
+$('recBtn').onclick=e=>busy(e.currentTarget,async()=>{
+ const to=room,stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ if(to!==room)return stream.getTracks().forEach(t=>t.stop());
+ const r=new MediaRecorder(stream,{audioBitsPerSecond:32000}),chunks=[];
+ r.ondataavailable=ev=>chunks.push(ev.data);
+ r.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(r.sendIt&&room===to)send('',new Blob(chunks,{type:r.mimeType||'audio/webm'}),'audio')};
+ r.start();rec=r;recUI(true);r.limit=setTimeout(()=>stopRec(true),180000);
+});
+$('recSend').onclick=()=>stopRec(true);$('recCancel').onclick=()=>stopRec(false);
+
+$('back').onclick=()=>{stopRec(false);document.body.classList.remove('chat');$('text').blur()};
+$('refresh').onclick=e=>busy(e.target,async()=>{await lists();head();gate();await history();toast('تازه شد')});
+$('searchBtn').onclick=()=>{const off=$('searchBar').classList.toggle('hide');if(off){$('msgFind').value='';history(++seq)}else $('msgFind').focus()};
+let msgTimer;$('msgFind').oninput=()=>{clearTimeout(msgTimer);msgTimer=setTimeout(()=>history(++seq),350)};
+
+/* ---------- saved & profile ---------- */
+async function loadSaved(){
+ const box=$('saved');box.innerHTML='<div class="empty">در حال دریافت…</div>';
+ const{data,error}=await db.from('saved_messages').select('*').eq('user_id',me.id).order('created_at',{ascending:false}).limit(200);
+ if(error)return box.innerHTML=`<div class="empty">${esc(error.message)}</div>`;
+ box.innerHTML=data.map(m=>`<div class="b" style="margin-bottom:8px;max-width:100%"><small>${esc(m.source_username)} · ${time(m.created_at)}</small><div dir="auto">${esc(m.content)}</div><button class="retry" data-copy>نسخ</button> <button class="retry" data-un="${m.id}">حذف</button></div>`).join('')||'<div class="empty">روی هر پیام بزن و «ذخیره» را انتخاب کن.</div>';
+}
+$('saved').onclick=e=>{const b=e.target.closest('button');if(!b)return;busy(b,async()=>{if(b.dataset.un){await check(db.from('saved_messages').delete().eq('id',b.dataset.un).eq('user_id',me.id));await loadSaved()}else{await copyText(b.parentElement.querySelector('[dir]').textContent);toast('کپی شد')}})};
+async function update(patch){await check(db.from('profiles').update(patch).eq('id',me.id));Object.assign(me,patch);paint($('myAv'),me)}
+$('saveBio').onclick=e=>busy(e.target,async()=>{await update({bio:$('bio').value.trim()});toast('پروفایل ذخیره شد')});
+$('avFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await shrink(f,256),path=`${me.id}/avatar-${Date.now()}.jpg`,old=me.avatar_path;await check(db.storage.from('nova-media').upload(path,b,{contentType:'image/jpeg'}));await update({avatar_path:path});if(old)await db.storage.from('nova-media').remove([old]);toast('عکس ذخیره شد')}catch(err){toast(err.message)}};
+$('delAv').onclick=e=>busy(e.target,async()=>{const old=me.avatar_path;if(!old)return toast('عکسی نداری');await update({avatar_path:null});await db.storage.from('nova-media').remove([old]);toast('عکس حذف شد')});
+$('notify').onclick=async()=>{if(!window.Notification)return toast('این مرورگر اعلان سیستمی ندارد');toast(await Notification.requestPermission()==='granted'?'اعلان‌ها فعال شد':'اجازه اعلان داده نشد')};
+$('logout').onclick=e=>busy(e.target,async()=>{if(!confirm('از حساب خارج می‌شوی؟'))return;stopRec(false);const{error}=await db.auth.signOut({scope:'local'});if(error)throw error;location.reload()});
+
+/* ---------- boot ---------- */
+db.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me)setTimeout(()=>location.reload())});
+db.auth.getSession().then(({data:{session}})=>{
+ if(session?.user?.is_anonymous){anon=session.user;say('برای دائمی‌کردن حساب مهمان، نام کاربری و رمز بساز.')}
+ else if(session)start(session.user);
+ else say('وارد شو یا حساب تازه بساز.');
+}).catch(e=>say('خطای اتصال: '+e.message));
+})();
+</script>
+</body>
+</html>
