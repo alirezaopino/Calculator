@@ -196,25 +196,22 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
   <div class="actions"><button id="signup">ساخت حساب</button><button id="login" class="secondary">ورود</button></div>
   <div class="status" id="status">نام کاربری و رمز عبور انتخاب کن.</div>
 </section>
-<section class="card hidden" id="privateTools">
- <label>چت خصوصی</label>
- <div style="display:flex;gap:6px"><input id="peerName" maxlength="20" placeholder="نام کاربری مخاطب"><button id="openPrivate" class="toolBtn">شروع</button></div>
- <div class="status" id="privateStatus">نام کاربری دقیق مخاطب را وارد کن.</div>
- <div id="requestArea" class="status"></div>
- <section class="socialCard">
-  <label>پیام‌های ذخیره‌شده</label><button id="openSaved" type="button" class="secondary toolBtn">⭐ پیام‌های ذخیره‌شده</button>
- </section>
- <div id="incomingRequests" class="status">درخواست‌های پیام در اینجا نمایش داده می‌شوند.</div>
- 
-</section>
 <section class="card onlineCard"><div class="onlineTitle"><span>اعضای آنلاین</span><b id="onlineCount">۰</b></div><div id="onlineUsers" class="onlineUsers"><span class="muted">در حال دریافت...</span></div></section>
 
 </section>
 <section id="messages" class="hidden novaChatSurface"><div class="chatSurfaceTools"><button type="button" class="fullScreenBtn" data-fullscreen="messages" title="تمام‌صفحه">⛶ تمام‌صفحه</button></div><div class="empty">به NOVA CHAT خوش آمدی<br>اولین پیام این جمع را تو بفرست!</div></section>
 
 <section id="dmPanel" class="dmLayout hidden">
- <div class="dmHeader"><img id="peerAvatar" alt=""><div style="flex:1"><b id="peerTitle">گفت‌وگوی خصوصی</b><div class="muted" id="peerBio"></div></div><button type="button" class="fullScreenBtn" data-fullscreen="dmPanel" title="تمام‌صفحه">⛶ تمام‌صفحه</button></div>
- <div id="dmMessages" class="dmMessages"><div class="dmHint">برای شروع، نام کاربری مخاطب را در تنظیمات وارد کن.</div></div>
+ <div class="dmHeader"><img id="peerAvatar" alt=""><div style="flex:1"><b id="peerTitle">گفت‌وگوی خصوصی</b><div class="muted" id="peerBio"></div></div><button type="button" id="privateAddToggle" class="plusMemberBtn" title="افزودن مخاطب و ارسال درخواست">＋</button><button type="button" class="fullScreenBtn" data-fullscreen="dmPanel" title="تمام‌صفحه">⛶ تمام‌صفحه</button></div>
+ <div id="privateTools" class="privateToolsPanel hidden"><label>چت خصوصی</label>
+ <div style="display:flex;gap:6px"><input id="peerName" maxlength="20" placeholder="نام کاربری مخاطب"><button id="openPrivate" class="toolBtn">شروع</button></div>
+ <div class="status" id="privateStatus">نام کاربری دقیق مخاطب را وارد کن.</div>
+ <div id="requestArea" class="status"></div>
+ <section class="socialCard">
+  <label>پیام‌های ذخیره‌شده</label><button id="openSaved" type="button" class="secondary toolBtn">⭐ پیام‌های ذخیره‌شده</button>
+ </section>
+ <div id="incomingRequests" class="status">درخواست‌های پیام در اینجا نمایش داده می‌شوند.</div></div>
+ <div id="dmMessages" class="dmMessages"><div class="dmHint">برای افزودن مخاطب، دکمهٔ + را بزن و نام کاربری او را وارد کن.</div></div>
  <div class="dmMediaTools" id="dmMediaTools"><label><button type="button" class="secondary" id="pickImage">📷 عکس</button><input id="dmImage" type="file" accept="image/*"></label><button type="button" class="secondary" id="recordVoice">🎙️ ضبط ویس</button><button type="button" class="secondary hidden" id="stopVoice">توقف و ارسال</button></div>
  <div id="dmReplyPreview" class="replyPreview hidden"><span id="dmReplyPreviewText"></span><button type="button" data-cancel-reply="private">✕</button></div><form id="dmComposer" class="dmComposer"><input id="dmText" type="text" maxlength="1000" placeholder="پیام خصوصی..." disabled><button id="dmSend" disabled>ارسال</button></form>
 </section>
@@ -233,7 +230,7 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
   </aside>
   <div class="spaceConversation">
    <div class="spaceWelcome" id="spaceWelcome"><div class="spaceWelcomeIcon">✦</div><h2>فضای گفت‌وگوی خودت را بساز</h2><p>گروه برای گفتگوهای چندنفره؛ کانال برای انتشار پیام توسط مدیر.</p></div>
-   <div class="spaceChatHead hidden" id="spaceChatHead"><div class="spaceHeadTitle"><b id="spaceChatName">فضا</b><small id="spaceChatInfo">گروه NOVA</small></div><div class="spaceHeadActions"><button type="button" id="spaceAddMember" class="plusMemberBtn" title="افزودن یک عضو">＋</button><button type="button" class="fullScreenBtn" data-fullscreen="spaceConversation" title="تمام‌صفحه">⛶</button><button type="button" id="spaceBanMember" class="dangerBtn">محروم‌سازی</button><button type="button" id="copySpaceInvite" class="secondary">کد دعوت</button><button type="button" id="spaceBack" class="secondary">بازگشت</button></div></div>
+   <div class="spaceChatHead hidden" id="spaceChatHead"><div class="spaceHeadTitle"><b id="spaceChatName">فضا</b><small id="spaceChatInfo">گروه NOVA</small></div><div class="spaceHeadActions"><button type="button" id="spaceAddMember" class="plusMemberBtn" title="افزودن یک عضو">＋</button><button type="button" class="fullScreenBtn" data-fullscreen="spaceConversation" title="تمام‌صفحه">⛶</button><button type="button" id="spaceLockToggle" class="secondary hidden">🔓 بازکردن ارسال</button><button type="button" id="spaceBanMember" class="dangerBtn">محروم‌سازی</button><button type="button" id="copySpaceInvite" class="secondary">کد دعوت</button><button type="button" id="spaceBack" class="secondary">بازگشت</button></div></div>
    <div id="spaceMessages" class="dmMessages hidden"></div>
    <form id="spaceComposer" class="dmComposer hidden"><label class="spaceAttach" for="spaceImage" title="ارسال عکس">＋</label><input id="spaceImage" type="file" accept="image/*" hidden><input id="spaceText" maxlength="2000" placeholder="پیام یا عکس بفرست..."><button type="button" id="spaceVoice" class="secondary">🎙 ویس</button><button id="spaceSend">ارسال</button></form>
   </div>
@@ -379,13 +376,13 @@ async function sendRequest(){
  async function renderPrivateMessage(m){const box=$('dmMessages');box.querySelector('.dmHint')?.remove();if(box.querySelector('[data-pmid="'+m.id+'"]'))return;const el=document.createElement('div');el.className='dmBubble'+(m.sender_id===user.id?' mine':'');el.dataset.pmid=m.id;el.dataset.sendername=m.sender_id===user.id?username:(activePeer?.username||'مخاطب');let media='';if(m.media_path){try{const url=await signedMedia(m.media_path);media=m.media_type==='image'?'<a href="'+url+'" target="_blank" rel="noopener"><img src="'+url+'" alt="تصویر ارسال‌شده"></a>':'<audio controls preload="none" src="'+url+'"></audio>';}catch{media='<small>فایل در دسترس نیست.</small>';}}const parsed=unpackMessage(m.content);el.innerHTML=replyMarkup(parsed.reply)+(parsed.text?'<div class="dmTextBody">'+esc(parsed.text)+'</div>':'')+media+'<button type="button" class="refreshBtn" data-reply-private="'+m.id+'">↩ پاسخ</button><button type="button" class="refreshBtn" data-copy-private>نسخ</button><small class="muted">'+new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})+'</small><button type="button" class="refreshBtn" data-dm-save="'+m.id+'">⭐ ذخیره</button>'+((m.sender_id===user.id||isNovaOwner)?'<button type="button" class="dmDelete" data-dmdelete="'+m.id+'" data-mediapath="'+esc(m.media_path||'')+'">حذف پیام برای همه</button>':'');box.append(el);box.scrollTop=box.scrollHeight;}
  $('dmMessages').addEventListener('click',async e=>{const reply=e.target.closest('[data-reply-private]');if(reply){const el=reply.closest('.dmBubble'),id=reply.dataset.replyPrivate,who=el?.dataset.sendername||activePeer?.username||'مخاطب',txt=el?.querySelector(':scope > .dmTextBody')?.textContent||'پیام رسانه‌ای';privateReply={id,username:who,text:txt};$('dmReplyPreviewText').textContent=who+' · '+txt;$('dmReplyPreview').classList.remove('hidden');$('dmText').focus();return;}const copy=e.target.closest('[data-copy-private]');if(copy){const t=copy.closest('.dmBubble')?.innerText||'';try{await copyText(t);copy.textContent='✓ کپی شد';}catch(err){$('privateStatus').textContent=err.message||'کپی انجام نشد.';}return;}const save=e.target.closest('[data-dm-save]');if(save){const id=save.dataset.dmSave;const {data}=await db.from('private_messages').select('*').eq('id',id).maybeSingle();if(data)await savePrivateMessage(data);return;}const b=e.target.closest('[data-dmdelete]');if(!b||!user)return;if(!confirm('این پیام برای هر دو نفر حذف شود؟'))return;const id=b.dataset.dmdelete,path=b.dataset.mediapath;const {error}=await db.from('private_messages').delete().eq('id',id);if(!isNovaOwner){}if(error){$('privateStatus').textContent='حذف پیام ناموفق: '+error.message;return;}if(path){const {error:se}=await db.storage.from('nova-media').remove([path]);if(se)$('privateStatus').textContent='پیام حذف شد، اما فایل رسانه‌ای پاک نشد.';}b.closest('[data-pmid]')?.remove();});
  async function sendPrivate(content='',file=null,type=null){if(!activePeer||!user)return false;if(!content&&!file&&!privateReply)return false;content=packMessage(content,privateReply);let path=null;if(file){const mime=(file.type||'').toLowerCase().split(';')[0].trim();const allowed=type==='image'?/^image\/(jpeg|png|webp)$/.test(mime):type==='audio'?/^audio\/(webm|ogg|mp4|mpeg|wav)$/.test(mime):false;if(!allowed){$('privateStatus').textContent='نوع فایل پشتیبانی نمی‌شود.';return false;}if(file.size>10*1024*1024){$('privateStatus').textContent='حجم فایل باید حداکثر ۱۰ مگابایت باشد.';return false;}path=user.id+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+fileExt(file);const {error}=await db.storage.from('nova-media').upload(path,file,{contentType:file.type,upsert:false});if(error){$('privateStatus').textContent='آپلود ناموفق: '+error.message;return false;}}const {error}=await db.from('private_messages').insert({sender_id:user.id,receiver_id:activePeer.id,content,media_path:path,media_type:type});if(error){if(path)await db.storage.from('nova-media').remove([path]);$('privateStatus').textContent='ارسال ناموفق: '+error.message;return false;}privateReply=null;$('dmReplyPreview').classList.add('hidden');return true;}
- $('publicRoomRow').onclick=()=>$('publicTab').click();$('newPrivateShortcut').onclick=()=>{$('settingsTab').click();$('peerName').focus();};
-  $('openPrivate').onclick=openPrivate;$('peerName').addEventListener('keydown',e=>{if(e.key==='Enter')openPrivate();});
+ $('publicRoomRow').onclick=()=>$('publicTab').click();$('newPrivateShortcut').onclick=()=>{$('privateTab').click();$('privateTools').classList.remove('hidden');$('peerName').focus();};
+  $('openPrivate').onclick=openPrivate;$('peerName').addEventListener('keydown',e=>{if(e.key==='Enter')openPrivate();});$('privateAddToggle').onclick=()=>{$('privateTools').classList.toggle('hidden');if(!$('privateTools').classList.contains('hidden'))$('peerName').focus();};
  $('settingsTab').onclick=()=>{$('spacesPanel').classList.add('hidden');$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.remove('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');$('roomTitle').textContent='تنظیمات';$('roomSubtitle').textContent='حساب و پروفایل خودت را مدیریت کن';};
  $('closeSettings').onclick=()=>{$('settingsPanel').classList.add('hidden');$('inboxPanel').classList.remove('hidden');};
  $('homeTab').onclick=()=>{hideMainViews();$('inboxPanel').classList.remove('hidden');$('roomTitle').textContent='NOVA CHAT';$('roomSubtitle').textContent='گفتگوها و ارتباطات تو';};
  $('publicTab').onclick=()=>{$('spacesPanel').classList.add('hidden');$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.add('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.remove('hidden');$('stickerbar').classList.remove('hidden');$('composer').classList.remove('hidden');$('roomTitle').textContent='گفت‌وگوی عمومی';$('roomSubtitle').textContent='با همه در ارتباط باش؛ زنده و آنلاین';};
- $('privateTab').onclick=()=>{$('spacesPanel').classList.add('hidden');$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');$('dmPanel').classList.remove('hidden');$('privateTools').classList.remove('hidden');$('roomTitle').textContent='چت خصوصی';$('roomSubtitle').textContent=activePeer?'گفتگو با '+activePeer.username:'برای شروع، نام کاربری مخاطب را وارد کن';if(!activePeer){$('dmMessages').innerHTML='<div class="dmHint">از بخش «تنظیمات»، نام کاربری مخاطب را وارد کن و دکمه شروع را بزن.</div>';$('dmText').disabled=true;$('dmSend').disabled=true;$('privateStatus').textContent='هنوز مخاطبی انتخاب نکردی.';}else{$('dmText').disabled=true;$('dmSend').disabled=true;refreshRequestState();}};
+ $('privateTab').onclick=()=>{$('spacesPanel').classList.add('hidden');$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');$('dmPanel').classList.remove('hidden');$('privateTools').classList.add('hidden');$('roomTitle').textContent='چت خصوصی';$('roomSubtitle').textContent=activePeer?'گفتگو با '+activePeer.username:'برای شروع، نام کاربری مخاطب را وارد کن';if(!activePeer){$('dmMessages').innerHTML='<div class="dmHint">برای افزودن مخاطب، دکمهٔ + را بزن و نام کاربری او را وارد کن.</div>';$('dmText').disabled=true;$('dmSend').disabled=true;$('privateStatus').textContent='هنوز مخاطبی انتخاب نکردی.';}else{$('dmText').disabled=true;$('dmSend').disabled=true;refreshRequestState();}};
  $('pickImage').onclick=()=>$('dmImage').click();
  $('dmImage').onchange=async e=>{const file=e.target.files?.[0];if(file){if(!/^image\/(jpeg|png|webp)$/.test(file.type)){$('privateStatus').textContent='فقط عکس JPG، PNG یا WebP انتخاب کن.';e.target.value='';return;}const ok=await sendPrivate('',file,'image');if(ok)e.target.value='';}};
  document.addEventListener('click',e=>{const c=e.target.closest('[data-cancel-reply]');if(!c)return;if(c.dataset.cancelReply==='public'){publicReply=null;$('replyPreview').classList.add('hidden');}else{privateReply=null;$('dmReplyPreview').classList.add('hidden');}});
@@ -444,10 +441,10 @@ async function sendRequest(){
  async function openSpace(sp){
   activeSpace=sp;$('spaceWelcome').classList.add('hidden');$('spaceChatHead').classList.remove('hidden');$('spaceMessages').classList.remove('hidden');
   $('spaceChatName').textContent=sp.name;$('spaceChatInfo').textContent=sp.space_type==='group'?'گروه چندنفره':'کانال انتشار پیام';
-  const canManage=!!(isNovaOwner||sp.owner_id===user?.id);
+  const canManage=!!(isNovaOwner||sp.owner_id===user?.id);\n  $('spaceLockToggle').classList.toggle('hidden',!canManage||sp.space_type!=='group');\n  $('spaceLockToggle').textContent=sp.locked?'🔓 بازکردن ارسال':'🔒 فقط مدیر پیام بدهد';
   $('spaceAddMember').classList.toggle('hidden',!canManage);
   $('spaceBanMember').classList.toggle('hidden',!canManage);
-  $('spaceComposer').classList.toggle('hidden',sp.space_type==='channel'&&sp.owner_id!==user?.id&&!isNovaOwner);
+  $('spaceComposer').classList.toggle('hidden',(sp.space_type==='channel'&&sp.owner_id!==user?.id&&!isNovaOwner)||(sp.space_type==='group'&&!!sp.locked&&!canManage));
   $('spaceText').placeholder=sp.space_type==='channel'?'نوشتن پست جدید در کانال...':'پیام به اعضای گروه...';
   await loadSpaceMessages();await loadSpaces();
  }
@@ -520,6 +517,18 @@ async function sendRequest(){
   if(error){spaceStatus('محروم‌سازی ناموفق: '+error.message);return;}
   spaceStatus('کاربر محروم شد.');await loadSpaces();await loadSpaceMessages();
  }
+ async function toggleSpaceLock(){
+  if(!activeSpace||activeSpace.space_type!=='group'||!(isNovaOwner||activeSpace.owner_id===user?.id))return;
+  const next=!activeSpace.locked;
+  const {error}=await db.from('nova_spaces').update({locked:next}).eq('id',activeSpace.id);
+  if(error){spaceStatus('تغییر وضعیت قفل ناموفق بود: '+error.message);return;}
+  activeSpace.locked=next;
+  $('spaceLockToggle').textContent=next?'🔓 بازکردن ارسال':'🔒 فقط مدیر پیام بدهد';
+  $('spaceComposer').classList.toggle('hidden',next&&!isNovaOwner&&activeSpace.owner_id!==user?.id);
+  $('spaceChatInfo').textContent=next?'گروه قفل است؛ فقط مدیر پیام می‌دهد':'گروه چندنفره؛ ارسال برای اعضا باز است';
+  spaceStatus(next?'گروه قفل شد؛ فقط مدیر می‌تواند پیام بدهد.':'قفل گروه باز شد؛ همه اعضا می‌توانند پیام بدهند.');
+ }
+ $('spaceLockToggle')?.addEventListener('click',toggleSpaceLock);
  $('spaceAddMember')?.addEventListener('click',addSpaceMember);
  $('spaceBanMember')?.addEventListener('click',banSpaceMember);
  $('spacesTab').onclick=async()=>{hideMainViews();$('spacesPanel').classList.remove('hidden');$('roomTitle').textContent='گروه‌ها و کانال‌ها';$('roomSubtitle').textContent='فضاهای اجتماعی NOVA';await loadSpaces();};
@@ -585,7 +594,7 @@ body main{height:100%;min-height:0;display:flex;flex-direction:column;overflow:h
 @media(max-width:700px){#dmPanel,.dmLayout,#spacesPanel{height:100%;}}
 </style><style>
 /* One-tap member add and per-chat fullscreen */
-.chatSurfaceTools{position:absolute;z-index:3;top:10px;left:12px}
+.chatSurfaceTools{position:absolute;z-index:3;top:10px;left:12px}\n .privateToolsPanel{flex:none;max-height:42%;overflow:auto;padding:12px;background:#101b2c;border-bottom:1px solid var(--line)}.privateToolsPanel.hidden{display:none!important}.privateToolsPanel .socialCard{margin-top:8px}
 #messages{position:relative;min-height:0;flex:1;overflow:auto}
 .fullScreenBtn{border:1px solid #35516d;background:#142b42;color:#e8f4ff;border-radius:11px;padding:7px 11px;font-size:11px;cursor:pointer}
 .dmHeader{position:relative}
@@ -594,7 +603,7 @@ body main{height:100%;min-height:0;display:flex;flex-direction:column;overflow:h
 .spaceConversation:fullscreen,#dmPanel:fullscreen,#messages:fullscreen{width:100vw;height:100dvh;max-width:none;max-height:none;background:#08111f;border:0;border-radius:0;padding:0;overflow:auto}
 .spaceConversation:fullscreen{display:flex}
 #dmPanel:fullscreen{display:flex;flex-direction:column}
-#messages:fullscreen{display:flex;flex-direction:column}
+#messages:fullscreen{display:flex;flex-direction:column;position:fixed;inset:0;width:100vw;height:100dvh;min-height:100dvh;max-height:100dvh}
 #messages:fullscreen .chatSurfaceTools{position:sticky;top:0;align-self:flex-end;background:#08111f;padding:10px}
 @media(max-width:700px){.spaceHeadActions{gap:4px}.fullScreenBtn{padding:7px 9px}.plusMemberBtn{width:32px;height:32px}}
 </style>
