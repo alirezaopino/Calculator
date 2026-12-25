@@ -851,8 +851,14 @@ async function sendRequest(){
   $('roomSubtitle').textContent='فضا از روی لینک ذخیره‌شده باز شد';
   await openSpace(sp);
  }
+ let spaceChannel=null;
  async function openSpace(sp){
   activeSpace=sp;
+  if(spaceChannel){await db.removeChannel(spaceChannel);spaceChannel=null;}
+  spaceChannel=db.channel('nova-space-'+sp.id)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'nova_space_messages',filter:'space_id=eq.'+sp.id},()=>loadSpaceMessages())
+   .on('postgres_changes',{event:'DELETE',schema:'public',table:'nova_space_messages',filter:'space_id=eq.'+sp.id},payload=>{const el=$('spaceMessages').querySelector('[data-space-id="'+payload.old.id+'"]');if(el)el.remove();})
+   .subscribe();
   try{history.replaceState(null,'',location.pathname+location.search+'#space='+encodeURIComponent(sp.id));}catch(e){location.hash='space='+encodeURIComponent(sp.id);}
   $('spaceWelcome').classList.add('hidden');$('spaceChatHead').classList.remove('hidden');$('spaceMessages').classList.remove('hidden');
   $('spaceChatName').textContent=sp.name;$('spaceChatInfo').textContent=sp.space_type==='group'?'گروه چندنفره':'کانال انتشار پیام';
@@ -865,9 +871,10 @@ async function sendRequest(){
   $('spaceText').placeholder=sp.space_type==='channel'?'نوشتن پست جدید در کانال...':'پیام به اعضای گروه...';
   await loadSpaceMessages();await loadSpaces();
  }
- let spaceMessagesLoading=false;
+ let spaceMessagesLoading=false,spaceRefreshPending=false;
  async function loadSpaceMessages(){
-  if(!activeSpace||spaceMessagesLoading)return;
+  if(!activeSpace)return;
+  if(spaceMessagesLoading){spaceRefreshPending=true;return;}
   const requestedSpaceId=activeSpace.id;
   spaceMessagesLoading=true;
   try{
@@ -897,7 +904,7 @@ async function sendRequest(){
    el.append(actions);if(!box.querySelector('[data-space-id="'+m.id+'"]'))box.append(el);
   }
   if(activeSpace?.id===requestedSpaceId)box.scrollTop=box.scrollHeight;
-  }finally{spaceMessagesLoading=false;}
+  }finally{spaceMessagesLoading=false;if(spaceRefreshPending){spaceRefreshPending=false;queueMicrotask(()=>loadSpaceMessages());}}
  }
  let spaceSendBusy=false;async function sendSpaceMessage(e){
   e.preventDefault();if(spaceSendBusy||!activeSpace||!user)return;const content=$('spaceText').value.trim();if(!content)return;
@@ -982,7 +989,7 @@ async function sendRequest(){
  $('spaceBack').onclick=()=>{activeSpace=null;$('spaceChatHead').classList.add('hidden');$('spaceMessages').classList.add('hidden');$('spaceComposer').classList.add('hidden');$('spaceWelcome').classList.remove('hidden');};
  $('copySpaceInvite').onclick=async()=>{if(!activeSpace)return;try{await copyText(activeSpace.invite_code);spaceStatus('کد دعوت کپی شد: '+activeSpace.invite_code);}catch(e){spaceStatus(e.message);}};
 
- let autoSyncBusy=false;async function autoSync(){if(autoSyncBusy||!user||document.hidden)return;autoSyncBusy=true;try{const inbox=$('inboxPanel'),spaceVisible=!$('spacesPanel').classList.contains('hidden'),dmVisible=!$('dmPanel').classList.contains('hidden'),savedVisible=!$('savedPanel').classList.contains('hidden');if(!inbox.classList.contains('hidden')||!$('messages').classList.contains('hidden')){const {data}=await db.from('messages').select('*').order('created_at',{ascending:true}).limit(100);if(data){const liveIds=new Set(data.map(m=>String(m.id)));$('messages').querySelectorAll('[data-id]').forEach(el=>{if(!liveIds.has(String(el.dataset.id)))el.remove();});if(!data.length)$('messages').innerHTML='<div class="empty">هنوز پیامی نیست؛ اولین پیام را بفرست ✦</div>';for(const m of data)add(m);}}if(dmVisible&&activePeer&&!$('dmText').disabled)await loadPrivate();if(spaceVisible&&activeSpace)await loadSpaceMessages();}catch(e){console.warn('NOVA auto sync:',e);}finally{autoSyncBusy=false;}}setInterval(autoSync,1000);
+ // Polling خودکار حذف شد؛ دریافت پیام‌ها فقط با Realtime انجام می‌شود.
  $('messageSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase();$('messages').querySelectorAll('.bubble').forEach(el=>{el.hidden=!!q&&!el.querySelector('.body')?.textContent.toLocaleLowerCase().includes(q);});});
  
  db.auth.onAuthStateChange(async(_,session)=>{if(!session){user=null;username='';$('profileCard').classList.add('hidden');$('privateTools').classList.add('hidden');show(null);if(live){await db.removeChannel(live);live=null;}if(dmChannel){await db.removeChannel(dmChannel);dmChannel=null;}if(requestChannel){await db.removeChannel(requestChannel);requestChannel=null;}$('messages').innerHTML='<div class="empty">برای دیدن پیام‌ها وارد حساب شو.</div>';$('onlineCount').textContent='۰';$('onlineUsers').innerHTML='<span class="muted">وارد حساب شو تا اعضای آنلاین را ببینی.</span>';setStatus('برای ارسال پیام وارد حساب شو.');}});
