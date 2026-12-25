@@ -444,7 +444,10 @@ async function sendRequest(){
  async function openSpace(sp){
   activeSpace=sp;$('spaceWelcome').classList.add('hidden');$('spaceChatHead').classList.remove('hidden');$('spaceMessages').classList.remove('hidden');
   $('spaceChatName').textContent=sp.name;$('spaceChatInfo').textContent=sp.space_type==='group'?'گروه چندنفره':'کانال انتشار پیام';
-  $('spaceComposer').classList.toggle('hidden',sp.space_type==='channel'&&sp.owner_id!==user?.id);
+  const canManage=!!(isNovaOwner||sp.owner_id===user?.id);
+  $('spaceAddMember').classList.toggle('hidden',!canManage);
+  $('spaceBanMember').classList.toggle('hidden',!canManage);
+  $('spaceComposer').classList.toggle('hidden',sp.space_type==='channel'&&sp.owner_id!==user?.id&&!isNovaOwner);
   $('spaceText').placeholder=sp.space_type==='channel'?'نوشتن پست جدید در کانال...':'پیام به اعضای گروه...';
   await loadSpaceMessages();await loadSpaces();
  }
@@ -501,8 +504,22 @@ async function sendRequest(){
   document.querySelectorAll('[data-fullscreen]').forEach(btn=>btn.textContent=document.fullscreenElement?'⤢ خروج از تمام‌صفحه':'⛶ تمام‌صفحه');
  });
 
- async function addSpaceMember(){if(!activeSpace)return;const name=prompt('نام کاربری یک نفر را وارد کن:');if(!name)return;if(!USER_RE.test(name.trim())){spaceStatus('نام کاربری معتبر نیست.');return;}const {error}=await db.rpc('nova_add_space_member',{p_space_id:activeSpace.id,p_username:name.trim()});spaceStatus(error?'افزودن عضو ناموفق: '+error.message:'عضو اضافه شد.');}
- async function banSpaceMember(){if(!activeSpace)return;const name=prompt('نام کاربری فردی که می‌خواهی محروم کنی:');if(!name)return;const {error}=await db.rpc('nova_ban_space_member',{p_space_id:activeSpace.id,p_username:name.trim()});spaceStatus(error?'محروم‌سازی ناموفق: '+error.message:'کاربر محروم شد.');}
+ async function addSpaceMember(){
+  if(!activeSpace||!(isNovaOwner||activeSpace.owner_id===user?.id)){spaceStatus('فقط مالک فضا یا مالک برنامه می‌تواند عضو اضافه کند.');return;}
+  const name=prompt('نام کاربری یک نفر را وارد کن:');if(!name)return;
+  if(!USER_RE.test(name.trim())){spaceStatus('نام کاربری معتبر نیست.');return;}
+  const {error}=await db.rpc('nova_add_space_member',{p_space_id:activeSpace.id,p_username:name.trim()});
+  if(error){spaceStatus('افزودن عضو ناموفق: '+error.message);return;}
+  spaceStatus('عضو اضافه شد.');await loadSpaces();
+ }
+ async function banSpaceMember(){
+  if(!activeSpace||!(isNovaOwner||activeSpace.owner_id===user?.id)){spaceStatus('فقط مالک فضا یا مالک برنامه می‌تواند عضو محروم کند.');return;}
+  const name=prompt('نام کاربری فردی که می‌خواهی محروم کنی:');if(!name)return;
+  if(!USER_RE.test(name.trim())){spaceStatus('نام کاربری معتبر نیست.');return;}
+  const {error}=await db.rpc('nova_ban_space_member',{p_space_id:activeSpace.id,p_username:name.trim()});
+  if(error){spaceStatus('محروم‌سازی ناموفق: '+error.message);return;}
+  spaceStatus('کاربر محروم شد.');await loadSpaces();await loadSpaceMessages();
+ }
  $('spaceAddMember')?.addEventListener('click',addSpaceMember);
  $('spaceBanMember')?.addEventListener('click',banSpaceMember);
  $('spacesTab').onclick=async()=>{hideMainViews();$('spacesPanel').classList.remove('hidden');$('roomTitle').textContent='گروه‌ها و کانال‌ها';$('roomSubtitle').textContent='فضاهای اجتماعی NOVA';await loadSpaces();};
