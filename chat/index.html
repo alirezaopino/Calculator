@@ -520,41 +520,45 @@ async function sendRequest(){
   if(last<value.length)node.append(document.createTextNode(value.slice(last)));
  }
  async function openNovaMention(token){
-  if(!user){const st=$('spacesStatus');if(st)st.textContent='برای بازکردن لینک، اول وارد حساب شو.';return;}
   const code=String(token||'').trim().replace(/^@/,'').toUpperCase();
-  if(!/^[A-Z0-9_]{3,20}$/.test(code)){return;}
-  const status=$('spacesStatus');if(status)status.textContent='در حال بازکردن @'+code+' ...';
+  const savedStatus=$('savedStatus'),spaceStatusEl=$('spacesStatus');
+  const say=msg=>{if(savedStatus)savedStatus.textContent=msg;if(spaceStatusEl)spaceStatusEl.textContent=msg;};
+  if(!user){say('برای بازکردن گروه، ابتدا وارد حساب NOVA شو.');return;}
+  if(!/^[A-Z0-9_]{3,20}$/.test(code)){say('کد گروه معتبر نیست.');return;}
+  say('در حال بازکردن @'+code+' ...');
   try{
-   // Use the invite RPC first: RLS may hide a space from non-members.
-   const joined=await db.rpc('join_nova_space',{p_invite_code:code});
-   let spaceId=typeof joined.data==='string'?joined.data:(joined.data?.id||joined.data?.space_id||null);
-   let sp=null;
-   if(spaceId){
-    const result=await db.from('nova_spaces').select('*').eq('id',spaceId).maybeSingle();
-    if(result.error)throw result.error;sp=result.data;
-   }else{
-    // If the RPC rejects an already-joined code, allow existing members/owners to open it.
-    const result=await db.from('nova_spaces').select('*').ilike('invite_code',code).maybeSingle();
-    if(result.error)throw result.error;sp=result.data;
-   }
+   // First try to find the space directly; this also works for users who already joined.
+   let {data:sp,error:findError}=await db.from('nova_spaces').select('*').ilike('invite_code',code).maybeSingle();
+   if(findError)throw findError;
    if(sp){
-    if(joined.error && sp.owner_id!==user.id){
-     const {data:member,error:memberError}=await db.from('nova_space_members').select('space_id').eq('space_id',sp.id).eq('user_id',user.id).maybeSingle();
-     if(memberError)throw memberError;
-     if(!member)throw joined.error;
+    const {data:member,error:memberError}=await db.from('nova_space_members').select('space_id').eq('space_id',sp.id).eq('user_id',user.id).maybeSingle();
+    if(memberError)throw memberError;
+    if(!member&&sp.owner_id!==user.id){
+     const {data:joinedId,error:joinError}=await db.rpc('join_nova_space',{p_invite_code:code});
+     if(joinError)throw joinError;
+     const id=typeof joinedId==='string'?joinedId:(joinedId?.id||joinedId?.space_id||sp.id);
+     if(id&&id!==sp.id){const result=await db.from('nova_spaces').select('*').eq('id',id).single();if(result.error)throw result.error;sp=result.data;}
     }
-    hideMainViews();$('spacesPanel').classList.remove('hidden');$('roomTitle').textContent='گروه‌ها و کانال‌ها';$('roomSubtitle').textContent='بازشده از لینک @'+code;
-    await loadSpaces();await openSpace(sp);if(status)status.textContent='فضا باز شد.';return;
+    hideMainViews();$('spacesPanel').classList.remove('hidden');$('roomTitle').textContent='گروه‌ها و کانال‌ها';$('roomSubtitle').textContent='بازشده از پیام‌های ذخیره‌شده';
+    await loadSpaces();await openSpace(sp);say('گروه یا کانال باز شد.');return;
    }
-   // Not a space invite: try a profile username.
+   // If RLS hides the space from this user, the invite RPC can still resolve and join it.
+   const {data:joinedId,error:joinError}=await db.rpc('join_nova_space',{p_invite_code:code});
+   if(!joinError){
+    const id=typeof joinedId==='string'?joinedId:(joinedId?.id||joinedId?.space_id||null);
+    if(id){const result=await db.from('nova_spaces').select('*').eq('id',id).single();if(result.error)throw result.error;
+     hideMainViews();$('spacesPanel').classList.remove('hidden');$('roomTitle').textContent='گروه‌ها و کانال‌ها';$('roomSubtitle').textContent='بازشده از پیام‌های ذخیره‌شده';await loadSpaces();await openSpace(result.data);say('عضویت انجام شد و فضا باز شد.');return;}
+   }
    const {data:p,error:profileError}=await db.from('profiles').select('id,username,bio,avatar_path').ilike('username',code).maybeSingle();
    if(profileError)throw profileError;
-   if(p){await activatePeer(p);if(status)status.textContent='گفت‌وگوی کاربر باز شد.';return;}
-   if(status)status.textContent='این کد در گروه‌ها، کانال‌ها یا نام‌های کاربری پیدا نشد.';
-  }catch(err){if(status)status.textContent='بازکردن @'+code+' ناموفق بود: '+(err?.message||'خطای نامشخص');}
+   if(p){hideMainViews();$('dmPanel').classList.remove('hidden');await activatePeer(p);say('گفت‌وگوی کاربر باز شد.');return;}
+   if(joinError)throw joinError;
+   say('گروه یا کانالی با این کد پیدا نشد. کد دعوت را دقیق بررسی کن.');
+  }catch(err){say('بازکردن @'+code+' ناموفق بود: '+(err?.message||'خطای نامشخص'));}
  }
- document.addEventListener('click',async e=>{const a=e.target.closest('[data-nova-mention]');if(a){e.preventDefault();e.stopPropagation();await openNovaMention(a.dataset.novaMention);}});
  $('savedMessages').addEventListener('click',async e=>{
+  const mention=e.target.closest('[data-nova-mention]');
+  if(mention){e.preventDefault();e.stopPropagation();await openNovaMention(mention.dataset.novaMention);return;}
   const like=e.target.closest('[data-saved-like]');if(like){const next=like.dataset.liked!=='true';const {error}=await db.from('saved_messages').update({is_liked:next}).eq('id',like.dataset.savedLike).eq('user_id',user.id);if(error){$('savedStatus').textContent='برای فعال‌کردن لایک، فایل saved-messages-upgrade.sql را اجرا کن.';return;}like.dataset.liked=String(next);like.textContent=next?'❤️ پسندیدی':'♡ لایک';return;}
   const b=e.target.closest('[data-unsave]');if(!b)return;const {error}=await db.from('saved_messages').delete().eq('id',b.dataset.unsave).eq('user_id',user.id);if(!error)b.closest('.savedItem')?.remove();
  });
