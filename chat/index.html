@@ -252,7 +252,7 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
   </div>
  </div>
 </section>
-<section id="savedPanel" class="socialPanel hidden"><div class="dmHeader"><b>⭐ پیام‌های ذخیره‌شده</b><small class="muted">فضای شخصی تو؛ متن، ویس و لینک</small></div><div id="savedMessages" class="dmMessages"><div class="dmHint">پیام ذخیره‌شده‌ای نداری.</div></div><div class="savedComposer"><div class="savedQuick"><button type="button" data-saved-emoji="❤️">❤️</button><button type="button" data-saved-emoji="👍">👍</button><button type="button" data-saved-emoji="😂">😂</button><button type="button" data-saved-emoji="🔥">🔥</button><button type="button" data-saved-emoji="🎉">🎉</button></div><form id="savedSendForm"><input id="savedText" maxlength="2000" placeholder="پیام بنویس یا @کدگروه / @username وارد کن..."><button id="savedSend" type="submit">ارسال ↗</button><button id="savedRecord" type="button" class="secondary">🎙 ضبط ویس</button></form><small id="savedStatus" class="muted">برای بازکردن گروه یا کاربر، روی عبارت @ کلیک کن.</small></div></section>
+<section id="savedPanel" class="socialPanel hidden"><div class="dmHeader"><b>⭐ پیام‌های ذخیره‌شده</b><small class="muted">فضای شخصی تو؛ متن، ویس و لینک</small></div><div id="savedMessages" class="dmMessages"></div><div class="savedComposer"><div class="savedQuick"><button type="button" data-saved-emoji="❤️">❤️</button><button type="button" data-saved-emoji="👍">👍</button><button type="button" data-saved-emoji="😂">😂</button><button type="button" data-saved-emoji="🔥">🔥</button><button type="button" data-saved-emoji="🎉">🎉</button></div><form id="savedSendForm"><input id="savedText" maxlength="2000" placeholder="پیام بنویس یا @کدگروه / @username وارد کن..."><button id="savedSend" type="submit">ارسال ↗</button><button id="savedRecord" type="button" class="secondary">🎙 ضبط ویس</button></form><small id="savedStatus" class="muted">برای بازکردن گروه یا کاربر، روی عبارت @ کلیک کن.</small></div></section>
 
 <div class="stickerbar hidden" id="stickerbar"><button type="button" class="sticker" data-sticker="😂">😂</button><button type="button" class="sticker" data-sticker="❤️">❤️</button><button type="button" class="sticker" data-sticker="🔥">🔥</button><button type="button" class="sticker" data-sticker="👍">👍</button><button type="button" class="sticker" data-sticker="🎉">🎉</button><button type="button" class="sticker" data-sticker="😎">😎</button><button type="button" class="sticker" data-sticker="🥳">🥳</button></div>
 <div id="replyPreview" class="replyPreview hidden"><span id="replyPreviewText"></span><button type="button" data-cancel-reply="public">✕</button></div><form class="composer hidden" id="composer"><label class="secondary" for="publicVideo" title="ارسال فیلم">🎬</label><input id="publicVideo" type="file" accept="video/mp4,video/webm,video/quicktime" hidden><input id="message" maxlength="1000" placeholder="پیامت را اینجا بنویس..." disabled><button id="send" disabled>ارسال ↗</button></form>
@@ -290,7 +290,7 @@ $('publicTab')?.addEventListener('click',()=>{navHide();$('messages')?.classList
 $('privateTab')?.addEventListener('click',()=>{navHide();$('dmPanel')?.classList.remove('hidden');});
 $('spacesTab')?.addEventListener('click',()=>{navHide();$('spacesPanel')?.classList.remove('hidden');});
 $('settingsTab')?.addEventListener('click',()=>{navHide();$('settingsPanel')?.classList.remove('hidden');});
-$('savedTab')?.addEventListener('click',()=>{navHide();$('savedPanel')?.classList.remove('hidden');});
+$('savedTab')?.addEventListener('click',()=>{navHide();$('savedPanel')?.classList.remove('hidden');loadSaved();});
 $('publicRoomRow')?.addEventListener('click',()=>$('publicTab')?.click());
 $('spacesShortcut')?.addEventListener('click',()=>$('spacesTab')?.click());
 $('newPrivateShortcut')?.addEventListener('click',()=>$('privateTab')?.click());
@@ -541,19 +541,14 @@ async function sendRequest(){
   if(!user||savedLoadBusy)return;
   savedLoadBusy=true;
   const box=$('savedMessages');
-  const firstLoad=!box.querySelector('.savedItem');
-  if(firstLoad&&!box.querySelector('.dmHint'))box.innerHTML='';
-  if(firstLoad&&!box.children.length)box.innerHTML='<div class="dmHint">در حال دریافت ذخیره‌ها...</div>';
+  
   try{
    const {data,error}=await db.from('saved_messages').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
-   if(error){if(!box.querySelector('.savedItem'))box.innerHTML='<div class="dmHint">بارگذاری ذخیره‌ها ناموفق بود: '+esc(error.message)+'</div>';return;}
+   if(error){console.warn('NOVA saved messages:',error);return;}
    const rows=data||[];
    const ids=new Set(rows.map(m=>String(m.id)));
    box.querySelectorAll('.savedItem').forEach(el=>{if(!ids.has(String(el.dataset.savedid)))el.remove();});
-   if(!rows.length){
-    if(!box.querySelector('.savedItem'))box.innerHTML='<div class="dmHint">هنوز پیامی ذخیره نکرده‌ای.</div>';
-    return;
-   }
+   if(!rows.length){box.replaceChildren();return;}
    box.querySelector('.dmHint')?.remove();
    for(const m of rows){
     if(box.querySelector('[data-savedid="'+m.id+'"]'))continue;
@@ -783,7 +778,7 @@ async function sendRequest(){
  $('spaceBack').onclick=()=>{activeSpace=null;$('spaceChatHead').classList.add('hidden');$('spaceMessages').classList.add('hidden');$('spaceComposer').classList.add('hidden');$('spaceWelcome').classList.remove('hidden');};
  $('copySpaceInvite').onclick=async()=>{if(!activeSpace)return;try{await copyText(activeSpace.invite_code);spaceStatus('کد دعوت کپی شد: '+activeSpace.invite_code);}catch(e){spaceStatus(e.message);}};
 
- let autoSyncBusy=false;async function autoSync(){if(autoSyncBusy||!user||document.hidden)return;autoSyncBusy=true;try{const inbox=$('inboxPanel'),spaceVisible=!$('spacesPanel').classList.contains('hidden'),dmVisible=!$('dmPanel').classList.contains('hidden'),savedVisible=!$('savedPanel').classList.contains('hidden');if(!inbox.classList.contains('hidden')||!$('messages').classList.contains('hidden')){const {data}=await db.from('messages').select('*').order('created_at',{ascending:true}).limit(100);if(data){const liveIds=new Set(data.map(m=>String(m.id)));$('messages').querySelectorAll('[data-id]').forEach(el=>{if(!liveIds.has(String(el.dataset.id)))el.remove();});if(!data.length)$('messages').innerHTML='<div class="empty">هنوز پیامی نیست؛ اولین پیام را بفرست ✦</div>';for(const m of data)add(m);}}if(dmVisible&&activePeer&&!$('dmText').disabled)await loadPrivate();if(savedVisible)await loadSaved();if(spaceVisible&&activeSpace)await loadSpaceMessages();}catch(e){console.warn('NOVA auto sync:',e);}finally{autoSyncBusy=false;}}setInterval(autoSync,1000);
+ let autoSyncBusy=false;async function autoSync(){if(autoSyncBusy||!user||document.hidden)return;autoSyncBusy=true;try{const inbox=$('inboxPanel'),spaceVisible=!$('spacesPanel').classList.contains('hidden'),dmVisible=!$('dmPanel').classList.contains('hidden'),savedVisible=!$('savedPanel').classList.contains('hidden');if(!inbox.classList.contains('hidden')||!$('messages').classList.contains('hidden')){const {data}=await db.from('messages').select('*').order('created_at',{ascending:true}).limit(100);if(data){const liveIds=new Set(data.map(m=>String(m.id)));$('messages').querySelectorAll('[data-id]').forEach(el=>{if(!liveIds.has(String(el.dataset.id)))el.remove();});if(!data.length)$('messages').innerHTML='<div class="empty">هنوز پیامی نیست؛ اولین پیام را بفرست ✦</div>';for(const m of data)add(m);}}if(dmVisible&&activePeer&&!$('dmText').disabled)await loadPrivate();if(spaceVisible&&activeSpace)await loadSpaceMessages();}catch(e){console.warn('NOVA auto sync:',e);}finally{autoSyncBusy=false;}}setInterval(autoSync,1000);
  $('messageSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase();$('messages').querySelectorAll('.bubble').forEach(el=>{el.hidden=!!q&&!el.querySelector('.body')?.textContent.toLocaleLowerCase().includes(q);});});
  
  db.auth.onAuthStateChange(async(_,session)=>{if(!session){user=null;username='';$('profileCard').classList.add('hidden');$('privateTools').classList.add('hidden');show(null);if(live){await db.removeChannel(live);live=null;}if(dmChannel){await db.removeChannel(dmChannel);dmChannel=null;}if(requestChannel){await db.removeChannel(requestChannel);requestChannel=null;}$('messages').innerHTML='<div class="empty">برای دیدن پیام‌ها وارد حساب شو.</div>';$('onlineCount').textContent='۰';$('onlineUsers').innerHTML='<span class="muted">وارد حساب شو تا اعضای آنلاین را ببینی.</span>';setStatus('برای ارسال پیام وارد حساب شو.');}});
