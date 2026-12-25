@@ -549,11 +549,11 @@ async function sendRequest(){
  async function renderPrivateMessage(m){const box=$('dmMessages');box.querySelector('.dmHint')?.remove();const messageId=String(m.id);if(box.querySelector('[data-pmid="'+messageId+'"]')||renderingPrivateIds.has(messageId))return;renderingPrivateIds.add(messageId);try{const el=document.createElement('div');el.className='dmBubble'+(m.sender_id===user.id?' mine':'');el.dataset.pmid=m.id;el.dataset.sendername=m.sender_id===user.id?username:(activePeer?.username||'مخاطب');let media='';if(m.media_path){try{const url=await signedMedia(m.media_path);media=m.media_type==='image'?'<a href="'+url+'" target="_blank" rel="noopener"><img src="'+url+'" alt="تصویر ارسال‌شده"></a>':m.media_type==='video'?'<video controls playsinline preload="metadata" src="'+url+'"></video>':'<audio controls preload="none" playsinline src="'+url+'"></audio>';}catch{media='<small>فایل در دسترس نیست.</small>';}}const parsed=unpackMessage(m.content);el.innerHTML=replyMarkup(parsed.reply)+(parsed.text?'<div class="dmTextBody">'+esc(parsed.text)+'</div>':'')+media+'<button type="button" class="refreshBtn" data-reply-private="'+m.id+'">↩ پاسخ</button><button type="button" class="refreshBtn" data-copy-private>نسخ</button><small class="muted">'+new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})+'</small><button type="button" class="refreshBtn" data-dm-save="'+m.id+'">⭐ ذخیره</button>'+((m.sender_id===user.id||isNovaOwner)?'<button type="button" class="dmDelete" data-dmdelete="'+m.id+'" data-mediapath="'+esc(m.media_path||'')+'" data-mediatype="'+esc(m.media_type||'')+'">حذف پیام برای همه</button>':'');box.append(el);const mentionBody=el.querySelector('.dmTextBody');if(mentionBody){const mentionText=mentionBody.textContent;mentionBody.replaceChildren();appendNovaMentions(mentionBody,mentionText);appendNovaTravelActions(el,mentionText);}if(!box.querySelector('[data-pmid="'+messageId+'"]'))box.append(el);box.scrollTop=box.scrollHeight;}finally{renderingPrivateIds.delete(messageId);}}
  $('dmMessages').addEventListener('click',async e=>{const reply=e.target.closest('[data-reply-private]');if(reply){const el=reply.closest('.dmBubble'),id=reply.dataset.replyPrivate,who=el?.dataset.sendername||activePeer?.username||'مخاطب',txt=el?.querySelector(':scope > .dmTextBody')?.textContent||'پیام رسانه‌ای';privateReply={id,username:who,text:txt};$('dmReplyPreviewText').textContent=who+' · '+txt;$('dmReplyPreview').classList.remove('hidden');$('dmText').focus();return;}const copy=e.target.closest('[data-copy-private]');if(copy){const t=copy.closest('.dmBubble')?.innerText||'';try{await copyText(t);copy.textContent='✓ کپی شد';}catch(err){$('privateStatus').textContent=err.message||'کپی انجام نشد.';}return;}const save=e.target.closest('[data-dm-save]');if(save){const id=save.dataset.dmSave;const {data}=await db.from('private_messages').select('*').eq('id',id).maybeSingle();if(data)await savePrivateMessage(data);return;}const b=e.target.closest('[data-dmdelete]');if(!b||!user)return;if(!confirm('این پیام برای هر دو نفر حذف شود؟'))return;const id=b.dataset.dmdelete,path=b.dataset.mediapath;const {error}=await db.from('private_messages').delete().eq('id',id);if(!isNovaOwner){}if(error){$('privateStatus').textContent='حذف پیام ناموفق: '+error.message;return;}if(path&&b.dataset.mediatype!=='video'){const {error:se}=await db.storage.from('nova-media').remove([path]);if(se)$('privateStatus').textContent='پیام حذف شد، اما فایل رسانه‌ای پاک نشد.';}else if(path){$('privateStatus').textContent='پیام حذف شد؛ فایل ویدیویی در فضای ذخیره‌سازی باقی ماند.';}b.closest('[data-pmid]')?.remove();});
  let privateSendBusy=false;
- async function sendPrivate(content='',file=null,type=null){
-  if(privateSendBusy||!activePeer||!user)return false;
+ async function sendPrivate(content='',file=null,type=null,targetPeerId=null){
+  if(privateSendBusy||!user||!(targetPeerId||activePeer?.id))return false;
   if(!content&&!file&&!privateReply)return false;
   privateSendBusy=true;
-  const peerId=activePeer.id;
+  const peerId=targetPeerId||activePeer.id;
   try{
    content=packMessage(content,privateReply);
    let path=null;
@@ -609,6 +609,8 @@ async function sendRequest(){
   let stream=null;
   try{
    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('ضبط ویس در این مرورگر پشتیبانی نمی‌شود.');
+   const voicePeerId=activePeer?.id,voiceSenderId=user?.id;
+   if(!voicePeerId||!voiceSenderId)throw new Error('ابتدا یک گفت‌وگوی خصوصی باز کن.');
    stream=await getNovaMicStream();
    const types=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'],mimeType=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
    recorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);recordedChunks=[];
@@ -620,7 +622,8 @@ async function sendRequest(){
      if(!blob.size)throw new Error('صدایی ضبط نشد؛ دوباره امتحان کن.');
      const mime=(blob.type||'audio/webm').split(';')[0].toLowerCase(),ext=mime.includes('ogg')?'ogg':mime.includes('mp4')?'mp4':mime.includes('mpeg')?'mp3':'webm';
      const voice=new File([blob],'voice.'+ext,{type:mime});
-     const ok=await sendPrivate('',voice,'audio');$('privateStatus').textContent=ok?'ویس ارسال شد.':$('privateStatus').textContent;
+     if(!user||user.id!==voiceSenderId)throw new Error('حساب هنگام ضبط تغییر کرد؛ ویس ارسال نشد.');
+     const ok=await sendPrivate('',voice,'audio',voicePeerId);$('privateStatus').textContent=ok?'ویس برای مخاطب زمان شروع ضبط ارسال شد.':$('privateStatus').textContent;
     }catch(err){$('privateStatus').textContent=err.message||'ارسال ویس ناموفق بود.';}
     finally{
      stream?.getTracks().forEach(t=>t.stop());
