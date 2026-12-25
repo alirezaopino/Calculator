@@ -696,11 +696,24 @@ async function sendRequest(){
    if(profileError)throw profileError;
    if(p){
     if(p.id===user.id){say('این نام کاربری متعلق به حساب خودت است.');return;}
-    // Use the app's own navigation handler so the home/inbox view is always hidden.
-    $('privateTab').click();
-    await activatePeer(p);
-    // Keep the private conversation as the active screen after navigation.
+    // Force a clean transition to the private-chat view; do not route through the home cards.
+    navHide();
     $('dmPanel').classList.remove('hidden');
+    $('inboxPanel').classList.add('hidden');
+    $('spacesPanel').classList.add('hidden');
+    $('savedPanel').classList.add('hidden');
+    $('messages').classList.add('hidden');
+    $('stickerbar').classList.add('hidden');
+    $('composer').classList.add('hidden');
+    try{await activatePeer(p);}catch(openError){
+     $('dmPanel').classList.remove('hidden');
+     $('privateStatus').textContent='چت باز شد، اما بارگذاری آن کامل نشد: '+(openError?.message||'خطای نامشخص');
+     throw openError;
+    }
+    $('dmPanel').classList.remove('hidden');
+    $('inboxPanel').classList.add('hidden');
+    $('spacesPanel').classList.add('hidden');
+    $('savedPanel').classList.add('hidden');
     const composer=$('dmComposer'),field=$('dmText');
     if(!composer.classList.contains('hidden')&&!field.disabled){
      requestAnimationFrame(()=>{field.focus({preventScroll:true});composer.scrollIntoView({block:'end',behavior:'smooth'});});
