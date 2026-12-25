@@ -651,6 +651,11 @@ async function sendRequest(){
  // Saved messages: text, voice, likes and clickable @mentions
  function appendNovaTravelActions(container,text){
   const value=String(text||'');
+  // Never interpret internal media storage paths or NOVA media markers as usernames/invite codes.
+  if(/^~NOVA_(?:SAVED|SPACE)_(?:IMAGE|AUDIO|VIDEO)~/.test(value)){
+   container?.querySelector('.novaTravelActions')?.remove();
+   return;
+  }
   const tokens=[...new Set([...value.matchAll(/(?:@([A-Za-z0-9_]{3,20})|\\b([A-Za-z0-9_]{3,20})@)/g)].map(x=>x[1]||x[2]))];
   if(!container||!tokens.length)return;
   let bar=container.querySelector('.novaTravelActions');
