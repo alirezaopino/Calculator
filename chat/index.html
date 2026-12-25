@@ -280,6 +280,27 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
  </div>
 </section>
 </main></div>
+<script>
+/* NOVA emergency navigation fallback: keep main sections clickable if app setup fails. */
+(function(){
+ const panels=['inboxPanel','settingsPanel','dmPanel','savedPanel','messages','spacesPanel','stickerbar','composer'];
+ function open(view){
+  panels.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('hidden');});
+  const show=id=>{const el=document.getElementById(id);if(el)el.classList.remove('hidden');};
+  if(view==='home')show('inboxPanel');
+  if(view==='public'){show('messages');show('stickerbar');show('composer');}
+  if(view==='private')show('dmPanel');
+  if(view==='spaces')show('spacesPanel');
+  if(view==='saved')show('savedPanel');
+  if(view==='settings')show('settingsPanel');
+ }
+ document.addEventListener('click',function(e){
+  const b=e.target.closest('button,[role="button"]');if(!b)return;
+  const map={homeTab:'home',publicTab:'public',privateTab:'private',spacesTab:'spaces',savedTab:'saved',settingsTab:'settings',publicRoomRow:'public',spacesShortcut:'spaces',newPrivateShortcut:'private',openSaved:'saved'};
+  const view=map[b.id];if(view)open(view);
+ },true);
+})();
+</script>
 <script type="module">
 const $=id=>document.getElementById(id);
 // Navigation is registered before loading Supabase, so the interface remains usable
