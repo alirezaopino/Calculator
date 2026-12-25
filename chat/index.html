@@ -679,7 +679,7 @@ async function sendRequest(){
     ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
     if(btn.dataset.busy==='1')return;
     btn.dataset.busy='1';btn.disabled=true;btn.textContent='در حال بازکردن چت...';
-    try{await openNovaMention(token);}
+    try{await openNovaMention(token,true);}
     catch(err){const status=$('savedStatus');if(status)status.textContent='بازکردن گفتگو ناموفق بود: '+(err?.message||'خطای نامشخص');}
     finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent='✈ سفر به گفتگو';}
    });
@@ -691,48 +691,48 @@ async function sendRequest(){
   while((m=re.exec(value))){if(m.index>last)node.append(document.createTextNode(value.slice(last,m.index)));const token=m[1]||m[2];const a=document.createElement('button');a.type='button';a.className='novaMention';a.dataset.novaMention=token;a.textContent='@'+token;a.style.cssText='display:inline-flex;align-items:center;border:0;border-radius:8px;padding:2px 7px;margin:0 2px;background:#243b66;color:#9fc4ff;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;';node.append(a);last=re.lastIndex;}
   if(last<value.length)node.append(document.createTextNode(value.slice(last)));
  }
- async function openNovaMention(token){
+ async function openNovaMention(token,forceUsername=false){
   const code=String(token||'').trim().replace(/^@/,'').toUpperCase();
   const savedStatus=$('savedStatus'),spaceStatusEl=$('spacesStatus');
   const say=msg=>{if(savedStatus)savedStatus.textContent=msg;if(spaceStatusEl)spaceStatusEl.textContent=msg;};
-  if(!user){say('برای بازکردن گروه، ابتدا وارد حساب NOVA شو.');return;}
-  if(!/^[A-Z0-9_]{3,20}$/.test(code)){say('کد گروه معتبر نیست.');return;}
-  say('در حال بازکردن @'+code+' ...');
+  if(!user){say('برای بازکردن گفتگو ابتدا وارد حساب NOVA شو.');return;}
+  if(!/^[A-Z0-9_]{3,20}$/.test(code)){say('نام کاربری یا کد مقصد معتبر نیست.');return;}
+  say('در حال پیدا کردن @'+code+' ...');
   try{
-   // Usernames take priority: tapping @AlirezaOP should open the private chat directly.
-   const {data:profileRows,error:profileError}=await db.rpc('nova_find_profile_by_username',{p_username:code});
-   if(profileError)throw profileError;
-   const p=Array.isArray(profileRows)?(profileRows[0]||null):profileRows;
+   // Try the secure lookup first. If its SQL migration has not been installed,
+   // fall back to the normal profile query and show a useful error if RLS blocks it.
+   let p=null,lookupError=null;
+   const rpc=await db.rpc('nova_find_profile_by_username',{p_username:code});
+   if(!rpc.error){p=Array.isArray(rpc.data)?(rpc.data[0]||null):rpc.data;}
+   else{
+    lookupError=rpc.error;
+    const direct=await db.from('profiles').select('id,username,bio,avatar_path').ilike('username',code).maybeSingle();
+    if(!direct.error)p=direct.data;
+    else lookupError=direct.error;
+   }
    if(p){
-    if(p.id===user.id){say('این نام کاربری متعلق به حساب خودت است.');return;}
-    // Force a clean transition to the private-chat view; do not route through the home cards.
-    navHide();
+    if(p.id===user.id){say('این نام کاربری متعلق به حساب فعلی توست؛ برای پیام‌دادن باید حساب مقصد دیگری باشد.');return;}
+    // Switch views only after a real profile has been resolved.
+    ['inboxPanel','settingsPanel','spacesPanel','savedPanel','messages','stickerbar','composer'].forEach(id=>$(id)?.classList.add('hidden'));
     $('dmPanel').classList.remove('hidden');
-    $('inboxPanel').classList.add('hidden');
-    $('spacesPanel').classList.add('hidden');
-    $('savedPanel').classList.add('hidden');
-    $('messages').classList.add('hidden');
-    $('stickerbar').classList.add('hidden');
-    $('composer').classList.add('hidden');
-    try{await activatePeer(p);}catch(openError){
-     $('dmPanel').classList.remove('hidden');
-     $('privateStatus').textContent='چت باز شد، اما بارگذاری آن کامل نشد: '+(openError?.message||'خطای نامشخص');
-     throw openError;
-    }
+    $('dmMessages').innerHTML='<div class="dmHint">در حال بازکردن گفت‌وگو...</div>';
+    await activatePeer(p);
+    if(!activePeer||activePeer.id!==p.id)throw new Error('گفت‌وگو فعال نشد؛ دوباره وارد حساب شو و تلاش کن.');
     $('dmPanel').classList.remove('hidden');
-    $('inboxPanel').classList.add('hidden');
-    $('spacesPanel').classList.add('hidden');
-    $('savedPanel').classList.add('hidden');
+    $('inboxPanel').classList.add('hidden');$('spacesPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');
     const composer=$('dmComposer'),field=$('dmText');
-    if(!composer.classList.contains('hidden')&&!field.disabled){
+    if(composer&&!composer.classList.contains('hidden')&&field&&!field.disabled){
      requestAnimationFrame(()=>{field.focus({preventScroll:true});composer.scrollIntoView({block:'end',behavior:'smooth'});});
-     say('گفت‌وگوی @'+p.username+' باز شد؛ پیام خودت را پایین صفحه بنویس و ارسال کن.');
+     say('چت @'+p.username+' باز شد؛ پیام خودت را پایین صفحه بنویس.');
     }else{
-     say('گفت‌وگوی @'+p.username+' باز شد. برای شروع، دکمه «ارسال درخواست پیام» را بزن؛ بعد از تأیید می‌توانی پیام بدهی.');
+     say('چت @'+p.username+' باز شد؛ اگر درخواست پیام لازم باشد، وضعیت آن پایین چت نمایش داده می‌شود.');
     }
     return;
    }
-   // If it is not a username, try it as a group/channel invite code.
+   if(forceUsername){
+    throw new Error(lookupError?.message||'این نام کاربری پیدا نشد یا اجازه مشاهده پروفایل آن وجود ندارد. SQL فایل travel-profile-lookup.sql را در Supabase اجرا کن.');
+   }
+   // Only an unprefixed invite-code travel may open a group/channel.
    let {data:sp,error:findError}=await db.from('nova_spaces').select('*').ilike('invite_code',code).maybeSingle();
    if(findError)throw findError;
    if(sp){
@@ -747,7 +747,6 @@ async function sendRequest(){
     hideMainViews();$('spacesPanel').classList.remove('hidden');$('roomTitle').textContent='گروه‌ها و کانال‌ها';$('roomSubtitle').textContent='بازشده از پیام‌های ذخیره‌شده';
     await loadSpaces();await openSpace(sp);say('گروه یا کانال باز شد.');return;
    }
-   // If RLS hides the space from this user, the invite RPC can still resolve and join it.
    const {data:joinedId,error:joinError}=await db.rpc('join_nova_space',{p_invite_code:code});
    if(!joinError){
     const id=typeof joinedId==='string'?joinedId:(joinedId?.id||joinedId?.space_id||null);
@@ -755,12 +754,12 @@ async function sendRequest(){
      hideMainViews();$('spacesPanel').classList.remove('hidden');$('roomTitle').textContent='گروه‌ها و کانال‌ها';$('roomSubtitle').textContent='بازشده از پیام‌های ذخیره‌شده';await loadSpaces();await openSpace(result.data);say('عضویت انجام شد و فضا باز شد.');return;}
    }
    if(joinError)throw joinError;
-   say('گروه یا کانالی با این کد پیدا نشد. کد دعوت را دقیق بررسی کن.');
-  }catch(err){say('بازکردن @'+code+' ناموفق بود: '+(err?.message||'خطای نامشخص'));}
+   say('گروه یا کانالی با این کد پیدا نشد.');
+  }catch(err){say('سفر به @'+code+' ناموفق بود: '+(err?.message||'خطای نامشخص'));}
  }
  document.addEventListener('click',async e=>{
   const mention=e.target.closest('[data-nova-mention]');
-  if(mention){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();await openNovaMention(mention.dataset.novaMention);}
+  if(mention){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();await openNovaMention(mention.dataset.novaMention,true);}
  });
  $('savedMessages').addEventListener('click',async e=>{
   const mention=e.target.closest('[data-nova-mention]');
