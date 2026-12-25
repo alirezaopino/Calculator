@@ -876,6 +876,8 @@ async function sendRequest(){
   if(!activeSpace)return;
   if(spaceMessagesLoading){spaceRefreshPending=true;return;}
   const requestedSpaceId=activeSpace.id;
+  const scrollBox=$('spaceMessages');
+  const shouldStickToBottom=(scrollBox.scrollHeight-scrollBox.scrollTop-scrollBox.clientHeight)<140;
   spaceMessagesLoading=true;
   try{
   const {data,error}=await db.from('nova_space_messages').select('*').eq('space_id',requestedSpaceId).order('created_at',{ascending:true}).limit(150);
@@ -903,7 +905,7 @@ async function sendRequest(){
    if(canModerate&&m.sender_id!==user.id){const ban=document.createElement('button');ban.className='modDanger';ban.textContent='محروم‌کردن کاربر';ban.onclick=async()=>{if(!confirm('کاربر '+m.sender_username+' از این فضا محروم شود؟'))return;const {error}=await db.rpc('nova_ban_space_member',{p_space_id:requestedSpaceId,p_username:m.sender_username});spaceStatus(error?'محروم‌سازی ناموفق: '+error.message:'کاربر محروم شد.');};actions.append(ban);}
    el.append(actions);if(!box.querySelector('[data-space-id="'+m.id+'"]'))box.append(el);
   }
-  if(activeSpace?.id===requestedSpaceId)box.scrollTop=box.scrollHeight;
+  if(activeSpace?.id===requestedSpaceId&&shouldStickToBottom)box.scrollTop=box.scrollHeight;
   }finally{spaceMessagesLoading=false;if(spaceRefreshPending){spaceRefreshPending=false;queueMicrotask(()=>loadSpaceMessages());}}
  }
  let spaceSendBusy=false;async function sendSpaceMessage(e){
