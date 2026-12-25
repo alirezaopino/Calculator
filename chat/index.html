@@ -687,6 +687,17 @@ async function sendRequest(){
   const like=e.target.closest('[data-saved-like]');if(like){const next=like.dataset.liked!=='true';const {error}=await db.from('saved_messages').update({is_liked:next}).eq('id',like.dataset.savedLike).eq('user_id',user.id);if(error){$('savedStatus').textContent='برای فعال‌کردن لایک، فایل saved-messages-upgrade.sql را اجرا کن.';return;}like.dataset.liked=String(next);like.textContent=next?'❤️ پسندیدی':'♡ لایک';return;}
   const b=e.target.closest('[data-unsave]');if(!b)return;const {error}=await db.from('saved_messages').delete().eq('id',b.dataset.unsave).eq('user_id',user.id);if(!error)b.closest('.savedItem')?.remove();
  });
+ async function getSavedForwardSpaces(){
+  const {data:members,error}=await db.from('nova_space_members').select('space_id').eq('user_id',user.id);if(error)throw error;
+  const ids=(members||[]).map(x=>x.space_id);const {data:owned,error:ownedError}=await db.from('nova_spaces').select('*').eq('owner_id',user.id);if(ownedError)throw ownedError;
+  const all=[...ids,...(owned||[]).map(x=>x.id)];if(!all.length)return [];
+  const {data,error:spaceError}=await db.from('nova_spaces').select('*').in('id',[...new Set(all)]);if(spaceError)throw spaceError;return data||[];
+ }
+ async function forwardSavedToSpace(message,space){
+  let content=String(message.content||'');const prefixes=['~NOVA_SAVED_AUDIO~','~NOVA_SPACE_IMAGE~','~NOVA_SPACE_VIDEO~','~NOVA_SPACE_AUDIO~'];const prefix=prefixes.find(p=>content.startsWith(p));
+  if(prefix){const sourcePath=content.slice(prefix.length),ext=sourcePath.split('.').pop()||'bin',targetPath=user.id+'/spaces/'+space.id+'/forward-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;const copied=await db.storage.from('nova-media').copy(sourcePath,targetPath);if(copied.error)throw copied.error;const kind=prefix==='~NOVA_SAVED_AUDIO~'||prefix==='~NOVA_SPACE_AUDIO~'?'AUDIO':prefix==='~NOVA_SPACE_IMAGE~'?'IMAGE':'VIDEO';content='~NOVA_SPACE_'+kind+'~'+targetPath;}
+  const {error}=await db.from('nova_space_messages').insert({space_id:space.id,sender_id:user.id,sender_username:username,content});if(error)throw error;$('savedStatus').textContent='به «'+space.name+'» فوروارد شد.';
+ }
  let savedLoadBusy=false;
  async function loadSaved(){
   if(!user||savedLoadBusy)return;
@@ -697,6 +708,7 @@ async function sendRequest(){
    const {data,error}=await db.from('saved_messages').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
    if(error){console.warn('NOVA saved messages:',error);return;}
    const rows=data||[];
+   let forwardSpaces=[];try{forwardSpaces=await getSavedForwardSpaces();}catch(e){console.warn('NOVA forward destinations:',e);}
    const ids=new Set(rows.map(m=>String(m.id)));
    box.querySelectorAll('.savedItem').forEach(el=>{if(!ids.has(String(el.dataset.savedid)))el.remove();});
    if(!rows.length){box.replaceChildren();return;}
@@ -717,6 +729,14 @@ async function sendRequest(){
     }else appendNovaMentions(body,m.content);
     const meta=document.createElement('small');meta.className='muted';meta.textContent=(m.source_username||'پیام ذخیره‌شده')+' • '+new Date(m.created_at).toLocaleString('fa-IR');
     const actions=document.createElement('div');actions.className='savedActions';
+    if(forwardSpaces.length){
+     const forwardSelect=document.createElement('select');forwardSelect.className='savedForwardSelect';forwardSelect.setAttribute('aria-label','انتخاب گروه یا کانال');
+     const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='انتخاب گروه یا کانال';forwardSelect.append(placeholder);
+     forwardSpaces.forEach(sp=>{const option=document.createElement('option');option.value=sp.id;option.textContent=(sp.space_type==='channel'?'📣 ':'👥 ')+sp.name;forwardSelect.append(option);});
+     const forwardBtn=document.createElement('button');forwardBtn.type='button';forwardBtn.textContent='↗ فوروارد';
+     forwardBtn.onclick=async()=>{const target=forwardSpaces.find(sp=>sp.id===forwardSelect.value);if(!target){$('savedStatus').textContent='اول گروه یا کانال مقصد را انتخاب کن.';return;}forwardBtn.disabled=true;try{await forwardSavedToSpace(m,target);}catch(err){$('savedStatus').textContent='فوروارد ناموفق: '+(err.message||'خطای نامشخص');}finally{forwardBtn.disabled=false;}};
+     actions.append(forwardSelect,forwardBtn);
+    }
     const like=document.createElement('button');like.type='button';like.dataset.savedLike=m.id;like.dataset.liked=String(!!m.is_liked);like.textContent=m.is_liked?'❤️ پسندیدی':'♡ لایک';
     const del=document.createElement('button');del.type='button';del.className='dangerBtn';del.dataset.unsave=m.id;del.textContent='حذف';
     appendNovaTravelActions(body,m.content);
