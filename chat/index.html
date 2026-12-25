@@ -764,7 +764,7 @@ async function sendRequest(){
   novaTravelBusy=true;
   const oldText=travel?.textContent;
   if(travel){travel.disabled=true;travel.textContent='در حال بازکردن چت...';}
-  try{await openNovaMention(target.dataset.novaTravel||target.dataset.novaMention,true);}
+  try{await openNovaMention(target.dataset.novaTravel||target.dataset.novaMention,false);}
   finally{
    novaTravelBusy=false;
    if(travel){travel.disabled=false;travel.textContent=oldText||'✈ سفر به گفتگو';}
