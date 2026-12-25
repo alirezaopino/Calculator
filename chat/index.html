@@ -281,9 +281,10 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
 </section>
 </main></div>
 <script>
-/* NOVA emergency navigation fallback: keep main sections clickable if app setup fails. */
+/* NOVA emergency navigation: classic script + direct touch/click handling. */
 (function(){
  const panels=['inboxPanel','settingsPanel','dmPanel','savedPanel','messages','spacesPanel','stickerbar','composer'];
+ const map={homeTab:'home',publicTab:'public',privateTab:'private',spacesTab:'spaces',savedTab:'saved',settingsTab:'settings',publicRoomRow:'public',spacesShortcut:'spaces',newPrivateShortcut:'private',openSaved:'saved'};
  function open(view){
   panels.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('hidden');});
   const show=id=>{const el=document.getElementById(id);if(el)el.classList.remove('hidden');};
@@ -294,11 +295,18 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
   if(view==='saved')show('savedPanel');
   if(view==='settings')show('settingsPanel');
  }
- document.addEventListener('click',function(e){
-  const b=e.target.closest('button,[role="button"]');if(!b)return;
-  const map={homeTab:'home',publicTab:'public',privateTab:'private',spacesTab:'spaces',savedTab:'saved',settingsTab:'settings',publicRoomRow:'public',spacesShortcut:'spaces',newPrivateShortcut:'private',openSaved:'saved'};
-  const view=map[b.id];if(view)open(view);
- },true);
+ function route(e){
+  const target=e.target;
+  const b=target&&target.closest?target.closest('button,[role="button"]'):null;
+  if(!b||!map[b.id])return;
+  open(map[b.id]);
+ }
+ document.addEventListener('pointerup',route,true);
+ document.addEventListener('click',route,true);
+ Object.keys(map).forEach(id=>{
+  const b=document.getElementById(id);
+  if(b)b.addEventListener('touchend',function(){open(map[id]);},{passive:true});
+ });
 })();
 </script>
 <script type="module">
