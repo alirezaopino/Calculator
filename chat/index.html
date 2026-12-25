@@ -379,7 +379,6 @@ try{
   await add(posted);setStatus('فیلم ارسال شد و فایل آن نگهداری می‌شود.');
  };
  $('publicVideo').addEventListener('click',e=>e.stopPropagation());
- $('publicVideo').previousElementSibling?.addEventListener('click',()=>$('publicVideo').click());
 
  async function sendContent(content){if(!user){setStatus('اول وارد حساب شو.',true);return false;}const {error}=await db.from('messages').insert({user_id:user.id,username,content:packMessage(content,publicReply)});if(error){setStatus('ارسال ناموفق: '+error.message,true);return false;}publicReply=null;$('replyPreview').classList.add('hidden');return true;}
  $('stickerbar').addEventListener('click',e=>{const btn=e.target.closest('[data-sticker]');if(btn)sendContent(btn.dataset.sticker);});
