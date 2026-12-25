@@ -16,4 +16,16 @@ set file_size_limit = 104857600,
     ]
 where id = 'nova-media';
 
+
+drop policy if exists "nova public videos readable" on storage.objects;
+create policy "nova public videos readable"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'nova-media'
+  and exists (
+    select 1 from public.messages m
+    where m.content = '~NOVA_PUBLIC_VIDEO~' || storage.objects.name
+  )
+);
+
 notify pgrst, 'reload schema';
