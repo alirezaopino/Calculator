@@ -441,7 +441,9 @@ async function sendRequest(){
  async function openSpace(sp){
   activeSpace=sp;$('spaceWelcome').classList.add('hidden');$('spaceChatHead').classList.remove('hidden');$('spaceMessages').classList.remove('hidden');
   $('spaceChatName').textContent=sp.name;$('spaceChatInfo').textContent=sp.space_type==='group'?'گروه چندنفره':'کانال انتشار پیام';
-  const canManage=!!(isNovaOwner||sp.owner_id===user?.id);\n  $('spaceLockToggle').classList.toggle('hidden',!canManage||sp.space_type!=='group');\n  $('spaceLockToggle').textContent=sp.locked?'🔓 بازکردن ارسال':'🔒 فقط مدیر پیام بدهد';
+  const canManage=!!(isNovaOwner||sp.owner_id===user?.id);
+  $('spaceLockToggle').classList.toggle('hidden',!canManage||sp.space_type!=='group');
+  $('spaceLockToggle').textContent=sp.locked?'🔓 بازکردن ارسال':'🔒 فقط مدیر پیام بدهد';
   $('spaceAddMember').classList.toggle('hidden',!canManage);
   $('spaceBanMember').classList.toggle('hidden',!canManage);
   $('spaceComposer').classList.toggle('hidden',(sp.space_type==='channel'&&sp.owner_id!==user?.id&&!isNovaOwner)||(sp.space_type==='group'&&!!sp.locked&&!canManage));
