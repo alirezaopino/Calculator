@@ -157,3 +157,12 @@ create policy "nova members send permitted space messages" on public.nova_space_
    and (s.space_type='group' or s.owner_id=auth.uid()))
  );
 notify pgrst,'reload schema';
+
+
+-- App owner may moderate public and private conversations too.
+drop policy if exists "nova app owner deletes public messages" on public.messages;
+create policy "nova app owner deletes public messages" on public.messages
+ for delete to authenticated using(public.nova_is_app_owner());
+drop policy if exists "nova app owner deletes private messages" on public.private_messages;
+create policy "nova app owner deletes private messages" on public.private_messages
+ for delete to authenticated using(public.nova_is_app_owner());
