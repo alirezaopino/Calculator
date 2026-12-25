@@ -752,11 +752,12 @@ async function sendRequest(){
    say('گروه یا کانالی با این کد پیدا نشد.');
   }catch(err){say('سفر به @'+code+' ناموفق بود: '+(err?.message||'خطای نامشخص'));}
  }
- // One delegated handler owns every @mention and Travel button in public, private and saved messages.
+ // Capture-phase delegation: message cards may stop bubbling clicks, so Travel must be caught first.
  let novaTravelBusy=false;
  document.addEventListener('click',async e=>{
-  const travel=e.target.closest('[data-nova-travel]');
-  const mention=e.target.closest('[data-nova-mention]');
+  const origin=e.target instanceof Element?e.target:e.target?.parentElement;
+  const travel=origin?.closest('[data-nova-travel]');
+  const mention=origin?.closest('[data-nova-mention]');
   const target=travel||mention;
   if(!target)return;
   e.preventDefault();e.stopPropagation();
@@ -764,12 +765,18 @@ async function sendRequest(){
   novaTravelBusy=true;
   const oldText=travel?.textContent;
   if(travel){travel.disabled=true;travel.textContent='در حال بازکردن چت...';}
-  try{await openNovaMention(target.dataset.novaTravel||target.dataset.novaMention,false);}
-  finally{
+  try{
+   await openNovaMention(target.dataset.novaTravel||target.dataset.novaMention,false);
+  }catch(err){
+   const msg='سفر ناموفق بود: '+(err?.message||'خطای نامشخص');
+   if($('savedStatus'))$('savedStatus').textContent=msg;
+   if($('spacesStatus'))$('spacesStatus').textContent=msg;
+   console.error('NOVA Travel:',err);
+  }finally{
    novaTravelBusy=false;
    if(travel){travel.disabled=false;travel.textContent=oldText||'✈ سفر به گفتگو';}
   }
- });
+ },true);
  $('savedMessages').addEventListener('click',async e=>{
   const like=e.target.closest('[data-saved-like]');if(like){const next=like.dataset.liked!=='true';const {error}=await db.from('saved_messages').update({is_liked:next}).eq('id',like.dataset.savedLike).eq('user_id',user.id);if(error){$('savedStatus').textContent='برای فعال‌کردن لایک، فایل saved-messages-upgrade.sql را اجرا کن.';return;}like.dataset.liked=String(next);like.textContent=next?'❤️ پسندیدی':'♡ لایک';return;}
   const b=e.target.closest('[data-unsave]');if(!b)return;const {error}=await db.from('saved_messages').delete().eq('id',b.dataset.unsave).eq('user_id',user.id);if(!error)b.closest('.savedItem')?.remove();
