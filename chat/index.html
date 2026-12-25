@@ -223,7 +223,7 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
 <section id="messages" class="hidden novaChatSurface"><div class="chatSurfaceTools"><button type="button" class="fullScreenBtn" data-fullscreen="messages" title="تمام‌صفحه">⛶ تمام‌صفحه</button></div><div class="empty">به NOVA CHAT خوش آمدی<br>اولین پیام این جمع را تو بفرست!</div></section>
 
 <section id="dmPanel" class="dmLayout hidden">
- <div class="dmHeader"><img id="peerAvatar" alt=""><div style="flex:1"><b id="peerTitle">گفت‌وگوی خصوصی</b><div class="muted" id="peerBio"></div></div><button type="button" id="privateAddToggle" class="plusMemberBtn" title="افزودن مخاطب و ارسال درخواست">＋</button><button type="button" class="fullScreenBtn" data-fullscreen="dmPanel" title="تمام‌صفحه">⛶ تمام‌صفحه</button></div>
+ <div class="dmHeader novaPrivateHeader"><img id="peerAvatar" alt=""><div class="novaPrivateIdentity"><b id="peerTitle">گفت‌وگوی خصوصی</b><div class="muted" id="peerBio">پیام‌رسان NOVA</div></div><button type="button" id="privateAddToggle" class="plusMemberBtn" title="جست‌وجو و افزودن مخاطب">＋</button><button type="button" class="fullScreenBtn" data-fullscreen="dmPanel" title="تمام‌صفحه">⛶</button></div>
  <div id="privateTools" class="privateToolsPanel hidden"><label>چت خصوصی</label>
  <div style="display:flex;gap:6px"><input id="peerName" maxlength="20" placeholder="نام کاربری مخاطب"><button id="openPrivate" class="toolBtn">شروع</button></div>
  <div class="status" id="privateStatus">نام کاربری دقیق مخاطب را وارد کن.</div>
@@ -449,13 +449,21 @@ try{
  });
  async function loadRequests(){
   if(!user)return;
-  const {data,error}=await db.from('dm_requests').select('id,requester_id,recipient_id,status,created_at,requester:profiles!dm_requests_requester_id_fkey(username),recipient:profiles!dm_requests_recipient_id_fkey(username)').or('recipient_id.eq.'+user.id+',requester_id.eq.'+user.id).order('created_at',{ascending:false}).limit(30);
-  if(error){$('incomingRequests').textContent='درخواست‌ها: '+error.message;return;}
+  const {data,error}=await db.from('dm_requests').select('id,requester_id,recipient_id,status,created_at').or('recipient_id.eq.'+user.id+',requester_id.eq.'+user.id).order('created_at',{ascending:false}).limit(30);
+  if(error){$('incomingRequests').textContent='درخواست‌ها بارگذاری نشد: '+error.message;return;}
   const pending=(data||[]).filter(x=>x.status==='pending');
-  $('incomingRequests').innerHTML=pending.length?'<b>درخواست‌های در انتظار</b>'+pending.map(x=>{
-    const incoming=x.recipient_id===user.id, label=incoming?(x.requester?.username||'یک کاربر'):(x.recipient?.username||'مخاطب');
-    return '<div class="requestItem"><span>'+esc(incoming?label+' برایت درخواست پیام فرستاده': 'درخواست تو برای '+label+' در انتظار است')+'</span>'+(incoming?'<span class="requestActions"><button type="button" data-accept="'+x.id+'">قبول</button><button type="button" class="secondary" data-reject="'+x.id+'">رد</button></span>':'')+'</div>';
-  }).join(''):'درخواست پیام جدیدی نداری.';
+  if(!pending.length){$('incomingRequests').textContent='درخواست پیام جدیدی نداری.';return;}
+  const ids=[...new Set(pending.flatMap(x=>[x.requester_id,x.recipient_id]).filter(id=>id!==user.id))];
+  let names=new Map();
+  if(ids.length){
+   const {data:people,error:profileError}=await db.from('profiles').select('id,username').in('id',ids);
+   if(!profileError)names=new Map((people||[]).map(p=>[p.id,p.username]));
+  }
+  $('incomingRequests').innerHTML='<b>درخواست‌های در انتظار</b>'+pending.map(x=>{
+    const incoming=x.recipient_id===user.id, peerId=incoming?x.requester_id:x.recipient_id;
+    const label=names.get(peerId)||'کاربر NOVA';
+    return '<div class="requestItem"><span>'+esc(incoming?label+' برایت درخواست پیام فرستاده':'درخواست تو برای '+label+' در انتظار است')+'</span>'+(incoming?'<span class="requestActions"><button type="button" data-accept="'+x.id+'">قبول</button><button type="button" class="secondary" data-reject="'+x.id+'">رد</button></span>':'')+'</div>';
+  }).join('');
  }
  async function refreshRequestState(){
   if(!activePeer||!user)return;
@@ -1194,4 +1202,27 @@ body main{height:100%;min-height:0;display:flex;flex-direction:column;overflow:h
 .novaMention{display:inline;border:0;background:#194d70;color:#80d2ff;padding:0 5px;border-radius:6px;font-weight:800;cursor:pointer}
 #savedMessages{padding-bottom:12px}
 @media(max-width:650px){#savedSendForm{flex-wrap:wrap}#savedSendForm input{flex:1 1 100%}#savedSendForm button{flex:1}.savedComposer{padding:8px}}
+</style>
+<style id="nova-private-chat-redesign">
+#dmPanel{background:#0b1728;min-height:0}
+#dmPanel .novaPrivateHeader{min-height:76px;padding:12px 16px;background:linear-gradient(110deg,#202d3d,#172638);border-bottom:1px solid #33475b;gap:12px}
+#dmPanel .novaPrivateHeader #peerAvatar{width:48px;height:48px;min-width:48px;border-radius:50%;object-fit:cover;border:2px solid #3c9fce;background:#263b50}
+#dmPanel .novaPrivateIdentity{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#dmPanel .novaPrivateIdentity b{font-size:16px;color:#f2f7fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dmPanel .novaPrivateIdentity #peerBio{font-size:12px;color:#9eb3c5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dmPanel .novaPrivateHeader button{min-width:42px;min-height:42px;border-radius:50%;padding:6px;background:#263f59;border:1px solid #3a5b78;color:#e8f5ff}
+#dmPanel #dmMessages{padding:18px 13px 22px;gap:11px;background-color:#0b1728;background-image:radial-gradient(#29435a55 .8px,transparent .8px);background-size:18px 18px}
+#dmPanel .dmBubble{max-width:86%;padding:10px 13px;border-radius:17px 17px 17px 5px;background:#1e3041;border:1px solid #30475b;color:#f1f6fb;box-shadow:0 2px 8px #0002}
+#dmPanel .dmBubble.mine{background:#174d70;border-color:#2678a7;border-radius:17px 17px 5px 17px}
+#dmPanel .dmBubble .body{font-size:14px;line-height:1.85}
+#dmPanel .dmBubble .meta{font-size:10px;color:#b5c9d8}
+#dmPanel .dmMediaTools{padding:9px 12px;gap:8px;overflow-x:auto;flex-wrap:nowrap;background:#142538;border-top:1px solid #2a4054}
+#dmPanel .dmMediaTools button{white-space:nowrap;min-height:42px;border-radius:22px;background:#203d55;border:1px solid #365a75;color:#d9efff}
+#dmPanel .dmComposer{padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px;background:#142538;border-top:1px solid #2a4054}
+#dmPanel .dmComposer input{min-height:48px;border-radius:26px;padding:12px 17px;background:#0d1d2c;border:1px solid #35516a;color:#f4f8fc;font-size:14px}
+#dmPanel .dmComposer button{min-width:66px;min-height:46px;border-radius:24px;background:#2585c5;color:white;font-weight:800}
+#dmPanel #requestArea{margin:8px 12px;padding:9px 12px;border-radius:12px;background:#172b3e;color:#bcd3e4;font-size:12px}
+#dmPanel #incomingRequests{margin:8px 12px;padding:10px;border-radius:12px;background:#172b3e;color:#c5d9e8}
+#dmPanel .privateToolsPanel{background:#122438;border-bottom:1px solid #30475b;padding:12px}
+@media(max-width:650px){#dmPanel .novaPrivateHeader{min-height:68px;padding:9px 12px}#dmPanel .novaPrivateHeader #peerAvatar{width:44px;height:44px;min-width:44px}#dmPanel .dmBubble{max-width:90%}#dmPanel .dmMediaTools button{font-size:12px;padding:8px 12px}}
 </style>
