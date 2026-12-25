@@ -205,6 +205,11 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
  </div>
 </section>
 
+<section class="card" id="dmPrivacyCard">
+ <label>حریم خصوصی پیام‌ها</label>
+ <label style="display:flex;align-items:center;gap:10px;font-weight:600"><input id="dmRequireRequest" type="checkbox" style="width:20px;height:20px;flex:none"> برای پیام خصوصی جدید، اول درخواست دریافت کنم</label>
+ <div class="status" id="dmPrivacyStatus">حالت پیش‌فرض: همه می‌توانند مستقیم پیام بدهند. با روشن‌کردن این گزینه، پیام‌های جدید نیاز به تأیید تو دارند.</div>
+</section>
 <section class="card" id="authCard">
   <label>حساب NOVA</label>
   <input id="displayName" type="text" maxlength="20" placeholder="نام کاربری یا ایمیل حساب" autocomplete="username">
@@ -338,7 +343,7 @@ try{
  async function load(){const {data,error}=await db.from('messages').select('*').order('created_at',{ascending:true}).limit(100);if(error){setStatus('خطای دریافت پیام‌ها: '+error.message,true);return;}$('messages').innerHTML='';if(!data.length)$('messages').innerHTML='<div class="empty">هنوز پیامی نیست؛ اولین پیام را بفرست ✦</div>';data.forEach(add);}
  async function renderOnline(){if(!live)return;const state=live.presenceState();const ids=[...new Set(Object.values(state).flat().map(x=>x.user_id).filter(Boolean))];onlineIds=ids;$('onlineCount').textContent=String(ids.length);if(!ids.length){$('onlineUsers').innerHTML='<span class="muted">فعلاً کسی آنلاین نیست.</span>';return;}const {data}=await db.from('profiles').select('id,username').in('id',ids);const rows=data||[];$('onlineUsers').innerHTML=rows.map(p=>'<div class="onlineUser"><span class="dot"></span>'+esc(p.username)+(p.id===user?.id?' (شما)':'')+'</div>').join('')||'<span class="muted">در حال نمایش اعضا...</span>';}
  async function startChat(){if(live)await db.removeChannel(live);await load();live=db.channel('nova-online',{config:{presence:{key:user.id}}}).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>add(p.new)).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>{const el=$('messages').querySelector('[data-id="'+p.old.id+'"]');if(el)el.remove();}).on('presence',{event:'sync'},renderOnline).subscribe(async status=>{if(status==='SUBSCRIBED'){await live.track({user_id:user.id});await renderOnline();}});}
- async function finishLogin(u){user=u;const {data:profile,error}=await db.from('profiles').select('username').eq('id',u.id).single();if(error||!profile){await db.auth.signOut();user=null;show(null);throw new Error('پروفایل حساب پیدا نشد. اگر حساب قدیمی ناشناس داری، باید حساب جدید بسازی.');}username=profile.username;const {data:ownerRow}=await db.from('nova_app_owners').select('user_id').eq('user_id',u.id).maybeSingle();isNovaOwner=!!ownerRow;show(u);await loadRequests();$('profileCard').classList.remove('hidden');$('privateTools').classList.remove('hidden');setStatus('خوش آمدی، '+username+'!');await loadMyProfile();await startChat();await loadDmContacts();await loadSpaces();await restoreLastSpace();if(requestChannel)await db.removeChannel(requestChannel);requestChannel=db.channel('nova-requests-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'dm_requests',filter:'recipient_id=eq.'+user.id},()=>loadRequests()).subscribe();}
+ async function finishLogin(u){user=u;const {data:profile,error}=await db.from('profiles').select('username').eq('id',u.id).single();if(error||!profile){await db.auth.signOut();user=null;show(null);throw new Error('پروفایل حساب پیدا نشد. اگر حساب قدیمی ناشناس داری، باید حساب جدید بسازی.');}username=profile.username;const {data:ownerRow}=await db.from('nova_app_owners').select('user_id').eq('user_id',u.id).maybeSingle();isNovaOwner=!!ownerRow;show(u);await loadRequests();await loadDmPreference();$('profileCard').classList.remove('hidden');$('privateTools').classList.remove('hidden');setStatus('خوش آمدی، '+username+'!');await loadMyProfile();await startChat();await loadDmContacts();await loadSpaces();await restoreLastSpace();if(requestChannel)await db.removeChannel(requestChannel);requestChannel=db.channel('nova-requests-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'dm_requests',filter:'recipient_id=eq.'+user.id},()=>loadRequests()).subscribe();}
  async function createAccount(){
   const name=$('displayName').value.trim(),pass=$('password').value;
   if(!USER_RE.test(name)){setStatus('نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد.',true);return;}
@@ -415,6 +420,7 @@ try{
  $('logout').onclick=()=>db.auth.signOut();
 
  // Profile, private conversations, image and voice messages
+ let requireDmRequest=false,activePeerRequiresRequest=false;
  let activePeer=null, dmChannel=null, requestChannel=null, recorder=null, recordedChunks=[];
  const fileExt=f=>(f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8)||'bin';
  async function signedMedia(path){if(!path)return null;const {data,error}=await db.storage.from('nova-media').createSignedUrl(path,3600);if(error)throw error;return data.signedUrl;}
@@ -423,6 +429,24 @@ try{
  $('avatarFile').onchange=async e=>{const file=e.target.files?.[0];if(!file||!user)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>4*1024*1024){$('profileStatus').textContent='عکس باید JPG، PNG یا WebP و حداکثر ۴ مگابایت باشد.';return;}const path=user.id+'/avatar-'+Date.now()+'.'+fileExt(file);const {error:up}=await db.storage.from('nova-media').upload(path,file,{upsert:true,contentType:file.type});if(up){$('profileStatus').textContent=up.message;return;}const {error}=await db.from('profiles').update({avatar_path:path}).eq('id',user.id);if(error){$('profileStatus').textContent=error.message;return;}$('myAvatar').src=await signedMedia(path);$('profileStatus').textContent='عکس پروفایل ذخیره شد.';};
  $('deleteAvatar').onclick=async()=>{if(!user)return;const {data:p}=await db.from('profiles').select('avatar_path').eq('id',user.id).single();if(!p?.avatar_path){$('profileStatus').textContent='عکسی برای حذف وجود ندارد.';return;}const path=p.avatar_path;const {error}=await db.from('profiles').update({avatar_path:null}).eq('id',user.id);if(error){$('profileStatus').textContent=error.message;return;}const {error:del}=await db.storage.from('nova-media').remove([path]);$('myAvatar').removeAttribute('src');$('profileStatus').textContent=del?'عکس از پروفایل برداشته شد؛ حذف فایل کامل نشد.':'عکس پروفایل حذف شد.';};
 
+ async function loadDmPreference(){
+  if(!user)return;
+  const {data,error}=await db.from('dm_preferences').select('require_request').eq('user_id',user.id).maybeSingle();
+  if(error){$('dmPrivacyStatus').textContent='تنظیم حریم خصوصی بارگذاری نشد؛ کد SQL راه‌اندازی را اجرا کن.';return;}
+  requireDmRequest=!!data?.require_request;
+  $('dmRequireRequest').checked=requireDmRequest;
+  $('dmPrivacyStatus').textContent=requireDmRequest?'حالت خصوصی فعال است؛ افراد باید درخواست پیام بفرستند.':'همه می‌توانند مستقیم به تو پیام بدهند.';
+ }
+ $('dmRequireRequest').addEventListener('change',async()=>{
+  if(!user)return;
+  const next=$('dmRequireRequest').checked;$('dmRequireRequest').disabled=true;
+  const {error}=await db.from('dm_preferences').upsert({user_id:user.id,require_request:next},{onConflict:'user_id'});
+  $('dmRequireRequest').disabled=false;
+  if(error){$('dmRequireRequest').checked=requireDmRequest;$('dmPrivacyStatus').textContent='ذخیره تنظیم ناموفق بود: '+error.message;return;}
+  requireDmRequest=next;
+  $('dmPrivacyStatus').textContent=next?'حالت خصوصی فعال شد؛ درخواست پیام لازم است.':'حالت مستقیم فعال شد؛ همه می‌توانند بدون درخواست پیام بدهند.';
+  if(activePeer)await refreshRequestState();
+ });
  async function loadRequests(){
   if(!user)return;
   const {data,error}=await db.from('dm_requests').select('id,requester_id,recipient_id,status,created_at,requester:profiles!dm_requests_requester_id_fkey(username),recipient:profiles!dm_requests_recipient_id_fkey(username)').or('recipient_id.eq.'+user.id+',requester_id.eq.'+user.id).order('created_at',{ascending:false}).limit(30);
@@ -435,14 +459,16 @@ try{
  }
  async function refreshRequestState(){
   if(!activePeer||!user)return;
+  const {data:pref}=await db.from('dm_preferences').select('require_request').eq('user_id',activePeer.id).maybeSingle();
+  activePeerRequiresRequest=!!pref?.require_request;
   const {data,error}=await db.from('dm_requests').select('id,status,requester_id,recipient_id').or('and(requester_id.eq.'+user.id+',recipient_id.eq.'+activePeer.id+'),and(requester_id.eq.'+activePeer.id+',recipient_id.eq.'+user.id+')').order('created_at',{ascending:false}).limit(1);
   if(error){$('requestArea').textContent=error.message;return;}
   const req=data?.[0];
-  const accepted=req?.status==='accepted';
+  const accepted=req?.status==='accepted'||!activePeerRequiresRequest;
   $('dmComposer').classList.toggle('hidden',!accepted);
   $('dmMediaTools').classList.toggle('hidden',!accepted);
   $('dmText').disabled=!accepted;$('dmSend').disabled=!accepted;
-  if(accepted){$('requestArea').textContent='درخواست پذیرفته شده؛ می‌توانید پیام بدهید.';await loadPrivate();}
+  if(accepted){$('requestArea').textContent=activePeerRequiresRequest?'درخواست پذیرفته شده؛ می‌توانید پیام بدهید.':'این کاربر دریافت مستقیم پیام را فعال کرده؛ می‌توانی بدون درخواست پیام بدهی.';await loadPrivate();}
   else if(req?.status==='pending'&&req.requester_id===user.id){$('requestArea').textContent='درخواست پیام برای این کاربر ارسال شده و منتظر تأیید است.';}
   else if(req?.status==='pending'){$('requestArea').innerHTML='این کاربر برایت درخواست پیام فرستاده. <button type="button" id="acceptCurrent">قبول درخواست</button> <button type="button" class="secondary" id="rejectCurrent">رد</button>';}
   else {$('requestArea').innerHTML='برای شروع گفت‌وگو باید درخواست پیام بفرستی. <button type="button" id="sendRequest">ارسال درخواست پیام</button>';}
