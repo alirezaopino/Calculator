@@ -848,31 +848,39 @@ async function sendRequest(){
   $('spaceText').placeholder=sp.space_type==='channel'?'نوشتن پست جدید در کانال...':'پیام به اعضای گروه...';
   await loadSpaceMessages();await loadSpaces();
  }
+ let spaceMessagesLoading=false;
  async function loadSpaceMessages(){
-  if(!activeSpace)return;
-  const {data,error}=await db.from('nova_space_messages').select('*').eq('space_id',activeSpace.id).order('created_at',{ascending:true}).limit(150);
+  if(!activeSpace||spaceMessagesLoading)return;
+  const requestedSpaceId=activeSpace.id;
+  spaceMessagesLoading=true;
+  try{
+  const {data,error}=await db.from('nova_space_messages').select('*').eq('space_id',requestedSpaceId).order('created_at',{ascending:true}).limit(150);
+  if(activeSpace?.id!==requestedSpaceId)return;
   if(error){$('spaceMessages').innerHTML='<div class="dmHint">دریافت پیام‌ها ناموفق بود: '+esc(error.message)+'</div>';return;}
   const box=$('spaceMessages'),ids=new Set((data||[]).map(x=>String(x.id)));
   box.querySelectorAll('[data-space-id]').forEach(el=>{if(!ids.has(el.dataset.spaceId))el.remove();});
   if(!data?.length){box.innerHTML='<div class="dmHint">هنوز پیامی در این فضا نیست.</div>';return;}
   const {data:ownerRow}=await db.from('nova_app_owners').select('user_id').eq('user_id',user.id).maybeSingle();
+  if(activeSpace?.id!==requestedSpaceId)return;
   const canModerate=!!ownerRow||activeSpace.owner_id===user.id;
   for(const m of data){
+   if(activeSpace?.id!==requestedSpaceId)break;
    if(box.querySelector('[data-space-id="'+m.id+'"]'))continue;
    const el=document.createElement('article');el.className='spaceMsg'+(m.sender_id===user.id?' mine':'');el.dataset.spaceId=m.id;el.dataset.sendername=m.sender_username;
    const who=document.createElement('small');who.innerHTML=esc(m.sender_username)+(m.sender_username.toLowerCase()==='alirezaop'?' <span class="novaVerified" title="مالک تأییدشده NOVA">✓</span>':'')+' · '+new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});el.append(who);
-   if(m.content.startsWith('~NOVA_SPACE_IMAGE~')){const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);if(file?.signedUrl){const img=document.createElement('img');img.src=file.signedUrl;img.alt='تصویر ارسال‌شده';img.className='spaceMessageImage';el.append(img);}else{const p=document.createElement('p');p.textContent='تصویر در دسترس نیست';el.append(p);}}
-   else if(m.content.startsWith('~NOVA_SPACE_VIDEO~')){const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);if(file?.signedUrl){const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=file.signedUrl;video.className='spaceMessageVideo';el.append(video);}else{const p=document.createElement('p');p.textContent='فیلم در دسترس نیست';el.append(p);}}
-   else if(m.content.startsWith('~NOVA_SPACE_AUDIO~')){const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);if(file?.signedUrl){const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.setAttribute('playsinline','');audio.src=file.signedUrl;el.append(audio);}else{const p=document.createElement('p');p.textContent='ویس در دسترس نیست';el.append(p);}}
+   if(m.content.startsWith('~NOVA_SPACE_IMAGE~')){const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);if(activeSpace?.id!==requestedSpaceId)break;if(file?.signedUrl){const img=document.createElement('img');img.src=file.signedUrl;img.alt='تصویر ارسال‌شده';img.className='spaceMessageImage';el.append(img);}else{const p=document.createElement('p');p.textContent='تصویر در دسترس نیست';el.append(p);}}
+   else if(m.content.startsWith('~NOVA_SPACE_VIDEO~')){const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);if(activeSpace?.id!==requestedSpaceId)break;if(file?.signedUrl){const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=file.signedUrl;video.className='spaceMessageVideo';el.append(video);}else{const p=document.createElement('p');p.textContent='فیلم در دسترس نیست';el.append(p);}}
+   else if(m.content.startsWith('~NOVA_SPACE_AUDIO~')){const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);if(activeSpace?.id!==requestedSpaceId)break;if(file?.signedUrl){const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.setAttribute('playsinline','');audio.src=file.signedUrl;el.append(audio);}else{const p=document.createElement('p');p.textContent='ویس در دسترس نیست';el.append(p);}}
    else{const p=document.createElement('p');appendNovaMentions(p,m.content);el.append(p);appendNovaTravelActions(el,m.content);}
    const actions=document.createElement('div');actions.className='spaceActions';
    const reply=document.createElement('button');reply.textContent='↩ پاسخ';reply.onclick=()=>{ $('spaceText').value='@'+m.sender_username+' ';$('spaceText').focus();};actions.append(reply);
    const save=document.createElement('button');save.textContent='⭐ ذخیره';save.onclick=async()=>{const {error}=await db.from('saved_messages').insert({user_id:user.id,content:m.content,source_username:m.sender_username});spaceStatus(error?'ذخیره ناموفق: '+error.message:'پیام ذخیره شد.');};actions.append(save);
    if(m.sender_id===user.id||canModerate){const del=document.createElement('button');del.className='modDanger';del.textContent='حذف برای همه';del.onclick=()=>deleteSpaceMessage(m.id);actions.append(del);}
-   if(canModerate&&m.sender_id!==user.id){const ban=document.createElement('button');ban.className='modDanger';ban.textContent='محروم‌کردن کاربر';ban.onclick=async()=>{if(!confirm('کاربر '+m.sender_username+' از این فضا محروم شود؟'))return;const {error}=await db.rpc('nova_ban_space_member',{p_space_id:activeSpace.id,p_username:m.sender_username});spaceStatus(error?'محروم‌سازی ناموفق: '+error.message:'کاربر محروم شد.');};actions.append(ban);}
-   el.append(actions);box.append(el);
+   if(canModerate&&m.sender_id!==user.id){const ban=document.createElement('button');ban.className='modDanger';ban.textContent='محروم‌کردن کاربر';ban.onclick=async()=>{if(!confirm('کاربر '+m.sender_username+' از این فضا محروم شود؟'))return;const {error}=await db.rpc('nova_ban_space_member',{p_space_id:requestedSpaceId,p_username:m.sender_username});spaceStatus(error?'محروم‌سازی ناموفق: '+error.message:'کاربر محروم شد.');};actions.append(ban);}
+   el.append(actions);if(!box.querySelector('[data-space-id="'+m.id+'"]'))box.append(el);
   }
-  box.scrollTop=box.scrollHeight;
+  if(activeSpace?.id===requestedSpaceId)box.scrollTop=box.scrollHeight;
+  }finally{spaceMessagesLoading=false;}
  }
  let spaceSendBusy=false;async function sendSpaceMessage(e){
   e.preventDefault();if(spaceSendBusy||!activeSpace||!user)return;const content=$('spaceText').value.trim();if(!content)return;
