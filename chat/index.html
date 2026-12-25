@@ -596,7 +596,12 @@ async function sendRequest(){
    if(!rows.length){box.replaceChildren();return;}
    box.querySelector('.dmHint')?.remove();
    for(const m of rows){
-    if(box.querySelector('[data-savedid="'+m.id+'"]'))continue;
+    const existing=box.querySelector('[data-savedid="'+m.id+'"]');
+    if(existing){
+     const existingText=existing.querySelector('.savedBody')?.textContent||m.content;
+     appendNovaTravelActions(existing,existingText);
+     continue;
+    }
     const el=document.createElement('div');el.className='savedItem';el.dataset.savedid=m.id;
     const body=document.createElement('div');body.className='savedBody';
     if(String(m.content).startsWith('~NOVA_SAVED_AUDIO~')){
@@ -611,7 +616,7 @@ async function sendRequest(){
     actions.append(like,del);el.append(body,meta,actions);appendNovaTravelActions(el,m.content);box.append(el);
    }
    const ordered=rows.map(m=>box.querySelector('[data-savedid="'+m.id+'"]')).filter(Boolean);
-   ordered.forEach(el=>box.append(el));
+   ordered.forEach(el=>{if(el){appendNovaTravelActions(el,el.querySelector('.savedBody')?.textContent||'');box.append(el);}});
   }finally{savedLoadBusy=false;}
  }
  async function addSavedText(text){const content=String(text||'').trim();if(!content)return;const {error}=await db.from('saved_messages').insert({user_id:user.id,content,source_username:username});if(error){$('savedStatus').textContent='ذخیره پیام ناموفق بود: '+error.message;return;}$('savedText').value='';$('savedStatus').textContent='پیام ذخیره شد.';await loadSaved();}
