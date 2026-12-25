@@ -675,6 +675,14 @@ async function sendRequest(){
    btn.textContent='✈ سفر به گفتگو';btn.title='بازکردن گفت‌وگوی @'+token+' و ارسال پیام';
    btn.setAttribute('aria-label','بازکردن گفت‌وگوی خصوصی با '+token);
    btn.style.cssText='display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:40px;border:1px solid #3d9ee0;border-radius:13px;padding:7px 17px;background:linear-gradient(135deg,#17649a,#344fc0);color:#fff;font:800 12px Vazirmatn,Tahoma,sans-serif;cursor:pointer;box-shadow:0 5px 16px #167ac533;visibility:visible!important;opacity:1!important;';
+   btn.addEventListener('click',async ev=>{
+    ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+    if(btn.dataset.busy==='1')return;
+    btn.dataset.busy='1';btn.disabled=true;btn.textContent='در حال بازکردن چت...';
+    try{await openNovaMention(token);}
+    catch(err){const status=$('savedStatus');if(status)status.textContent='بازکردن گفتگو ناموفق بود: '+(err?.message||'خطای نامشخص');}
+    finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent='✈ سفر به گفتگو';}
+   });
    bar.appendChild(btn);
   }
  }
@@ -750,10 +758,8 @@ async function sendRequest(){
   }catch(err){say('بازکردن @'+code+' ناموفق بود: '+(err?.message||'خطای نامشخص'));}
  }
  document.addEventListener('click',async e=>{
-  const travel=e.target.closest('[data-nova-travel]');
-  if(travel){e.preventDefault();e.stopPropagation();travel.disabled=true;const old=travel.textContent;travel.textContent='در حال رفتن...';try{await openNovaMention(travel.dataset.novaTravel);}finally{travel.disabled=false;travel.textContent=old;}return;}
   const mention=e.target.closest('[data-nova-mention]');
-  if(mention){e.preventDefault();e.stopPropagation();await openNovaMention(mention.dataset.novaMention);return;}
+  if(mention){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();await openNovaMention(mention.dataset.novaMention);}
  });
  $('savedMessages').addEventListener('click',async e=>{
   const mention=e.target.closest('[data-nova-mention]');
