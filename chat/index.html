@@ -149,6 +149,23 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
 @media(max-width:800px){.top{align-items:flex-start;flex-direction:column;gap:8px}.top>div:first-child{width:100%}.tabs{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}.tabs button{white-space:nowrap}.tabs input{min-width:115px;flex:1}.inboxPanel{height:calc(100dvh - 125px)}.spacesShell{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:8px;gap:8px}.spacesRail{max-height:42%;padding:12px}.spacesIntro{padding-bottom:8px}.spacesCreate{padding:8px 0}.spacesList{max-height:95px;overflow:auto}.spaceConversation{min-height:0}}
 @media(max-width:520px){.top{min-height:0;padding:10px 12px}.top>div:first-child:before{width:36px;height:36px}.top h1{font-size:17px}.top p{font-size:9px}.tabs button{padding:7px 9px;font-size:10px}.inboxPanel{padding:18px 12px;height:calc(100dvh - 118px)}.inboxHeading>b{font-size:17px}.inboxRow{padding:12px;gap:10px}.inboxAvatar{width:44px;height:44px}.inboxDetails>b{font-size:12px}.inboxDetails>small{font-size:10px}.inboxTime{font-size:9px}.spacesShell{padding:6px}.spacesRail,.spaceConversation{border-radius:15px}.composer,.dmComposer{padding:8px}.composer button,.dmComposer button{min-width:65px}.settingsPanel{inset:0;padding:12px}.settingsPanel>.card{padding:14px}}
 
+
+/* Visibility and mobile layout fixes for Groups & Channels */
+.spacesShortcut{margin-top:4px;background:linear-gradient(110deg,#123b55,#152b48);border:1px solid #347ba0}
+.spacesShortcut:hover{background:linear-gradient(110deg,#18516f,#1b3c61);border-color:#54c9ff}
+.spacesShortcutAvatar{background:linear-gradient(140deg,#43d5ff,#4779ed);color:#061727;font-size:28px}
+#spacesTab{background:linear-gradient(135deg,#12618a,#365fca);border:1px solid #398db7;color:#fff;font-weight:900}
+#spacesPanel{min-height:0}
+#spacesPanel .spacesShell{min-height:0}
+#spacesPanel .spacesRail{width:auto;height:auto;min-height:0;max-height:none;border:1px solid #294b64;border-radius:20px}
+@media(max-width:650px){
+ .spacesShortcut{display:flex!important}
+ #spacesPanel .spacesShell{height:100%;min-height:0;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+ #spacesPanel .spacesRail{width:100%;height:auto;min-height:0;max-height:44%;border:1px solid #294b64;border-radius:16px;overflow:auto}
+ #spacesPanel .spaceConversation{min-height:0;min-width:0}
+ #spacesPanel .spacesList{max-height:100px;overflow:auto}
+}
+
 </style></head>
 <body><div class="app">
 
@@ -156,6 +173,7 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
 <section id="inboxPanel" class="inboxPanel">
  <div class="inboxHeading"><b>گفتگوها</b><span>پیام‌های اخیر و اتاق عمومی</span></div>
  <button type="button" id="publicRoomRow" class="inboxRow"><span class="inboxAvatar publicAvatar">N</span><span class="inboxDetails"><b>اتاق گفت‌وگوی عمومی</b><small>گفتگو با همه اعضای NOVA</small></span><span class="inboxTime">آنلاین</span></button>
+ <button type="button" id="spacesShortcut" class="inboxRow spacesShortcut"><span class="inboxAvatar spacesShortcutAvatar">＋</span><span class="inboxDetails"><b>گروه‌ها و کانال‌ها</b><small>ساخت گروه چندنفره یا کانال و دعوت دوستان</small></span><span class="inboxTime">جدید</span></button>
  <div class="inboxHeading recentHeading"><b>گفتگوهای خصوصی</b><button type="button" id="newPrivateShortcut">＋ گفتگوی جدید</button></div>
  <div id="dmContacts" class="dmContacts inboxContacts"><div class="muted">هنوز گفتگوی خصوصی‌ای نداری.</div></div>
 </section>
@@ -448,6 +466,7 @@ async function sendRequest(){
   $('spaceSend').disabled=false;
  }
  $('spacesTab').onclick=async()=>{hideMainViews();$('spacesPanel').classList.remove('hidden');$('roomTitle').textContent='گروه‌ها و کانال‌ها';$('roomSubtitle').textContent='فضاهای اجتماعی NOVA';await loadSpaces();};
+ $('spacesShortcut').onclick=()=>$('spacesTab').click();
  function hideMainViews(){$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.add('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('spacesPanel').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');}
  $('createSpace').onclick=createSpace;$('joinSpace').onclick=joinSpace;$('spaceComposer').onsubmit=sendSpaceMessage;
  $('copySpaceInvite').onclick=async()=>{if(!activeSpace)return;try{await copyText(activeSpace.invite_code);spaceStatus('کد دعوت کپی شد: '+activeSpace.invite_code);}catch(e){spaceStatus(e.message);}};
