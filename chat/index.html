@@ -757,10 +757,21 @@ async function sendRequest(){
   }catch(err){
    const message='سفر به @'+code+' ناموفق بود: '+(err?.message||'خطای نامشخص');
    hideMainViews();
-   $('dmPanel').classList.remove('hidden');
-   $('privateTools').classList.remove('hidden');
+   const panel=$('dmPanel'),messages=$('dmMessages');
+   panel?.classList.remove('hidden');
+   $('privateTools')?.classList.remove('hidden');
    $('roomTitle').textContent='چت خصوصی';
    $('roomSubtitle').textContent='مشکل در بازکردن مخاطب';
+   // Show the failure inside the visible chat area as well as status labels.
+   if(messages){
+    messages.innerHTML='';
+    const notice=document.createElement('div');
+    notice.className='dmHint';
+    notice.setAttribute('role','alert');
+    notice.style.cssText='display:block!important;visibility:visible!important;margin:14px;padding:14px;border:1px solid #d97757;border-radius:12px;background:#3a2024;color:#ffe2dc;white-space:normal;overflow-wrap:anywhere;line-height:1.9';
+    notice.textContent=message;
+    messages.appendChild(notice);
+   }
    say(message);
    console.error('NOVA Travel lookup:',err);
   }
