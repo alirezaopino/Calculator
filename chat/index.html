@@ -243,6 +243,18 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
 </main></div>
 <script type="module">
 const $=id=>document.getElementById(id);
+// Navigation is registered before loading Supabase, so the interface remains usable
+// even if the remote SDK or database connection is temporarily unavailable.
+const navHide=()=>['inboxPanel','settingsPanel','dmPanel','savedPanel','messages','spacesPanel','stickerbar','composer'].forEach(id=>$(id)?.classList.add('hidden'));
+$('homeTab')?.addEventListener('click',()=>{navHide();$('inboxPanel')?.classList.remove('hidden');});
+$('publicTab')?.addEventListener('click',()=>{navHide();$('messages')?.classList.remove('hidden');$('stickerbar')?.classList.remove('hidden');$('composer')?.classList.remove('hidden');});
+$('privateTab')?.addEventListener('click',()=>{navHide();$('dmPanel')?.classList.remove('hidden');});
+$('spacesTab')?.addEventListener('click',()=>{navHide();$('spacesPanel')?.classList.remove('hidden');});
+$('settingsTab')?.addEventListener('click',()=>{navHide();$('settingsPanel')?.classList.remove('hidden');});
+$('savedTab')?.addEventListener('click',()=>{navHide();$('savedPanel')?.classList.remove('hidden');});
+$('publicRoomRow')?.addEventListener('click',()=>$('publicTab')?.click());
+$('spacesShortcut')?.addEventListener('click',()=>$('spacesTab')?.click());
+$('newPrivateShortcut')?.addEventListener('click',()=>$('privateTab')?.click());
 const setStatus=(s,bad=false)=>{$('status').textContent=s;$('status').style.color=bad?'#ff9da8':'#aab8d4';};
 const USER_RE=/^[a-zA-Z0-9_]{3,20}$/;
 const emailFor=name=>name.includes('@')?name.trim().toLowerCase():name.toLowerCase()+'@nova-chat.app';
