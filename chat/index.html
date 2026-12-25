@@ -572,7 +572,7 @@ async function sendRequest(){
  $('recordVoice').onclick=async()=>{
   if(privateMediaBusy||voiceStarting||voiceStopping||(recorder&&recorder.state!=='inactive'))return;
   voiceStarting=true;setPrivateMediaBusy(true);
-  let stream=null,audioContext=null;
+  let stream=null;
   try{
    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('ضبط ویس در این مرورگر پشتیبانی نمی‌شود.');
    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,channelCount:1}});
@@ -593,7 +593,7 @@ async function sendRequest(){
      const ok=await sendPrivate('',voice,'audio');$('privateStatus').textContent=ok?'ویس ارسال شد.':$('privateStatus').textContent;
     }catch(err){$('privateStatus').textContent=err.message||'ارسال ویس ناموفق بود.';}
     finally{
-     stream?.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close().catch(()=>{});
+     stream?.getTracks().forEach(t=>t.stop());
      $('recordVoice').classList.remove('hidden');$('stopVoice').classList.add('hidden');
      $('recordVoice').disabled=false;setPrivateMediaBusy(false);voiceStopping=false;
     }
@@ -727,7 +727,7 @@ async function sendRequest(){
  let savedRecorder=null,savedStream=null,savedChunks=[];
  $('savedRecord').addEventListener('click',async()=>{const btn=$('savedRecord');if(savedRecorder&&savedRecorder.state==='recording'){savedRecorder.stop();btn.disabled=true;btn.textContent='در حال ذخیره ویس...';return;}try{
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('ضبط ویس در این مرورگر پشتیبانی نمی‌شود.');
-  savedStream=await navigator.mediaDevices.getUserMedia({audio:true});savedChunks=[];const types=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'];const mime=types.find(x=>MediaRecorder.isTypeSupported(x))||'';savedRecorder=mime?new MediaRecorder(savedStream,{mimeType:mime}):new MediaRecorder(savedStream);savedRecorder.ondataavailable=e=>{if(e.data?.size)savedChunks.push(e.data);};
+  savedStream=await getNovaMicStream();savedChunks=[];const types=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'];const mime=types.find(x=>MediaRecorder.isTypeSupported(x))||'';savedRecorder=mime?new MediaRecorder(savedStream,{mimeType:mime}):new MediaRecorder(savedStream);savedRecorder.ondataavailable=e=>{if(e.data?.size)savedChunks.push(e.data);};
   savedRecorder.onstop=async()=>{try{const blob=new Blob(savedChunks,{type:savedRecorder.mimeType||'audio/webm'});if(!blob.size)throw new Error('صدایی ضبط نشد.');if(blob.size>12*1024*1024)throw new Error('حجم ویس بیشتر از ۱۲ مگابایت است.');const type=(blob.type||'audio/webm').split(';')[0],ext=type.includes('ogg')?'ogg':type.includes('mp4')?'mp4':'webm';const path=user.id+'/saved/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;const up=await db.storage.from('nova-media').upload(path,blob,{upsert:false,contentType:type});if(up.error)throw up.error;const ins=await db.from('saved_messages').insert({user_id:user.id,content:'~NOVA_SAVED_AUDIO~'+path,source_username:username});if(ins.error)throw ins.error;$('savedStatus').textContent='ویس ذخیره شد.';await loadSaved();}catch(err){$('savedStatus').textContent='ذخیره ویس ناموفق بود: '+err.message;}finally{savedStream?.getTracks().forEach(t=>t.stop());savedStream=null;btn.disabled=false;btn.textContent='🎙 ضبط ویس';}};
   savedRecorder.start();btn.textContent='⏹ پایان ضبط';$('savedStatus').textContent='در حال ضبط ویس...';
  }catch(err){savedStream?.getTracks().forEach(t=>t.stop());btn.textContent='🎙 ضبط ویس';$('savedStatus').textContent=err.message;}});
@@ -873,7 +873,7 @@ async function sendRequest(){
  }
  
  let spaceRecorder=null,spaceVoiceChunks=[];
- async function toggleSpaceVoice(){if(!activeSpace||!user)return;if(spaceRecorder&&spaceRecorder.state==='recording'){spaceRecorder.stop();$('spaceVoice').textContent='🎙 ویس';return;}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){spaceStatus('ضبط ویس در این مرورگر پشتیبانی نمی‌شود.');return;}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});spaceVoiceChunks=[];spaceRecorder=new MediaRecorder(stream);spaceRecorder.ondataavailable=e=>{if(e.data.size)spaceVoiceChunks.push(e.data);};spaceRecorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(spaceVoiceChunks,{type:spaceRecorder.mimeType||'audio/webm'});if(!blob.size)return;const ext=blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':'webm';const path=user.id+'/spaces/'+activeSpace.id+'/'+Date.now()+'.'+ext;spaceStatus('در حال ارسال ویس...');const up=await db.storage.from('nova-media').upload(path,blob,{upsert:false,contentType:blob.type});if(up.error){spaceStatus('آپلود ویس ناموفق: '+up.error.message);return;}const ins=await db.from('nova_space_messages').insert({space_id:activeSpace.id,sender_id:user.id,sender_username:username,content:'~NOVA_SPACE_AUDIO~'+path});if(ins.error){spaceStatus('ارسال ویس ناموفق: '+ins.error.message);return;}spaceStatus('ویس ارسال شد.');await loadSpaceMessages();};spaceRecorder.start();$('spaceVoice').textContent='⏹ پایان ضبط';spaceStatus('در حال ضبط ویس...');}catch(e){spaceStatus('دسترسی به میکروفون داده نشد: '+e.message);}}
+ async function toggleSpaceVoice(){if(!activeSpace||!user)return;if(spaceRecorder&&spaceRecorder.state==='recording'){spaceRecorder.stop();$('spaceVoice').textContent='🎙 ویس';return;}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){spaceStatus('ضبط ویس در این مرورگر پشتیبانی نمی‌شود.');return;}try{const stream=await getNovaMicStream();spaceVoiceChunks=[];spaceRecorder=new MediaRecorder(stream);spaceRecorder.ondataavailable=e=>{if(e.data.size)spaceVoiceChunks.push(e.data);};spaceRecorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(spaceVoiceChunks,{type:spaceRecorder.mimeType||'audio/webm'});if(!blob.size)return;const ext=blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':'webm';const path=user.id+'/spaces/'+activeSpace.id+'/'+Date.now()+'.'+ext;spaceStatus('در حال ارسال ویس...');const up=await db.storage.from('nova-media').upload(path,blob,{upsert:false,contentType:blob.type});if(up.error){spaceStatus('آپلود ویس ناموفق: '+up.error.message);return;}const ins=await db.from('nova_space_messages').insert({space_id:activeSpace.id,sender_id:user.id,sender_username:username,content:'~NOVA_SPACE_AUDIO~'+path});if(ins.error){spaceStatus('ارسال ویس ناموفق: '+ins.error.message);return;}spaceStatus('ویس ارسال شد.');await loadSpaceMessages();};spaceRecorder.start();$('spaceVoice').textContent='⏹ پایان ضبط';spaceStatus('در حال ضبط ویس...');}catch(e){spaceStatus('دسترسی به میکروفون داده نشد: '+e.message);}}
  $('spaceVoice')?.addEventListener('click',toggleSpaceVoice);
 
  async function toggleChatFullscreen(targetId){
