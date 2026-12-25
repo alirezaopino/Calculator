@@ -659,30 +659,22 @@ async function sendRequest(){
  // Saved messages: text, voice, likes and clickable @mentions
  function appendNovaTravelActions(container,text){
   const value=String(text||'');
-  // Never interpret internal media storage paths or NOVA media markers as usernames/invite codes.
   if(/^~NOVA_(?:SAVED|SPACE)_(?:IMAGE|AUDIO|VIDEO)~/.test(value)){
    container?.querySelector('.novaTravelActions')?.remove();
    return;
   }
-  const tokens=[...new Set([...value.matchAll(/(?:@([A-Za-z0-9_]{3,20})|\\b([A-Za-z0-9_]{3,20})@)/g)].map(x=>x[1]||x[2]))];
-  if(!container||!tokens.length)return;
+  const tokens=[...new Set([...value.matchAll(/@([A-Za-z0-9_]{3,20})/g)].map(x=>x[1]))];
+  if(!container)return;
   let bar=container.querySelector('.novaTravelActions');
+  if(!tokens.length){bar?.remove();return;}
   if(!bar){bar=document.createElement('div');bar.className='novaTravelActions';container.appendChild(bar);}
   bar.style.cssText='display:flex!important;flex-wrap:wrap;gap:7px;margin:10px 0 2px;padding:2px 0;visibility:visible!important;';
   bar.replaceChildren();
   for(const token of tokens){
    const btn=document.createElement('button');btn.type='button';btn.className='novaTravelButton';btn.dataset.novaTravel=token;
-   btn.textContent='✈ سفر به گفتگو';btn.title='بازکردن گفت‌وگوی @'+token+' و ارسال پیام';
+   btn.textContent='✈ سفر به گفتگو';btn.title='بازکردن گفت‌وگوی خصوصی با @'+token;
    btn.setAttribute('aria-label','بازکردن گفت‌وگوی خصوصی با '+token);
    btn.style.cssText='display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:40px;border:1px solid #3d9ee0;border-radius:13px;padding:7px 17px;background:linear-gradient(135deg,#17649a,#344fc0);color:#fff;font:800 12px Vazirmatn,Tahoma,sans-serif;cursor:pointer;box-shadow:0 5px 16px #167ac533;visibility:visible!important;opacity:1!important;';
-   btn.addEventListener('click',async ev=>{
-    ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
-    if(btn.dataset.busy==='1')return;
-    btn.dataset.busy='1';btn.disabled=true;btn.textContent='در حال بازکردن چت...';
-    try{await openNovaMention(token,true);}
-    catch(err){const status=$('savedStatus');if(status)status.textContent='بازکردن گفتگو ناموفق بود: '+(err?.message||'خطای نامشخص');}
-    finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent='✈ سفر به گفتگو';}
-   });
    bar.appendChild(btn);
   }
  }
@@ -712,12 +704,16 @@ async function sendRequest(){
    }
    if(p){
     if(p.id===user.id){say('این نام کاربری متعلق به حساب فعلی توست؛ برای پیام‌دادن باید حساب مقصد دیگری باشد.');return;}
-    // Switch views only after a real profile has been resolved.
-    ['inboxPanel','settingsPanel','spacesPanel','savedPanel','messages','stickerbar','composer'].forEach(id=>$(id)?.classList.add('hidden'));
+    // Switch to the private-chat screen only after resolving a real profile.
+    hideMainViews();
     $('dmPanel').classList.remove('hidden');
     $('dmMessages').innerHTML='<div class="dmHint">در حال بازکردن گفت‌وگو...</div>';
     await activatePeer(p);
-    if(!activePeer||activePeer.id!==p.id)throw new Error('گفت‌وگو فعال نشد؛ دوباره وارد حساب شو و تلاش کن.');
+    if(!activePeer||activePeer.id!==p.id)throw new Error('گفت‌وگو فعال نشد؛ این نام کاربری متعلق به حساب فعلی است یا بارگذاری مخاطب ناموفق بود.');
+    $('dmPanel').classList.remove('hidden');
+    $('roomTitle').textContent='چت خصوصی';
+    $('roomSubtitle').textContent='گفت‌وگو با '+p.username;
+    if(!$('dmComposer').classList.contains('hidden'))$('dmText').disabled=false===false?$('dmText').disabled:false;
     $('dmPanel').classList.remove('hidden');
     $('inboxPanel').classList.add('hidden');$('spacesPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');
     const composer=$('dmComposer'),field=$('dmText');
@@ -757,13 +753,25 @@ async function sendRequest(){
    say('گروه یا کانالی با این کد پیدا نشد.');
   }catch(err){say('سفر به @'+code+' ناموفق بود: '+(err?.message||'خطای نامشخص'));}
  }
+ // One delegated handler owns every @mention and Travel button in public, private and saved messages.
+ let novaTravelBusy=false;
  document.addEventListener('click',async e=>{
+  const travel=e.target.closest('[data-nova-travel]');
   const mention=e.target.closest('[data-nova-mention]');
-  if(mention){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();await openNovaMention(mention.dataset.novaMention,true);}
+  const target=travel||mention;
+  if(!target)return;
+  e.preventDefault();e.stopPropagation();
+  if(novaTravelBusy)return;
+  novaTravelBusy=true;
+  const oldText=travel?.textContent;
+  if(travel){travel.disabled=true;travel.textContent='در حال بازکردن چت...';}
+  try{await openNovaMention(target.dataset.novaTravel||target.dataset.novaMention,true);}
+  finally{
+   novaTravelBusy=false;
+   if(travel){travel.disabled=false;travel.textContent=oldText||'✈ سفر به گفتگو';}
+  }
  });
  $('savedMessages').addEventListener('click',async e=>{
-  const mention=e.target.closest('[data-nova-mention]');
-  if(mention){e.preventDefault();e.stopPropagation();await openNovaMention(mention.dataset.novaMention,true);return;}
   const like=e.target.closest('[data-saved-like]');if(like){const next=like.dataset.liked!=='true';const {error}=await db.from('saved_messages').update({is_liked:next}).eq('id',like.dataset.savedLike).eq('user_id',user.id);if(error){$('savedStatus').textContent='برای فعال‌کردن لایک، فایل saved-messages-upgrade.sql را اجرا کن.';return;}like.dataset.liked=String(next);like.textContent=next?'❤️ پسندیدی':'♡ لایک';return;}
   const b=e.target.closest('[data-unsave]');if(!b)return;const {error}=await db.from('saved_messages').delete().eq('id',b.dataset.unsave).eq('user_id',user.id);if(!error)b.closest('.savedItem')?.remove();
  });
