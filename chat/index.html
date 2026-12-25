@@ -696,9 +696,10 @@ async function sendRequest(){
    if(profileError)throw profileError;
    if(p){
     if(p.id===user.id){say('این نام کاربری متعلق به حساب خودت است.');return;}
-    hideMainViews();
+    // Use the app's own navigation handler so the home/inbox view is always hidden.
+    $('privateTab').click();
     await activatePeer(p);
-    // Bring the conversation and message box into immediate reach after travelling.
+    // Keep the private conversation as the active screen after navigation.
     $('dmPanel').classList.remove('hidden');
     const composer=$('dmComposer'),field=$('dmText');
     if(!composer.classList.contains('hidden')&&!field.disabled){
@@ -738,6 +739,8 @@ async function sendRequest(){
  document.addEventListener('click',async e=>{
   const travel=e.target.closest('[data-nova-travel]');
   if(travel){e.preventDefault();e.stopPropagation();travel.disabled=true;const old=travel.textContent;travel.textContent='در حال رفتن...';try{await openNovaMention(travel.dataset.novaTravel);}finally{travel.disabled=false;travel.textContent=old;}return;}
+  const mention=e.target.closest('[data-nova-mention]');
+  if(mention){e.preventDefault();e.stopPropagation();await openNovaMention(mention.dataset.novaMention);return;}
  });
  $('savedMessages').addEventListener('click',async e=>{
   const mention=e.target.closest('[data-nova-mention]');
