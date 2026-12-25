@@ -272,7 +272,42 @@ try{
  async function renderOnline(){if(!live)return;const state=live.presenceState();const ids=[...new Set(Object.values(state).flat().map(x=>x.user_id).filter(Boolean))];onlineIds=ids;$('onlineCount').textContent=String(ids.length);if(!ids.length){$('onlineUsers').innerHTML='<span class="muted">فعلاً کسی آنلاین نیست.</span>';return;}const {data}=await db.from('profiles').select('id,username').in('id',ids);const rows=data||[];$('onlineUsers').innerHTML=rows.map(p=>'<div class="onlineUser"><span class="dot"></span>'+esc(p.username)+(p.id===user?.id?' (شما)':'')+'</div>').join('')||'<span class="muted">در حال نمایش اعضا...</span>';}
  async function startChat(){if(live)await db.removeChannel(live);await load();live=db.channel('nova-online',{config:{presence:{key:user.id}}}).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>add(p.new)).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>{const el=$('messages').querySelector('[data-id="'+p.old.id+'"]');if(el)el.remove();}).on('presence',{event:'sync'},renderOnline).subscribe(async status=>{if(status==='SUBSCRIBED'){await live.track({user_id:user.id});await renderOnline();}});}
  async function finishLogin(u){user=u;const {data:profile,error}=await db.from('profiles').select('username').eq('id',u.id).single();if(error||!profile){await db.auth.signOut();user=null;show(null);throw new Error('پروفایل حساب پیدا نشد. اگر حساب قدیمی ناشناس داری، باید حساب جدید بسازی.');}username=profile.username;const {data:ownerRow}=await db.from('nova_app_owners').select('user_id').eq('user_id',u.id).maybeSingle();isNovaOwner=!!ownerRow;show(u);await loadRequests();$('profileCard').classList.remove('hidden');$('privateTools').classList.remove('hidden');setStatus('خوش آمدی، '+username+'!');await loadMyProfile();await startChat();await loadDmContacts();if(requestChannel)await db.removeChannel(requestChannel);requestChannel=db.channel('nova-requests-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'dm_requests',filter:'recipient_id=eq.'+user.id},()=>loadRequests()).subscribe();}
- async function createAccount(){const name=$('displayName').value.trim();const pass=$('password').value;if(!USER_RE.test(name)){setStatus('نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد.',true);return;}if(pass.length<8){setStatus('رمز عبور باید حداقل ۸ کاراکتر باشد.',true);return;}setStatus('در حال ساخت حساب امن...');$('signup').disabled=true;try{let accountUser;if(pendingAnon){const {data,error}=await db.auth.updateUser({email:emailFor(name),password:pass,data:{display_name:name}});if(error)throw error;accountUser=data.user;}else{const {data,error}=await db.auth.signUp({email:emailFor(name),password:pass,options:{data:{display_name:name}}});if(error)throw error;if(!data.session){setStatus('ثبت‌نام کامل نشد: تأیید ایمیل در Supabase روشن است و ایمیل داخلی NOVA قابل دریافت نیست. در پنل Supabase وارد Authentication → Sign In / Providers → Email شو و گزینه Confirm email را خاموش کن. سپس در Authentication → Users اگر حساب آزمایشی همین نام را می‌بینی حذفش کن و دوباره در NOVA ثبت‌نام کن. راهنمای تنظیمات: https://supabase.com/dashboard/project/iwlhikojxlfvyypjfocc/auth/providers',true);return;}accountUser=data.user;}const {error:pe}=await db.from('profiles').insert({id:accountUser.id,username:name});if(pe){throw new Error(pe.code==='23505'?'این نام کاربری قبلاً انتخاب شده؛ یکی دیگر انتخاب کن.':pe.message);}pendingAnon=null;await finishLogin(accountUser);}catch(e){const msg=String(e.message||'');setStatus(/rate limit|email rate/i.test(msg)?'محدودیت ارسال ایمیل Supabase فعال است. در پنل Supabase گزینه Confirm email را خاموش کن و دوباره ثبت‌نام کن.':(msg||'ساخت حساب ناموفق بود.'),true);}finally{$('signup').disabled=false;}}
+ async function createAccount(){
+  const name=$('displayName').value.trim(),pass=$('password').value;
+  if(!USER_RE.test(name)){setStatus('نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد.',true);return;}
+  if(pass.length<8){setStatus('رمز عبور باید حداقل ۸ کاراکتر باشد.',true);return;}
+  setStatus('در حال ساخت حساب امن...');$('signup').disabled=true;
+  try{
+   let accountUser=null;
+   if(pendingAnon){
+    const {data,error}=await db.auth.updateUser({email:emailFor(name),password:pass,data:{display_name:name}});
+    if(error)throw error;accountUser=data.user;
+   }else{
+    const {data,error}=await db.auth.signUp({email:emailFor(name),password:pass,options:{data:{display_name:name}}});
+    if(!error){accountUser=data.user;if(!data.session){
+      const retry=await db.auth.signInWithPassword({email:emailFor(name),password:pass});
+      if(retry.error)throw new Error('حساب در سامانه ایجاد شد، اما ورود خودکار انجام نشد. در NOVA از بخش ورود با همین نام کاربری و رمز استفاده کن. جزئیات: '+retry.error.message);
+      accountUser=retry.data.user;
+    }}
+    else if(/already registered|already been registered|user exists/i.test(error.message||'')){
+      const retry=await db.auth.signInWithPassword({email:emailFor(name),password:pass});
+      if(retry.error)throw new Error('این نام کاربری قبلاً در سامانه ثبت شده است. اگر قبلاً خودت ساخته‌ای، از بخش ورود استفاده کن؛ در غیر این صورت نام دیگری انتخاب کن.');
+      accountUser=retry.data.user;
+    }else throw error;
+   }
+   if(!accountUser?.id)throw new Error('سامانه شناسه حساب را برنگرداند. دوباره تلاش کن.');
+   const {error:pe}=await db.from('profiles').upsert({id:accountUser.id,username:name},{onConflict:'id'});
+   if(pe){
+    if(pe.code==='23505')throw new Error('این نام کاربری قبلاً برای حساب دیگری انتخاب شده است؛ یک نام دیگر امتحان کن.');
+    throw new Error('حساب ساخته شد، اما ذخیره پروفایل ناموفق بود: '+pe.message);
+   }
+   pendingAnon=null;
+   await finishLogin(accountUser);
+  }catch(e){
+   const msg=String(e?.message||'');
+   setStatus(/rate limit|email rate/i.test(msg)?'محدودیت درخواست‌های احراز هویت Supabase فعال شده است. کمی بعد دوباره امتحان کن.':(msg||'ساخت حساب ناموفق بود.'),true);
+  }finally{$('signup').disabled=false;}
+ }
  async function login(){const name=$('displayName').value.trim(),pass=$('password').value;if((!USER_RE.test(name)&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(name))||!pass){setStatus('نام کاربری یا ایمیل و رمز عبور را وارد کن.',true);return;}setStatus('در حال ورود...');$('login').disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:emailFor(name),password:pass});if(error)throw error;await finishLogin(data.user);}catch(e){setStatus(e.message==='Invalid login credentials'?'نام کاربری یا رمز عبور اشتباه است.':(e.message||'ورود ناموفق بود.'),true);}finally{$('login').disabled=false;}}
  const openAccountForm=async()=>{
   if(user){
