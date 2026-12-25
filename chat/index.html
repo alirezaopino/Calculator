@@ -871,6 +871,7 @@ async function sendRequest(){
   $('spaceText').placeholder=sp.space_type==='channel'?'نوشتن پست جدید در کانال...':'پیام به اعضای گروه...';
   await loadSpaceMessages();await loadSpaces();
  }
+ async function saveSpaceImage(path){try{spaceStatus('در حال آماده‌سازی عکس برای ذخیره...');const {data,error}=await db.storage.from('nova-media').createSignedUrl(path,120);if(error||!data?.signedUrl)throw error||new Error('لینک عکس ساخته نشد');const response=await fetch(data.signedUrl);if(!response.ok)throw new Error('دریافت عکس ناموفق بود');const blob=await response.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='NOVA-CHAT-'+(path.split('/').pop()||'image');document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);spaceStatus('درخواست ذخیره عکس انجام شد.');}catch(e){spaceStatus('ذخیره عکس ناموفق بود: '+(e?.message||'خطای ناشناخته'));}}
  let spaceMessagesLoading=false,spaceRefreshPending=false;
  async function loadSpaceMessages(){
   if(!activeSpace)return;
@@ -899,6 +900,7 @@ async function sendRequest(){
    else if(m.content.startsWith('~NOVA_SPACE_AUDIO~')){const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);if(activeSpace?.id!==requestedSpaceId)break;if(file?.signedUrl){const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.setAttribute('playsinline','');audio.src=file.signedUrl;el.append(audio);}else{const p=document.createElement('p');p.textContent='ویس در دسترس نیست';el.append(p);}}
    else{const p=document.createElement('p');appendNovaMentions(p,m.content);el.append(p);appendNovaTravelActions(el,m.content);}
    const actions=document.createElement('div');actions.className='spaceActions';
+   if(m.content.startsWith('~NOVA_SPACE_IMAGE~')){const download=document.createElement('button');download.textContent='⬇ ذخیره عکس';download.onclick=()=>saveSpaceImage(m.content.slice(18));actions.append(download);}
    const reply=document.createElement('button');reply.textContent='↩ پاسخ';reply.onclick=()=>{ $('spaceText').value='@'+m.sender_username+' ';$('spaceText').focus();};actions.append(reply);
    const save=document.createElement('button');save.textContent='⭐ ذخیره';save.onclick=async()=>{const {error}=await db.from('saved_messages').insert({user_id:user.id,content:m.content,source_username:m.sender_username});spaceStatus(error?'ذخیره ناموفق: '+error.message:'پیام ذخیره شد.');};actions.append(save);
    if(m.sender_id===user.id||canModerate){const del=document.createElement('button');del.className='modDanger';del.textContent='حذف برای همه';del.onclick=()=>deleteSpaceMessage(m.id);actions.append(del);}
