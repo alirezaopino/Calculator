@@ -192,7 +192,14 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
  <div class="inboxHeading recentHeading"><b>گفتگوهای خصوصی</b><button type="button" id="newPrivateShortcut">＋ گفتگوی جدید</button></div>
  <div id="dmContacts" class="dmContacts inboxContacts"><div class="muted">هنوز گفتگوی خصوصی‌ای نداری.</div></div>
 </section>
-<section id="settingsPanel" class="settingsPanel hidden"><div class="settingsHead"><div><b>تنظیمات حساب</b><div class="muted">مدیریت حساب و پروفایل NOVA</div></div><button type="button" class="secondary" id="closeSettings">✕ بستن</button></div><section class="card hidden" id="userCard"><div class="muted">حساب واردشده</div><b id="userLabel"></b><div class="actions"><button id="logout" class="secondary">خروج از حساب</button></div></section>
+<section id="settingsPanel" class="settingsPanel hidden"><div class="settingsHead"><div><b>تنظیمات حساب</b><div class="muted">مدیریت حساب و پروفایل NOVA</div></div><button type="button" class="secondary" id="closeSettings">✕ بستن</button></div>
+<section class="card mySpacesSettingsCard">
+ <div style="display:flex;align-items:center;gap:13px">
+  <div class="spacesMark" aria-hidden="true">✦</div>
+  <div style="flex:1;min-width:0"><b style="display:block;font-size:16px">فضای من</b><div class="muted">گروه‌ها و کانال‌هایی که عضو آن‌ها هستی</div></div>
+  <button type="button" id="openMySpaces" class="secondary" style="white-space:nowrap">مشاهده فضاها</button>
+ </div>
+</section><section class="card hidden" id="userCard"><div class="muted">حساب واردشده</div><b id="userLabel"></b><div class="actions"><button id="logout" class="secondary">خروج از حساب</button></div></section>
 
 <section class="card hidden" id="profileCard">
  <div class="profileTools">
@@ -677,6 +684,7 @@ async function sendRequest(){
  $('spaceBanMember')?.addEventListener('click',banSpaceMember);
  $('spacesTab').onclick=async()=>{hideMainViews();$('spacesPanel').classList.remove('hidden');$('roomTitle').textContent='گروه‌ها و کانال‌ها';$('roomSubtitle').textContent='فضاهای اجتماعی NOVA';await loadSpaces();};
  $('spacesShortcut').onclick=()=>$('spacesTab').click();
+ $('openMySpaces').onclick=()=>$('spacesTab').click();
  function hideMainViews(){$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.add('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('spacesPanel').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');}
  $('createSpace').onclick=createSpace;$('joinSpace').onclick=joinSpace;$('spaceComposer').onsubmit=sendSpaceMessage;
  $('spaceImage').onchange=e=>{const f=e.target.files?.[0];if(f)sendSpaceImage(f);e.target.value='';};
