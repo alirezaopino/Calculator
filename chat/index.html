@@ -252,7 +252,7 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
   </div>
  </div>
 </section>
-<section id="savedPanel" class="socialPanel hidden"><div class="dmHeader"><b>⭐ پیام‌های ذخیره‌شده</b><small class="muted">فضای شخصی تو؛ متن، ویس و لینک</small></div><div id="savedMessages" class="dmMessages"></div><div class="savedComposer"><div class="savedQuick"><button type="button" data-saved-emoji="❤️">❤️</button><button type="button" data-saved-emoji="👍">👍</button><button type="button" data-saved-emoji="😂">😂</button><button type="button" data-saved-emoji="🔥">🔥</button><button type="button" data-saved-emoji="🎉">🎉</button></div><form id="savedSendForm"><input id="savedText" maxlength="2000" placeholder="پیام بنویس یا @کدگروه / @username وارد کن..."><button id="savedSend" type="submit">ارسال ↗</button><button id="savedRecord" type="button" class="secondary">🎙 ضبط ویس</button><button id="savedCancel" type="button" class="secondary hidden">✖ لغو</button></form><small id="savedStatus" class="muted">برای بازکردن گروه یا کاربر، روی عبارت @ کلیک کن.</small></div></section>
+<section id="savedPanel" class="socialPanel hidden"><div class="dmHeader"><b>⭐ پیام‌های ذخیره‌شده</b><small class="muted">فضای شخصی تو؛ متن، ویس و لینک</small></div><div id="savedMessages" class="dmMessages"></div><div class="savedComposer"><div class="savedQuick"><button type="button" data-saved-emoji="❤️">❤️</button><button type="button" data-saved-emoji="👍">👍</button><button type="button" data-saved-emoji="😂">😂</button><button type="button" data-saved-emoji="🔥">🔥</button><button type="button" data-saved-emoji="🎉">🎉</button></div><form id="savedSendForm"><input id="savedText" maxlength="2000" placeholder="پیام بنویس یا @کدگروه / @username وارد کن..."><button id="savedSend" type="submit">ارسال ↗</button><button id="savedPickImage" type="button" class="secondary">📷 افزودن عکس</button><input id="savedImage" type="file" accept="image/jpeg,image/png,image/webp" hidden><button id="savedRecord" type="button" class="secondary">🎙 ضبط ویس</button><button id="savedCancel" type="button" class="secondary hidden">✖ لغو</button></form><small id="savedStatus" class="muted">برای بازکردن گروه یا کاربر، روی عبارت @ کلیک کن.</small></div></section>
 
 <div class="stickerbar hidden" id="stickerbar"><button type="button" class="sticker" data-sticker="😂">😂</button><button type="button" class="sticker" data-sticker="❤️">❤️</button><button type="button" class="sticker" data-sticker="🔥">🔥</button><button type="button" class="sticker" data-sticker="👍">👍</button><button type="button" class="sticker" data-sticker="🎉">🎉</button><button type="button" class="sticker" data-sticker="😎">😎</button><button type="button" class="sticker" data-sticker="🥳">🥳</button></div>
 <div id="replyPreview" class="replyPreview hidden"><span id="replyPreviewText"></span><button type="button" data-cancel-reply="public">✕</button></div><form class="composer hidden" id="composer"><label class="secondary" for="publicVideo" title="ارسال فیلم">🎬</label><input id="publicVideo" type="file" accept="video/mp4,video/webm,video/quicktime" hidden><input id="message" maxlength="1000" placeholder="پیامت را اینجا بنویس..." disabled><button id="send" disabled>ارسال ↗</button></form>
@@ -694,8 +694,8 @@ async function sendRequest(){
   const {data,error:spaceError}=await db.from('nova_spaces').select('*').in('id',[...new Set(all)]);if(spaceError)throw spaceError;return data||[];
  }
  async function forwardSavedToSpace(message,space){
-  let content=String(message.content||'');const prefixes=['~NOVA_SAVED_AUDIO~','~NOVA_SPACE_IMAGE~','~NOVA_SPACE_VIDEO~','~NOVA_SPACE_AUDIO~'];const prefix=prefixes.find(p=>content.startsWith(p));
-  if(prefix){const sourcePath=content.slice(prefix.length),ext=sourcePath.split('.').pop()||'bin',targetPath=user.id+'/spaces/'+space.id+'/forward-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;const copied=await db.storage.from('nova-media').copy(sourcePath,targetPath);if(copied.error)throw copied.error;const kind=prefix==='~NOVA_SAVED_AUDIO~'||prefix==='~NOVA_SPACE_AUDIO~'?'AUDIO':prefix==='~NOVA_SPACE_IMAGE~'?'IMAGE':'VIDEO';content='~NOVA_SPACE_'+kind+'~'+targetPath;}
+  let content=String(message.content||'');const prefixes=['~NOVA_SAVED_AUDIO~','~NOVA_SAVED_IMAGE~','~NOVA_SPACE_IMAGE~','~NOVA_SPACE_VIDEO~','~NOVA_SPACE_AUDIO~'];const prefix=prefixes.find(p=>content.startsWith(p));
+  if(prefix){const sourcePath=content.slice(prefix.length),ext=sourcePath.split('.').pop()||'bin',targetPath=user.id+'/spaces/'+space.id+'/forward-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;const copied=await db.storage.from('nova-media').copy(sourcePath,targetPath);if(copied.error)throw copied.error;const kind=prefix==='~NOVA_SAVED_AUDIO~'||prefix==='~NOVA_SPACE_AUDIO~'?'AUDIO':prefix==='~NOVA_SAVED_IMAGE~'||prefix==='~NOVA_SPACE_IMAGE~'?'IMAGE':'VIDEO';content='~NOVA_SPACE_'+kind+'~'+targetPath;}
   const {error}=await db.from('nova_space_messages').insert({space_id:space.id,sender_id:user.id,sender_username:username,content});if(error)throw error;$('savedStatus').textContent='به «'+space.name+'» فوروارد شد.';
  }
  let savedLoadBusy=false;
@@ -722,7 +722,7 @@ async function sendRequest(){
     }
     const el=document.createElement('div');el.className='savedItem';el.dataset.savedid=m.id;
     const body=document.createElement('div');body.className='savedBody';
-    if(String(m.content).startsWith('~NOVA_SAVED_AUDIO~')){
+    if(String(m.content).startsWith('~NOVA_SAVED_IMAGE~')){const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);if(file?.signedUrl){const img=document.createElement('img');img.src=file.signedUrl;img.alt='عکس ذخیره‌شده';img.className='spaceMessageImage';body.append(img);}else body.textContent='عکس در دسترس نیست';}else if(String(m.content).startsWith('~NOVA_SAVED_AUDIO~')){
      const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);
      if(file?.signedUrl){const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.setAttribute('playsinline','');audio.src=file.signedUrl;body.append(audio);}
      else body.textContent='ویس در دسترس نیست';
@@ -746,6 +746,23 @@ async function sendRequest(){
    ordered.forEach(el=>{if(el)box.append(el);});
   }finally{savedLoadBusy=false;}
  }
+ $('savedPickImage').addEventListener('click',()=>{$('savedImage').click();});
+ $('savedImage').addEventListener('change',async e=>{
+  const input=e.currentTarget,file=input.files?.[0];input.value='';if(!file)return;
+  if(!user){$('savedStatus').textContent='برای ذخیره عکس ابتدا وارد حساب شو.';return;}
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)){$('savedStatus').textContent='فقط عکس JPG، PNG یا WebP انتخاب کن.';return;}
+  if(file.size>10*1024*1024){$('savedStatus').textContent='حجم عکس باید حداکثر ۱۰ مگابایت باشد.';return;}
+  const btn=$('savedPickImage');if(btn.disabled)return;btn.disabled=true;btn.textContent='در حال ذخیره عکس...';
+  try{
+   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+   const path=user.id+'/saved/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
+   const up=await db.storage.from('nova-media').upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;
+   const ins=await db.from('saved_messages').insert({user_id:user.id,content:'~NOVA_SAVED_IMAGE~'+path,source_username:username});
+   if(ins.error){await db.storage.from('nova-media').remove([path]);throw ins.error;}
+   $('savedStatus').textContent='عکس در پیام‌های ذخیره‌شده ثبت شد.';await loadSaved();
+  }catch(err){$('savedStatus').textContent='ذخیره عکس ناموفق بود: '+(err.message||'خطای نامشخص');}
+  finally{btn.disabled=false;btn.textContent='📷 افزودن عکس';}
+ });
  async function addSavedText(text){const content=String(text||'').trim();if(!content)return;const {error}=await db.from('saved_messages').insert({user_id:user.id,content,source_username:username});if(error){$('savedStatus').textContent='ذخیره پیام ناموفق بود: '+error.message;return;}$('savedText').value='';$('savedStatus').textContent='پیام ذخیره شد.';await loadSaved();}
  $('savedSendForm').addEventListener('submit',async e=>{e.preventDefault();await addSavedText($('savedText').value);});
  document.querySelectorAll('[data-saved-emoji]').forEach(b=>b.addEventListener('click',()=>{$('savedText').value+=b.dataset.savedEmoji;$('savedText').focus();}));
