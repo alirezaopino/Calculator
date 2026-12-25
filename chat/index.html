@@ -54,7 +54,18 @@ main{background:var(--bg);position:relative;height:100dvh;width:100%;}
   <div class="actions"><button id="signup">ساخت حساب</button><button id="login" class="secondary">ورود</button></div>
   <div class="status" id="status">نام کاربری و رمز عبور انتخاب کن.</div>
 </section>
-
+<section class="card hidden" id="privateTools">
+ <label>چت خصوصی</label>
+ <div style="display:flex;gap:6px"><input id="peerName" maxlength="20" placeholder="نام کاربری مخاطب"><button id="openPrivate" class="toolBtn">شروع</button></div>
+ <div class="status" id="privateStatus">نام کاربری دقیق مخاطب را وارد کن.</div>
+ <div id="requestArea" class="status"></div>
+ <section class="socialCard">
+  <label>پیام‌های ذخیره‌شده</label><button id="openSaved" type="button" class="secondary toolBtn">⭐ پیام‌های ذخیره‌شده</button>
+ </section>
+ <div id="incomingRequests" class="status">درخواست‌های پیام در اینجا نمایش داده می‌شوند.</div>
+ <div class="socialCard"><label>گفتگوهای قبلی</label><div class="muted">گفتگوها باقی می‌مانند؛ حذف از فهرست، پیام‌ها را پاک نمی‌کند.</div><div id="dmContacts" class="dmContacts"><div class="muted">هنوز گفتگویی نیست.</div></div></div>
+</section>
+<section class="card onlineCard"><div class="onlineTitle"><span>اعضای آنلاین</span><b id="onlineCount">۰</b></div><div id="onlineUsers" class="onlineUsers"><span class="muted">در حال دریافت...</span></div></section>
 
 </section>
 <section id="messages"><div class="empty">به NOVA CHAT خوش آمدی<br>اولین پیام این جمع را تو بفرست!</div></section>
