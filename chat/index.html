@@ -44,10 +44,38 @@ main{background:var(--bg);position:relative;height:100dvh;width:100%;}
 
 /* Hide manual refresh controls; one-second background sync is active */
 #refreshPublic,#refreshDm,#refreshSaved{display:none!important}.top .tabs{gap:7px}
+
+/* NOVA CHAT — complete visual refresh */
+:root{color-scheme:dark;--bg:#080f1c;--side:#0d1929;--card:#12243a;--line:#213750;--text:#f1f6ff;--mut:#8ea4bd;--acc:#4da9ff;--mine:#173e62;--ok:#48dfb2}
+body{background:radial-gradient(ellipse at 50% -20%,#16375a 0,transparent 48%),#080f1c;font-family:Vazirmatn,Tahoma,sans-serif}
+.app,main{background:transparent}
+.top{min-height:76px;padding:12px clamp(14px,3vw,34px);background:#0b1727ed;border-bottom:1px solid #203750;backdrop-filter:blur(18px)}
+.top h1{font-size:22px;font-weight:900;letter-spacing:.4px;background:linear-gradient(90deg,#fff,#77c5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tabs{gap:7px}.tabs button{border:1px solid #29445f;background:#142941;border-radius:13px;padding:9px 14px;font-size:12px;font-weight:700;transition:.18s}.tabs button:hover{background:#1b3c5e;border-color:#4da9ff;transform:translateY(-1px)}.tabs button#publicTab{background:linear-gradient(135deg,#237fcb,#395bd5);border-color:transparent}
+.inboxPanel{height:calc(100dvh - 76px);max-width:1050px;width:100%;margin:auto;padding:20px clamp(14px,4vw,38px);background:transparent}
+.inboxHeading{padding:18px 10px 12px}.inboxHeading b{font-size:21px;font-weight:900}.inboxRow{border:1px solid #1e3852;border-radius:18px;margin:6px 0;padding:16px;background:linear-gradient(120deg,#10243a,#0e1c2d);transition:.18s}.inboxRow:hover{background:#173451;transform:translateY(-1px)}.inboxAvatar{border-radius:17px;background:linear-gradient(135deg,#278fd5,#6159dc);box-shadow:0 8px 25px #1688dd33}
+.inboxDetails b{font-size:15px}.inboxDetails small{font-size:12px}
+.dmContact{border:1px solid #1d354d;border-radius:16px;background:#102238;margin:6px 0;padding:9px 12px;transition:.18s}.dmContact:hover{background:#17334d}.dmContactMain b{font-size:14px}
+#messages,.dmMessages{background:transparent;padding:22px clamp(12px,4vw,42px);gap:14px}
+.bubble,.dmBubble{border:1px solid #29445e;background:linear-gradient(145deg,#142b43,#102237);border-radius:19px 19px 19px 6px;padding:13px 17px;box-shadow:0 8px 24px #0002;max-width:min(86%,780px)}
+.bubble.mine,.dmBubble.mine{background:linear-gradient(145deg,#174a72,#173958);border-color:#3275a6;border-radius:19px 19px 6px 19px}
+.meta{color:#d7e8f8}.meta time{color:#8eabc5}.body{font-size:14px;line-height:2}
+.composer,.dmComposer{padding:12px clamp(10px,3vw,28px);background:#0b1929f2;border-top:1px solid #203750;backdrop-filter:blur(16px)}
+.composer input,.dmComposer input{background:#12283e;border:1px solid #2a4967;border-radius:16px;padding:13px 17px}.composer button,.dmComposer button{border-radius:14px;background:linear-gradient(135deg,#248bd4,#4d64e8);font-weight:800;min-height:46px}
+.dmHeader{background:#0d1d30;border-bottom:1px solid #213750;padding:13px 20px}.dmHeader img{width:44px;height:44px;border:2px solid #3978a8}
+.settingsPanel{background:linear-gradient(145deg,#0e2035,#080f1c)}.settingsPanel>.card{background:#10243a;border:1px solid #294660;border-radius:20px}
+#toast{background:#eaf5ff;color:#10243a}
+.spacesShell{height:100%;min-height:0;display:grid;grid-template-columns:minmax(245px,320px) 1fr;gap:14px;padding:14px;max-width:1400px;margin:auto}
+.spacesRail{background:linear-gradient(160deg,#10263e,#0c1929);border:1px solid #29435d;border-radius:22px;padding:17px;display:flex;flex-direction:column;gap:13px;overflow:auto}
+.spacesIntro{display:flex;align-items:center;gap:12px;padding:5px 3px 15px;border-bottom:1px solid #29435d}.spacesMark{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#269cde,#655ee8);font-size:24px;font-weight:900;box-shadow:0 8px 25px #277edb44}.spacesIntro b{font-size:16px;display:block}.spacesIntro small,.spaceChatHead small{display:block;color:var(--mut);font-size:11px}
+.spacesCreate{display:flex;flex-direction:column;gap:8px}.spacesCreate input,.spacesCreate select{background:#0a192a;border:1px solid #2a4560;border-radius:12px;padding:10px}.spacesCreate button{border-radius:12px;min-height:42px;font-weight:800}.spaceJoinRow{display:flex;gap:7px}.spaceJoinRow input{min-width:0}.spaceJoinRow button{flex:none}
+.spacesListTitle{font-size:12px;color:#8da9c3;font-weight:800;padding:7px 3px 0}.spacesList{display:flex;flex-direction:column;gap:6px}.spaceListItem{display:flex;align-items:center;gap:9px;text-align:right;background:#142b42;border:1px solid #27435d;border-radius:13px;padding:10px}.spaceListItem.active{border-color:#4da9ff;background:#183a59}.spaceListItem .spaceGlyph{width:34px;height:34px;border-radius:11px;background:#244d70;display:grid;place-items:center;font-size:17px}.spaceListItem span:nth-child(2){flex:1;min-width:0}.spaceListItem b{display:block;font-size:12px}.spaceListItem small{display:block;color:#91a9c0;font-size:10px}.spacesStatus{font-size:11px;margin-top:auto}
+.spaceConversation{min-width:0;min-height:0;display:flex;flex-direction:column;background:#0d1c2d;border:1px solid #243e58;border-radius:22px;overflow:hidden}.spaceWelcome{margin:auto;text-align:center;padding:25px;color:#a8bed2}.spaceWelcomeIcon{width:74px;height:74px;margin:auto;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,#1b82c4,#5656d9);font-size:34px;color:white}.spaceWelcome h2{color:#f1f6ff;font-size:20px}.spaceWelcome p{font-size:12px;max-width:330px}.spaceChatHead{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;background:#10243a;border-bottom:1px solid #29435d}.spaceChatHead b{font-size:15px}.spaceChatHead button{font-size:11px;border-radius:11px}.spaceChatHead.hidden{display:none!important}.spacesShell .dmMessages{flex:1;min-height:0}.spaceMsg{max-width:85%;align-self:flex-start;background:#142d46;border:1px solid #2a4966;border-radius:15px 15px 15px 5px;padding:11px 14px;overflow-wrap:anywhere}.spaceMsg.mine{align-self:flex-end;background:#174568;border-color:#3479a7;border-radius:15px 15px 5px 15px}.spaceMsg small{display:block;color:#8eabc5;font-size:10px;margin-bottom:4px}.spaceMsg p{margin:0;white-space:pre-wrap;line-height:1.9}
+@media(max-width:700px){.top{min-height:68px;padding:8px 10px;flex-direction:column;align-items:stretch}.top h1{font-size:19px}.tabs{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}.tabs button{white-space:nowrap;padding:7px 10px}.inboxPanel{height:calc(100dvh - 105px);padding:10px}.spacesShell{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:8px;gap:8px}.spacesRail{max-height:34dvh;padding:11px;border-radius:16px;gap:8px}.spacesIntro{padding-bottom:8px}.spacesMark{width:36px;height:36px}.spacesCreate{display:grid;grid-template-columns:1fr 1fr}.spacesCreate>button{grid-column:1/-1}.spaceJoinRow{grid-column:1/-1}.spacesList{display:grid;grid-template-columns:1fr 1fr}.spaceListItem{padding:7px}.spaceConversation{border-radius:16px;min-height:0}.spaceWelcome h2{font-size:17px}}
 </style></head>
 <body><div class="app">
 
-<main><header class="top"><div><h1 id="roomTitle">NOVA CHAT</h1><p id="roomSubtitle">با همه در ارتباط باش؛ زنده و آنلاین</p></div><div class="tabs"><input id="messageSearch" type="search" placeholder="⌕" aria-label="جست‌وجو در پیام‌ها"><button id="publicTab">عمومی</button><button id="privateTab" class="secondary">خصوصی</button><button id="savedTab" class="secondary">ذخیره‌ها</button><button id="settingsTab" class="secondary">⚙ تنظیمات</button></div></header>
+<main><header class="top"><div><h1 id="roomTitle">NOVA CHAT</h1><p id="roomSubtitle">با همه در ارتباط باش؛ زنده و آنلاین</p></div><div class="tabs"><input id="messageSearch" type="search" placeholder="⌕" aria-label="جست‌وجو در پیام‌ها"><button id="publicTab">عمومی</button><button id="privateTab" class="secondary">خصوصی</button><button id="spacesTab" class="secondary">گروه‌ها و کانال‌ها</button><button id="savedTab" class="secondary">ذخیره‌ها</button><button id="settingsTab" class="secondary">⚙ تنظیمات</button></div></header>
 <section id="inboxPanel" class="inboxPanel">
  <div class="inboxHeading"><b>گفتگوها</b><span>پیام‌های اخیر و اتاق عمومی</span></div>
  <button type="button" id="publicRoomRow" class="inboxRow"><span class="inboxAvatar publicAvatar">N</span><span class="inboxDetails"><b>اتاق گفت‌وگوی عمومی</b><small>گفتگو با همه اعضای NOVA</small></span><span class="inboxTime">آنلاین</span></button>
@@ -94,6 +122,27 @@ main{background:var(--bg);position:relative;height:100dvh;width:100%;}
  <div id="dmMessages" class="dmMessages"><div class="dmHint">برای شروع، نام کاربری مخاطب را در تنظیمات وارد کن.</div></div>
  <div class="dmMediaTools" id="dmMediaTools"><label><button type="button" class="secondary" id="pickImage">📷 عکس</button><input id="dmImage" type="file" accept="image/*"></label><button type="button" class="secondary" id="recordVoice">🎙️ ضبط ویس</button><button type="button" class="secondary hidden" id="stopVoice">توقف و ارسال</button></div>
  <div id="dmReplyPreview" class="replyPreview hidden"><span id="dmReplyPreviewText"></span><button type="button" data-cancel-reply="private">✕</button></div><form id="dmComposer" class="dmComposer"><input id="dmText" type="text" maxlength="1000" placeholder="پیام خصوصی..." disabled><button id="dmSend" disabled>ارسال</button></form>
+</section>
+<section id="spacesPanel" class="socialPanel hidden">
+ <div class="spacesShell">
+  <aside class="spacesRail">
+   <div class="spacesIntro"><span class="spacesMark">N</span><div><b>NOVA Spaces</b><small>گروه‌ها و کانال‌های تو</small></div></div>
+   <div class="spacesCreate">
+    <input id="spaceName" maxlength="40" placeholder="نام گروه یا کانال">
+    <select id="spaceType"><option value="group">گروه چندنفره</option><option value="channel">کانال یک‌طرفه</option></select>
+    <button id="createSpace">＋ ساخت فضای جدید</button>
+    <div class="spaceJoinRow"><input id="spaceInvite" maxlength="20" placeholder="کد دعوت"><button id="joinSpace" class="secondary">عضویت</button></div>
+   </div>
+   <div class="spacesListTitle">فضاهای من</div><div id="spacesList" class="spacesList"><div class="muted">برای دیدن فضاها وارد حساب شو.</div></div>
+   <div id="spacesStatus" class="muted spacesStatus"></div>
+  </aside>
+  <div class="spaceConversation">
+   <div class="spaceWelcome" id="spaceWelcome"><div class="spaceWelcomeIcon">✦</div><h2>فضای گفت‌وگوی خودت را بساز</h2><p>گروه برای گفتگوهای چندنفره؛ کانال برای انتشار پیام توسط مدیر.</p></div>
+   <div class="spaceChatHead hidden" id="spaceChatHead"><div><b id="spaceChatName">فضا</b><small id="spaceChatInfo">گروه NOVA</small></div><button id="copySpaceInvite" class="secondary">کپی کد دعوت</button></div>
+   <div id="spaceMessages" class="dmMessages hidden"></div>
+   <form id="spaceComposer" class="dmComposer hidden"><input id="spaceText" maxlength="2000" placeholder="پیام خود را بنویس..."><button id="spaceSend">ارسال</button></form>
+  </div>
+ </div>
 </section>
 <section id="savedPanel" class="socialPanel hidden"><div class="dmHeader"><b>⭐ پیام‌های ذخیره‌شده</b></div><div id="savedMessages" class="dmMessages"><div class="dmHint">پیام ذخیره‌شده‌ای نداری.</div></div></section>
 
@@ -237,10 +286,10 @@ async function sendRequest(){
  async function sendPrivate(content='',file=null,type=null){if(!activePeer||!user)return false;if(!content&&!file&&!privateReply)return false;content=packMessage(content,privateReply);let path=null;if(file){const mime=(file.type||'').toLowerCase().split(';')[0].trim();const allowed=type==='image'?/^image\/(jpeg|png|webp)$/.test(mime):type==='audio'?/^audio\/(webm|ogg|mp4|mpeg|wav)$/.test(mime):false;if(!allowed){$('privateStatus').textContent='نوع فایل پشتیبانی نمی‌شود.';return false;}if(file.size>10*1024*1024){$('privateStatus').textContent='حجم فایل باید حداکثر ۱۰ مگابایت باشد.';return false;}path=user.id+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+fileExt(file);const {error}=await db.storage.from('nova-media').upload(path,file,{contentType:file.type,upsert:false});if(error){$('privateStatus').textContent='آپلود ناموفق: '+error.message;return false;}}const {error}=await db.from('private_messages').insert({sender_id:user.id,receiver_id:activePeer.id,content,media_path:path,media_type:type});if(error){if(path)await db.storage.from('nova-media').remove([path]);$('privateStatus').textContent='ارسال ناموفق: '+error.message;return false;}privateReply=null;$('dmReplyPreview').classList.add('hidden');return true;}
  $('publicRoomRow').onclick=()=>$('publicTab').click();$('newPrivateShortcut').onclick=()=>{$('settingsTab').click();$('peerName').focus();};
   $('openPrivate').onclick=openPrivate;$('peerName').addEventListener('keydown',e=>{if(e.key==='Enter')openPrivate();});
- $('settingsTab').onclick=()=>{$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.remove('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');$('roomTitle').textContent='تنظیمات';$('roomSubtitle').textContent='حساب و پروفایل خودت را مدیریت کن';};
+ $('settingsTab').onclick=()=>{$('spacesPanel').classList.add('hidden');$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.remove('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');$('roomTitle').textContent='تنظیمات';$('roomSubtitle').textContent='حساب و پروفایل خودت را مدیریت کن';};
  $('closeSettings').onclick=()=>{$('settingsPanel').classList.add('hidden');$('inboxPanel').classList.remove('hidden');};
- $('publicTab').onclick=()=>{$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.add('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.remove('hidden');$('stickerbar').classList.remove('hidden');$('composer').classList.remove('hidden');$('roomTitle').textContent='گفت‌وگوی عمومی';$('roomSubtitle').textContent='با همه در ارتباط باش؛ زنده و آنلاین';};
- $('privateTab').onclick=()=>{$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');$('dmPanel').classList.remove('hidden');$('privateTools').classList.remove('hidden');$('roomTitle').textContent='چت خصوصی';$('roomSubtitle').textContent=activePeer?'گفتگو با '+activePeer.username:'برای شروع، نام کاربری مخاطب را وارد کن';if(!activePeer){$('dmMessages').innerHTML='<div class="dmHint">از بخش «تنظیمات»، نام کاربری مخاطب را وارد کن و دکمه شروع را بزن.</div>';$('dmText').disabled=true;$('dmSend').disabled=true;$('privateStatus').textContent='هنوز مخاطبی انتخاب نکردی.';}else{$('dmText').disabled=true;$('dmSend').disabled=true;refreshRequestState();}};
+ $('publicTab').onclick=()=>{$('spacesPanel').classList.add('hidden');$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.add('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.remove('hidden');$('stickerbar').classList.remove('hidden');$('composer').classList.remove('hidden');$('roomTitle').textContent='گفت‌وگوی عمومی';$('roomSubtitle').textContent='با همه در ارتباط باش؛ زنده و آنلاین';};
+ $('privateTab').onclick=()=>{$('spacesPanel').classList.add('hidden');$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');$('dmPanel').classList.remove('hidden');$('privateTools').classList.remove('hidden');$('roomTitle').textContent='چت خصوصی';$('roomSubtitle').textContent=activePeer?'گفتگو با '+activePeer.username:'برای شروع، نام کاربری مخاطب را وارد کن';if(!activePeer){$('dmMessages').innerHTML='<div class="dmHint">از بخش «تنظیمات»، نام کاربری مخاطب را وارد کن و دکمه شروع را بزن.</div>';$('dmText').disabled=true;$('dmSend').disabled=true;$('privateStatus').textContent='هنوز مخاطبی انتخاب نکردی.';}else{$('dmText').disabled=true;$('dmSend').disabled=true;refreshRequestState();}};
  $('pickImage').onclick=()=>$('dmImage').click();
  $('dmImage').onchange=async e=>{const file=e.target.files?.[0];if(file){if(!/^image\/(jpeg|png|webp)$/.test(file.type)){$('privateStatus').textContent='فقط عکس JPG، PNG یا WebP انتخاب کن.';e.target.value='';return;}const ok=await sendPrivate('',file,'image');if(ok)e.target.value='';}};
  document.addEventListener('click',e=>{const c=e.target.closest('[data-cancel-reply]');if(!c)return;if(c.dataset.cancelReply==='public'){publicReply=null;$('replyPreview').classList.add('hidden');}else{privateReply=null;$('dmReplyPreview').classList.add('hidden');}});
@@ -253,10 +302,79 @@ async function sendRequest(){
  async function loadSaved(){if(!user)return;const box=$("savedMessages");box.innerHTML='<div class="dmHint">در حال دریافت ذخیره‌ها...</div>';const {data,error}=await db.from("saved_messages").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(100);if(error){box.innerHTML='<div class="dmHint">بارگذاری ذخیره‌ها ناموفق بود: '+esc(error.message)+'</div>';return;}box.innerHTML="";if(!data?.length){box.innerHTML='<div class="dmHint">هنوز پیامی ذخیره نکرده‌ای.</div>';return;}for(const m of data){const el=document.createElement("div");el.className="savedItem";el.dataset.savedid=m.id;el.innerHTML='<div>'+esc(m.content)+'</div><small class="muted">'+esc(m.source_username||"پیام ذخیره‌شده")+' • '+new Date(m.created_at).toLocaleString("fa-IR")+'</small><button class="dangerBtn" data-unsave="'+m.id+'">حذف از ذخیره‌ها</button>';box.append(el);}}
  $('savedMessages').addEventListener('click',async e=>{const b=e.target.closest('[data-unsave]');if(!b)return;const {error}=await db.from('saved_messages').delete().eq('id',b.dataset.unsave).eq('user_id',user.id);if(!error)b.closest('.savedItem')?.remove();});
  async function savePrivateMessage(m){const content=[unpackMessage(m.content).text,m.media_type==="image"?"[عکس پیوست]":m.media_type==="audio"?"[پیام صوتی]":""].filter(Boolean).join(" ");const {error}=await db.from("saved_messages").insert({user_id:user.id,content:content||"[پیام]",source_username:m.sender_id===user.id?username:activePeer?.username||"مخاطب"});$("privateStatus").textContent=error?"ذخیره ناموفق: "+error.message:"پیام خصوصی در ذخیره‌ها ثبت شد.";if(!error)await loadSaved();}
- async function showSaved(){$('dmPanel').classList.add('hidden');$('savedPanel').classList.remove('hidden');$('messages').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');$('roomTitle').textContent='پیام‌های ذخیره‌شده';$('roomSubtitle').textContent='فقط خودت این پیام‌ها را می‌بینی';await loadSaved();}
+ async function showSaved(){$('spacesPanel').classList.add('hidden');$('inboxPanel').classList.add('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.remove('hidden');$('messages').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');$('roomTitle').textContent='پیام‌های ذخیره‌شده';$('roomSubtitle').textContent='فقط خودت این پیام‌ها را می‌بینی';await loadSaved();}
  $('openSaved').onclick=showSaved;$('savedTab').onclick=showSaved;
 
- let autoSyncBusy=false;async function autoSync(){if(autoSyncBusy||!user||document.hidden)return;autoSyncBusy=true;try{const inbox=$('inboxPanel'),dmVisible=!$('dmPanel').classList.contains('hidden'),savedVisible=!$('savedPanel').classList.contains('hidden');if(!inbox.classList.contains('hidden')||!$('messages').classList.contains('hidden')){const {data}=await db.from('messages').select('*').order('created_at',{ascending:true}).limit(100);if(data){const liveIds=new Set(data.map(m=>String(m.id)));$('messages').querySelectorAll('[data-id]').forEach(el=>{if(!liveIds.has(String(el.dataset.id)))el.remove();});if(!data.length)$('messages').innerHTML='<div class="empty">هنوز پیامی نیست؛ اولین پیام را بفرست ✦</div>';for(const m of data)add(m);}}if(dmVisible&&activePeer&&!$('dmText').disabled)await loadPrivate();if(savedVisible)await loadSaved();}catch(e){console.warn('NOVA auto sync:',e);}finally{autoSyncBusy=false;}}setInterval(autoSync,1000);
+
+ // NOVA Spaces: groups and announcement channels
+ let activeSpace=null;
+ function spaceStatus(t){$('spacesStatus').textContent=t||'';}
+ async function loadSpaces(){
+  if(!user){$('spacesList').innerHTML='<div class="muted">برای استفاده وارد حساب شو.</div>';return;}
+  const {data:members,error}=await db.from('nova_space_members').select('space_id,role').eq('user_id',user.id);
+  if(error){$('spacesList').innerHTML='<div class="muted">دریافت فضاها ناموفق بود: '+esc(error.message)+'</div>';return;}
+  const ids=(members||[]).map(x=>x.space_id);
+  const {data:owned}=await db.from('nova_spaces').select('*').eq('owner_id',user.id);
+  const own=(owned||[]).filter(x=>!ids.includes(x.id));
+  const all=[...(members||[]).map(m=>({id:m.space_id,role:m.role})),...own.map(x=>({id:x.id,role:'owner'}))];
+  const unique=[...new Map(all.map(x=>[x.id,x])).values()];
+  if(!unique.length){$('spacesList').innerHTML='<div class="muted">هنوز عضو گروه یا کانالی نیستی.</div>';return;}
+  const {data:spaces}=await db.from('nova_spaces').select('*').in('id',unique.map(x=>x.id));
+  $('spacesList').innerHTML='';
+  for(const sp of spaces||[]){const item=document.createElement('button');item.type='button';item.className='spaceListItem'+(activeSpace?.id===sp.id?' active':'');item.innerHTML='<span class="spaceGlyph">'+(sp.space_type==='group'?'👥':'📣')+'</span><span><b>'+esc(sp.name)+'</b><small>'+(sp.space_type==='group'?'گروه':'کانال')+'</small></span>';item.onclick=()=>openSpace(sp);$('spacesList').append(item);}
+ }
+ async function createSpace(){
+  if(!user){spaceStatus('ابتدا وارد حساب شو.');return;}
+  const name=$('spaceName').value.trim(),type=$('spaceType').value;
+  if(name.length<2){spaceStatus('نام باید حداقل ۲ حرف باشد.');return;}
+  $('createSpace').disabled=true;
+  try{
+   const {data:sp,error}=await db.from('nova_spaces').insert({name,space_type:type,owner_id:user.id}).select('*').single();
+   if(error)throw error;
+   const {error:me}=await db.from('nova_space_members').insert({space_id:sp.id,user_id:user.id,role:'owner'});
+   if(me)throw me;
+   $('spaceName').value='';activeSpace=sp;await loadSpaces();await openSpace(sp);spaceStatus('فضای جدید ساخته شد. کد دعوت را با دیگران به اشتراک بگذار.');
+  }catch(e){spaceStatus('ساخت فضا ناموفق بود: '+e.message);}finally{$('createSpace').disabled=false;}
+ }
+ async function joinSpace(){
+  if(!user){spaceStatus('ابتدا وارد حساب شو.');return;}
+  const code=$('spaceInvite').value.trim().toUpperCase();if(!code){spaceStatus('کد دعوت را وارد کن.');return;}
+  const {data:id,error}=await db.rpc('join_nova_space',{p_invite_code:code});
+  if(error){spaceStatus('عضویت ناموفق بود: '+error.message);return;}
+  $('spaceInvite').value='';await loadSpaces();
+  const {data:sp}=await db.from('nova_spaces').select('*').eq('id',id).single();if(sp)await openSpace(sp);
+  spaceStatus('با موفقیت عضو شدی.');
+ }
+ async function openSpace(sp){
+  activeSpace=sp;$('spaceWelcome').classList.add('hidden');$('spaceChatHead').classList.remove('hidden');$('spaceMessages').classList.remove('hidden');
+  $('spaceChatName').textContent=sp.name;$('spaceChatInfo').textContent=sp.space_type==='group'?'گروه چندنفره':'کانال انتشار پیام';
+  $('spaceComposer').classList.toggle('hidden',sp.space_type==='channel'&&sp.owner_id!==user?.id);
+  $('spaceText').placeholder=sp.space_type==='channel'?'نوشتن پست جدید در کانال...':'پیام به اعضای گروه...';
+  await loadSpaceMessages();await loadSpaces();
+ }
+ async function loadSpaceMessages(){
+  if(!activeSpace)return;
+  const {data,error}=await db.from('nova_space_messages').select('*').eq('space_id',activeSpace.id).order('created_at',{ascending:true}).limit(150);
+  if(error){$('spaceMessages').innerHTML='<div class="dmHint">دریافت پیام‌ها ناموفق بود: '+esc(error.message)+'</div>';return;}
+  const box=$('spaceMessages'),ids=new Set((data||[]).map(x=>String(x.id)));
+  box.querySelectorAll('[data-space-id]').forEach(el=>{if(!ids.has(el.dataset.spaceId))el.remove();});
+  if(!data?.length){box.innerHTML='<div class="dmHint">هنوز پیامی در این فضا نیست.</div>';return;}
+  for(const m of data){if(box.querySelector('[data-space-id="'+m.id+'"]'))continue;const el=document.createElement('article');el.className='spaceMsg'+(m.sender_id===user.id?' mine':'');el.dataset.spaceId=m.id;const who=document.createElement('small');who.textContent=m.sender_username+' · '+new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});const p=document.createElement('p');p.textContent=m.content;el.append(who,p);box.append(el);}
+  box.scrollTop=box.scrollHeight;
+ }
+ async function sendSpaceMessage(e){
+  e.preventDefault();if(!activeSpace||!user)return;const content=$('spaceText').value.trim();if(!content)return;
+  $('spaceSend').disabled=true;
+  const {error}=await db.from('nova_space_messages').insert({space_id:activeSpace.id,sender_id:user.id,sender_username:username,content});
+  if(error)spaceStatus('ارسال ناموفق: '+error.message);else{$('spaceText').value='';await loadSpaceMessages();}
+  $('spaceSend').disabled=false;
+ }
+ $('spacesTab').onclick=async()=>{hideMainViews();$('spacesPanel').classList.remove('hidden');$('roomTitle').textContent='گروه‌ها و کانال‌ها';$('roomSubtitle').textContent='فضاهای اجتماعی NOVA';await loadSpaces();};
+ function hideMainViews(){$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.add('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('spacesPanel').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');}
+ $('createSpace').onclick=createSpace;$('joinSpace').onclick=joinSpace;$('spaceComposer').onsubmit=sendSpaceMessage;
+ $('copySpaceInvite').onclick=async()=>{if(!activeSpace)return;try{await copyText(activeSpace.invite_code);spaceStatus('کد دعوت کپی شد: '+activeSpace.invite_code);}catch(e){spaceStatus(e.message);}};
+
+ let autoSyncBusy=false;async function autoSync(){if(autoSyncBusy||!user||document.hidden)return;autoSyncBusy=true;try{const inbox=$('inboxPanel'),spaceVisible=!$('spacesPanel').classList.contains('hidden'),dmVisible=!$('dmPanel').classList.contains('hidden'),savedVisible=!$('savedPanel').classList.contains('hidden');if(!inbox.classList.contains('hidden')||!$('messages').classList.contains('hidden')){const {data}=await db.from('messages').select('*').order('created_at',{ascending:true}).limit(100);if(data){const liveIds=new Set(data.map(m=>String(m.id)));$('messages').querySelectorAll('[data-id]').forEach(el=>{if(!liveIds.has(String(el.dataset.id)))el.remove();});if(!data.length)$('messages').innerHTML='<div class="empty">هنوز پیامی نیست؛ اولین پیام را بفرست ✦</div>';for(const m of data)add(m);}}if(dmVisible&&activePeer&&!$('dmText').disabled)await loadPrivate();if(savedVisible)await loadSaved();if(spaceVisible&&activeSpace)await loadSpaceMessages();}catch(e){console.warn('NOVA auto sync:',e);}finally{autoSyncBusy=false;}}setInterval(autoSync,1000);
  $('messageSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase();$('messages').querySelectorAll('.bubble').forEach(el=>{el.hidden=!!q&&!el.querySelector('.body')?.textContent.toLocaleLowerCase().includes(q);});});
  
  db.auth.onAuthStateChange(async(_,session)=>{if(!session){user=null;username='';$('profileCard').classList.add('hidden');$('privateTools').classList.add('hidden');show(null);if(live){await db.removeChannel(live);live=null;}if(dmChannel){await db.removeChannel(dmChannel);dmChannel=null;}if(requestChannel){await db.removeChannel(requestChannel);requestChannel=null;}$('messages').innerHTML='<div class="empty">برای دیدن پیام‌ها وارد حساب شو.</div>';$('onlineCount').textContent='۰';$('onlineUsers').innerHTML='<span class="muted">وارد حساب شو تا اعضای آنلاین را ببینی.</span>';setStatus('برای ارسال پیام وارد حساب شو.');}});
