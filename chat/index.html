@@ -432,7 +432,7 @@ try{
  async function loadDmPreference(){
   if(!user)return;
   const {data,error}=await db.from('dm_preferences').select('require_request').eq('user_id',user.id).maybeSingle();
-  if(error){$('dmPrivacyStatus').textContent='تنظیم حریم خصوصی بارگذاری نشد؛ کد SQL راه‌اندازی را اجرا کن.';return;}
+  if(error){$('dmRequireRequest').checked=false;$('dmPrivacyStatus').textContent='خطای بارگذاری تنظیم حریم خصوصی: '+(error.message||'جدول dm_preferences در دیتابیس آماده نیست.')+' — فایل dm-preferences.sql را در SQL Editor اجرا کن.';return;}
   requireDmRequest=!!data?.require_request;
   $('dmRequireRequest').checked=requireDmRequest;
   $('dmPrivacyStatus').textContent=requireDmRequest?'حالت خصوصی فعال است؛ افراد باید درخواست پیام بفرستند.':'همه می‌توانند مستقیم به تو پیام بدهند.';
