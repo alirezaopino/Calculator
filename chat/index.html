@@ -233,9 +233,9 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
   </aside>
   <div class="spaceConversation">
    <div class="spaceWelcome" id="spaceWelcome"><div class="spaceWelcomeIcon">✦</div><h2>فضای گفت‌وگوی خودت را بساز</h2><p>گروه برای گفتگوهای چندنفره؛ کانال برای انتشار پیام توسط مدیر.</p></div>
-   <div class="spaceChatHead hidden" id="spaceChatHead"><div><b id="spaceChatName">فضا</b><small id="spaceChatInfo">گروه NOVA</small></div><button id="copySpaceInvite" class="secondary">کپی کد دعوت</button></div>
+   <div class="spaceChatHead hidden" id="spaceChatHead"><div class="spaceHeadTitle"><b id="spaceChatName">فضا</b><small id="spaceChatInfo">گروه NOVA</small></div><div class="spaceHeadActions"><button type="button" id="copySpaceInvite" class="secondary">کد دعوت</button><button type="button" id="spaceBack" class="secondary">بازگشت</button></div></div>
    <div id="spaceMessages" class="dmMessages hidden"></div>
-   <form id="spaceComposer" class="dmComposer hidden"><input id="spaceText" maxlength="2000" placeholder="پیام خود را بنویس..."><button id="spaceSend">ارسال</button></form>
+   <form id="spaceComposer" class="dmComposer hidden"><label class="spaceAttach" for="spaceImage" title="ارسال عکس">＋</label><input id="spaceImage" type="file" accept="image/*" hidden><input id="spaceText" maxlength="2000" placeholder="پیام یا عکس بفرست..."><button id="spaceSend">ارسال</button></form>
   </div>
  </div>
 </section>
@@ -455,7 +455,7 @@ async function sendRequest(){
   const box=$('spaceMessages'),ids=new Set((data||[]).map(x=>String(x.id)));
   box.querySelectorAll('[data-space-id]').forEach(el=>{if(!ids.has(el.dataset.spaceId))el.remove();});
   if(!data?.length){box.innerHTML='<div class="dmHint">هنوز پیامی در این فضا نیست.</div>';return;}
-  for(const m of data){if(box.querySelector('[data-space-id="'+m.id+'"]'))continue;const el=document.createElement('article');el.className='spaceMsg'+(m.sender_id===user.id?' mine':'');el.dataset.spaceId=m.id;const who=document.createElement('small');who.textContent=m.sender_username+' · '+new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});const p=document.createElement('p');p.textContent=m.content;el.append(who,p);box.append(el);}
+  for(const m of data){if(box.querySelector('[data-space-id="'+m.id+'"]'))continue;const el=document.createElement('article');el.className='spaceMsg'+(m.sender_id===user.id?' mine':'');el.dataset.spaceId=m.id;const who=document.createElement('small');who.textContent=m.sender_username+' · '+new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});el.append(who);if(m.content.startsWith('~NOVA_SPACE_IMAGE~')){const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);if(file?.signedUrl){const img=document.createElement('img');img.src=file.signedUrl;img.alt='تصویر ارسال‌شده';img.className='spaceMessageImage';el.append(img);}else{const p=document.createElement('p');p.textContent='تصویر در دسترس نیست';el.append(p);}}else{const p=document.createElement('p');p.textContent=m.content;el.append(p);}if(m.sender_id===user.id){const del=document.createElement('button');del.type='button';del.className='spaceDelete';del.textContent='حذف پیام';del.onclick=()=>deleteSpaceMessage(m.id);el.append(del);}box.append(el);}
   box.scrollTop=box.scrollHeight;
  }
  async function sendSpaceMessage(e){
@@ -465,10 +465,14 @@ async function sendRequest(){
   if(error)spaceStatus('ارسال ناموفق: '+error.message);else{$('spaceText').value='';await loadSpaceMessages();}
   $('spaceSend').disabled=false;
  }
+ async function deleteSpaceMessage(id){if(!confirm('این پیام برای همه حذف شود؟'))return;const {error}=await db.from('nova_space_messages').delete().eq('id',id).eq('sender_id',user.id);if(error)spaceStatus('حذف ناموفق: '+error.message);else await loadSpaceMessages();}
+ async function sendSpaceImage(file){if(!activeSpace||!user||!file)return;if(!file.type.startsWith('image/')){spaceStatus('فقط فایل تصویری انتخاب کن.');return;}if(file.size>10*1024*1024){spaceStatus('حجم عکس باید کمتر از ۱۰ مگابایت باشد.');return;}spaceStatus('در حال بارگذاری عکس...');const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase();const path=user.id+'/spaces/'+activeSpace.id+'/'+Date.now()+'.'+ext;const up=await db.storage.from('nova-media').upload(path,file,{upsert:false,contentType:file.type});if(up.error){spaceStatus('بارگذاری عکس ناموفق: '+up.error.message);return;}const ins=await db.from('nova_space_messages').insert({space_id:activeSpace.id,sender_id:user.id,sender_username:username,content:'~NOVA_SPACE_IMAGE~'+path});if(ins.error){spaceStatus('ثبت عکس ناموفق: '+ins.error.message);return;}spaceStatus('عکس ارسال شد.');await loadSpaceMessages();}
  $('spacesTab').onclick=async()=>{hideMainViews();$('spacesPanel').classList.remove('hidden');$('roomTitle').textContent='گروه‌ها و کانال‌ها';$('roomSubtitle').textContent='فضاهای اجتماعی NOVA';await loadSpaces();};
  $('spacesShortcut').onclick=()=>$('spacesTab').click();
  function hideMainViews(){$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.add('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('spacesPanel').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');}
  $('createSpace').onclick=createSpace;$('joinSpace').onclick=joinSpace;$('spaceComposer').onsubmit=sendSpaceMessage;
+ $('spaceImage').onchange=e=>{const f=e.target.files?.[0];if(f)sendSpaceImage(f);e.target.value='';};
+ $('spaceBack').onclick=()=>{activeSpace=null;$('spaceChatHead').classList.add('hidden');$('spaceMessages').classList.add('hidden');$('spaceComposer').classList.add('hidden');$('spaceWelcome').classList.remove('hidden');};
  $('copySpaceInvite').onclick=async()=>{if(!activeSpace)return;try{await copyText(activeSpace.invite_code);spaceStatus('کد دعوت کپی شد: '+activeSpace.invite_code);}catch(e){spaceStatus(e.message);}};
 
  let autoSyncBusy=false;async function autoSync(){if(autoSyncBusy||!user||document.hidden)return;autoSyncBusy=true;try{const inbox=$('inboxPanel'),spaceVisible=!$('spacesPanel').classList.contains('hidden'),dmVisible=!$('dmPanel').classList.contains('hidden'),savedVisible=!$('savedPanel').classList.contains('hidden');if(!inbox.classList.contains('hidden')||!$('messages').classList.contains('hidden')){const {data}=await db.from('messages').select('*').order('created_at',{ascending:true}).limit(100);if(data){const liveIds=new Set(data.map(m=>String(m.id)));$('messages').querySelectorAll('[data-id]').forEach(el=>{if(!liveIds.has(String(el.dataset.id)))el.remove();});if(!data.length)$('messages').innerHTML='<div class="empty">هنوز پیامی نیست؛ اولین پیام را بفرست ✦</div>';for(const m of data)add(m);}}if(dmVisible&&activePeer&&!$('dmText').disabled)await loadPrivate();if(savedVisible)await loadSaved();if(spaceVisible&&activeSpace)await loadSpaceMessages();}catch(e){console.warn('NOVA auto sync:',e);}finally{autoSyncBusy=false;}}setInterval(autoSync,1000);
@@ -481,3 +485,38 @@ async function sendRequest(){
 </script>
 </body></html>
 <!-- NOVA CHAT: trigger a fresh GitHub Pages build -->
+
+<style>
+/* NOVA Spaces: full-height mobile-first conversation */
+html,body{height:100%;min-height:100%;overflow:hidden}
+body .app{height:100dvh;min-height:0;display:flex;flex-direction:column}
+body main{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#spacesPanel{flex:1;min-height:0;height:100%;overflow:hidden}
+#spacesPanel .spacesShell{height:100%;max-width:none;width:100%;padding:10px;gap:10px;grid-template-columns: minmax(230px,290px) minmax(0,1fr)}
+#spacesPanel .spaceConversation{height:100%;min-height:0}
+#spacesPanel #spaceMessages{flex:1;min-height:0;overflow-y:auto;padding:18px;gap:12px;display:flex;flex-direction:column}
+#spacesPanel .spaceChatHead{min-height:66px}
+#spacesPanel .dmComposer{flex:none;min-height:76px;padding:12px;gap:10px}
+#spacesPanel #spaceText{min-width:0;flex:1;font-size:16px;min-height:52px}
+#spacesPanel #spaceSend{min-width:82px;min-height:52px}
+.spaceAttach{width:50px;height:50px;flex:none;border-radius:15px;display:grid;place-items:center;background:#173d59;border:1px solid #347ba0;font-size:27px;cursor:pointer}
+.spaceHeadActions{display:flex;gap:7px;align-items:center}
+.spaceMessageImage{display:block;max-width:min(100%,360px);max-height:360px;object-fit:contain;border-radius:13px;margin-top:7px}
+.spaceDelete{display:block;margin-top:8px;border:0;background:transparent;color:#ff9da8;font-size:11px;padding:4px 0;cursor:pointer}
+.spaceMsg{max-width:min(82%,620px);font-size:15px;padding:12px 15px}
+@media(max-width:700px){
+ #spacesPanel .spacesShell{display:flex;flex-direction:column;padding:7px;gap:7px}
+ #spacesPanel .spacesRail{flex:0 0 auto;max-height:30dvh;min-height:0;overflow:auto}
+ #spacesPanel .spacesCreate{display:grid;grid-template-columns:1fr 1fr}
+ #spacesPanel .spacesCreate>button{grid-column:1/-1}
+ #spacesPanel .spacesList{display:flex;flex-direction:row;overflow-x:auto;max-height:none}
+ #spacesPanel .spaceListItem{min-width:140px}
+ #spacesPanel .spaceConversation{flex:1 1 0;height:auto;min-height:0}
+ #spacesPanel #spaceMessages{padding:12px}
+ #spacesPanel .dmComposer{padding:8px}
+ #spacesPanel #spaceText{font-size:14px}
+ #spacesPanel #spaceSend{min-width:64px}
+ .spaceAttach{width:44px;height:46px}
+ .spaceHeadActions button{font-size:10px;padding:8px}
+}
+</style>
