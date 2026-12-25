@@ -321,6 +321,14 @@ const emailFor=name=>name.includes('@')?name.trim().toLowerCase():name.toLowerCa
 setStatus('در حال اتصال...');
 try{
  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+ // Capture directly from the phone's microphone input (no speaker playback).
+ async function getNovaMicStream(){
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('دسترسی میکروفون در این مرورگر پشتیبانی نمی‌شود.');
+  const constraints={audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}};
+  try{return await navigator.mediaDevices.getUserMedia(constraints);}
+  catch(firstError){try{return await navigator.mediaDevices.getUserMedia({audio:true});}catch{throw firstError;}}
+ }
+
  const db=createClient('https://iwlhikojxlfvyypjfocc.supabase.co','sb_publishable_GEFWDzdnMVa94PAUA76G8w_iJVIJbL1',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
  let user=null,username='',isNovaOwner=false,live=null,onlineIds=[],pendingAnon=null;const REPLY_TAG='~NOVA_REPLY~';let publicReply=null,privateReply=null;function packMessage(text,reply){return reply?REPLY_TAG+JSON.stringify({text:String(text||''),reply:{id:reply.id,username:reply.username,text:reply.text||''}}):String(text||'');}function unpackMessage(raw){if(typeof raw==='string'&&raw.startsWith(REPLY_TAG)){try{return JSON.parse(raw.slice(REPLY_TAG.length));}catch{}}return {text:String(raw||''),reply:null};}function replyMarkup(reply){return reply?'<div class="replyQuote"><b>'+esc(reply.username)+'</b><span>'+esc(reply.text||'پیام رسانه‌ای')+'</span></div>':'';}
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -575,14 +583,9 @@ async function sendRequest(){
   let stream=null;
   try{
    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('ضبط ویس در این مرورگر پشتیبانی نمی‌شود.');
-   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,channelCount:1}});
-   let recordStream=stream;
-   try{
-    const AC=window.AudioContext||window.webkitAudioContext;
-    if(AC){audioContext=new AC();const source=audioContext.createMediaStreamSource(stream),high=audioContext.createBiquadFilter(),low=audioContext.createBiquadFilter(),compressor=audioContext.createDynamicsCompressor(),dest=audioContext.createMediaStreamDestination();high.type='highpass';high.frequency.value=100;low.type='lowpass';low.frequency.value=8500;compressor.threshold.value=-24;compressor.knee.value=18;compressor.ratio.value=3;compressor.attack.value=0.004;compressor.release.value=0.2;source.connect(high);high.connect(low);low.connect(compressor);compressor.connect(dest);recordStream=dest.stream;}
-   }catch{audioContext=null;recordStream=stream;}
+   stream=await getNovaMicStream();
    const types=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'],mimeType=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
-   recorder=mimeType?new MediaRecorder(recordStream,{mimeType}):new MediaRecorder(recordStream);recordedChunks=[];
+   recorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);recordedChunks=[];
    recorder.ondataavailable=e=>{if(e.data?.size)recordedChunks.push(e.data);};
    recorder.onstop=async()=>{
     try{
@@ -602,7 +605,7 @@ async function sendRequest(){
    $('recordVoice').classList.add('hidden');$('stopVoice').classList.remove('hidden');$('stopVoice').disabled=false;$('stopVoice').textContent='⏹ توقف و ارسال';
    $('privateStatus').textContent='در حال ضبط ویس...';
   }catch(err){
-   stream?.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close().catch(()=>{});
+   stream?.getTracks().forEach(t=>t.stop());
    $('privateStatus').textContent=err.message||'برای ضبط ویس، اجازه میکروفون را فعال کن و سایت را با HTTPS باز کن.';
    voiceStarting=false;setPrivateMediaBusy(false);
   }
