@@ -536,18 +536,43 @@ async function sendRequest(){
   const like=e.target.closest('[data-saved-like]');if(like){const next=like.dataset.liked!=='true';const {error}=await db.from('saved_messages').update({is_liked:next}).eq('id',like.dataset.savedLike).eq('user_id',user.id);if(error){$('savedStatus').textContent='برای فعال‌کردن لایک، فایل saved-messages-upgrade.sql را اجرا کن.';return;}like.dataset.liked=String(next);like.textContent=next?'❤️ پسندیدی':'♡ لایک';return;}
   const b=e.target.closest('[data-unsave]');if(!b)return;const {error}=await db.from('saved_messages').delete().eq('id',b.dataset.unsave).eq('user_id',user.id);if(!error)b.closest('.savedItem')?.remove();
  });
+ let savedLoadBusy=false;
  async function loadSaved(){
-  if(!user)return;const box=$('savedMessages');box.innerHTML='<div class="dmHint">در حال دریافت ذخیره‌ها...</div>';
-  const {data,error}=await db.from('saved_messages').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
-  if(error){box.innerHTML='<div class="dmHint">بارگذاری ذخیره‌ها ناموفق بود: '+esc(error.message)+'</div>';return;}
-  box.innerHTML='';if(!data?.length){box.innerHTML='<div class="dmHint">هنوز پیامی ذخیره نکرده‌ای.</div>';return;}
-  for(const m of data){
-   const el=document.createElement('div');el.className='savedItem';el.dataset.savedid=m.id;const body=document.createElement('div');body.className='savedBody';
-   if(String(m.content).startsWith('~NOVA_SAVED_AUDIO~')){const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);if(file?.signedUrl){const audio=document.createElement('audio');audio.controls=true;audio.src=file.signedUrl;body.append(audio);}else body.textContent='ویس در دسترس نیست';}
-   else appendNovaMentions(body,m.content);
-   const meta=document.createElement('small');meta.className='muted';meta.textContent=(m.source_username||'پیام ذخیره‌شده')+' • '+new Date(m.created_at).toLocaleString('fa-IR');
-   const actions=document.createElement('div');actions.className='savedActions';const like=document.createElement('button');like.type='button';like.dataset.savedLike=m.id;like.dataset.liked=String(!!m.is_liked);like.textContent=m.is_liked?'❤️ پسندیدی':'♡ لایک';const del=document.createElement('button');del.type='button';del.className='dangerBtn';del.dataset.unsave=m.id;del.textContent='حذف';actions.append(like,del);el.append(body,meta,actions);box.append(el);
-  }
+  if(!user||savedLoadBusy)return;
+  savedLoadBusy=true;
+  const box=$('savedMessages');
+  const firstLoad=!box.querySelector('.savedItem');
+  if(firstLoad&&!box.querySelector('.dmHint'))box.innerHTML='';
+  if(firstLoad&&!box.children.length)box.innerHTML='<div class="dmHint">در حال دریافت ذخیره‌ها...</div>';
+  try{
+   const {data,error}=await db.from('saved_messages').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
+   if(error){if(!box.querySelector('.savedItem'))box.innerHTML='<div class="dmHint">بارگذاری ذخیره‌ها ناموفق بود: '+esc(error.message)+'</div>';return;}
+   const rows=data||[];
+   const ids=new Set(rows.map(m=>String(m.id)));
+   box.querySelectorAll('.savedItem').forEach(el=>{if(!ids.has(String(el.dataset.savedid)))el.remove();});
+   if(!rows.length){
+    if(!box.querySelector('.savedItem'))box.innerHTML='<div class="dmHint">هنوز پیامی ذخیره نکرده‌ای.</div>';
+    return;
+   }
+   box.querySelector('.dmHint')?.remove();
+   for(const m of rows){
+    if(box.querySelector('[data-savedid="'+m.id+'"]'))continue;
+    const el=document.createElement('div');el.className='savedItem';el.dataset.savedid=m.id;
+    const body=document.createElement('div');body.className='savedBody';
+    if(String(m.content).startsWith('~NOVA_SAVED_AUDIO~')){
+     const path=m.content.slice(18);const {data:file}=await db.storage.from('nova-media').createSignedUrl(path,3600);
+     if(file?.signedUrl){const audio=document.createElement('audio');audio.controls=true;audio.src=file.signedUrl;body.append(audio);}
+     else body.textContent='ویس در دسترس نیست';
+    }else appendNovaMentions(body,m.content);
+    const meta=document.createElement('small');meta.className='muted';meta.textContent=(m.source_username||'پیام ذخیره‌شده')+' • '+new Date(m.created_at).toLocaleString('fa-IR');
+    const actions=document.createElement('div');actions.className='savedActions';
+    const like=document.createElement('button');like.type='button';like.dataset.savedLike=m.id;like.dataset.liked=String(!!m.is_liked);like.textContent=m.is_liked?'❤️ پسندیدی':'♡ لایک';
+    const del=document.createElement('button');del.type='button';del.className='dangerBtn';del.dataset.unsave=m.id;del.textContent='حذف';
+    actions.append(like,del);el.append(body,meta,actions);box.append(el);
+   }
+   const ordered=rows.map(m=>box.querySelector('[data-savedid="'+m.id+'"]')).filter(Boolean);
+   ordered.forEach(el=>box.append(el));
+  }finally{savedLoadBusy=false;}
  }
  async function addSavedText(text){const content=String(text||'').trim();if(!content)return;const {error}=await db.from('saved_messages').insert({user_id:user.id,content,source_username:username});if(error){$('savedStatus').textContent='ذخیره پیام ناموفق بود: '+error.message;return;}$('savedText').value='';$('savedStatus').textContent='پیام ذخیره شد.';await loadSaved();}
  $('savedSendForm').addEventListener('submit',async e=>{e.preventDefault();await addSavedText($('savedText').value);});
