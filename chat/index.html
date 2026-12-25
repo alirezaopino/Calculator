@@ -696,8 +696,8 @@ async function sendRequest(){
    let p=null,lookupError=null;
    const rpc=await db.rpc('nova_find_profile_by_username',{p_username:code});
    if(!rpc.error){p=Array.isArray(rpc.data)?(rpc.data[0]||null):rpc.data;}
-   else{
-    lookupError=rpc.error;
+   else lookupError=rpc.error;
+   if(!p){
     const direct=await db.from('profiles').select('id,username,bio,avatar_path').ilike('username',code).maybeSingle();
     if(!direct.error)p=direct.data;
     else lookupError=direct.error;
@@ -713,7 +713,6 @@ async function sendRequest(){
     $('dmPanel').classList.remove('hidden');
     $('roomTitle').textContent='چت خصوصی';
     $('roomSubtitle').textContent='گفت‌وگو با '+p.username;
-    if(!$('dmComposer').classList.contains('hidden'))$('dmText').disabled=false===false?$('dmText').disabled:false;
     $('dmPanel').classList.remove('hidden');
     $('inboxPanel').classList.add('hidden');$('spacesPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');
     const composer=$('dmComposer'),field=$('dmText');
