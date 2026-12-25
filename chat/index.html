@@ -516,7 +516,7 @@ async function sendRequest(){
  // Saved messages: text, voice, likes and clickable @mentions
  function appendNovaTravelActions(container,text){
   const value=String(text||'');
-  const tokens=[...new Set([...value.matchAll(/@([A-Za-z0-9_]{3,20})/g)].map(x=>x[1]))];
+  const tokens=[...new Set([...value.matchAll(/(?:@([A-Za-z0-9_]{3,20})|\\b([A-Za-z0-9_]{3,20})@)/g)].map(x=>x[1]||x[2]))];
   if(!container||!tokens.length)return;
   let bar=container.querySelector('.novaTravelActions');
   if(!bar){bar=document.createElement('div');bar.className='novaTravelActions';container.appendChild(bar);}
@@ -530,8 +530,8 @@ async function sendRequest(){
   }
  }
  function appendNovaMentions(node,text){
-  const value=String(text||''),re=/@([A-Za-z0-9_]{3,20})/g;let last=0,m;
-  while((m=re.exec(value))){if(m.index>last)node.append(document.createTextNode(value.slice(last,m.index)));const a=document.createElement('button');a.type='button';a.className='novaMention';a.dataset.novaMention=m[1];a.textContent='@'+m[1];a.style.cssText='display:inline-flex;align-items:center;border:0;border-radius:8px;padding:2px 7px;margin:0 2px;background:#243b66;color:#9fc4ff;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;';node.append(a);last=re.lastIndex;}
+  const value=String(text||''),re=/@([A-Za-z0-9_]{3,20})|\\b([A-Za-z0-9_]{3,20})@/g;let last=0,m;
+  while((m=re.exec(value))){if(m.index>last)node.append(document.createTextNode(value.slice(last,m.index)));const token=m[1]||m[2];const a=document.createElement('button');a.type='button';a.className='novaMention';a.dataset.novaMention=token;a.textContent='@'+token;a.style.cssText='display:inline-flex;align-items:center;border:0;border-radius:8px;padding:2px 7px;margin:0 2px;background:#243b66;color:#9fc4ff;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;';node.append(a);last=re.lastIndex;}
   if(last<value.length)node.append(document.createTextNode(value.slice(last)));
  }
  async function openNovaMention(token){
