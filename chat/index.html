@@ -518,7 +518,7 @@ async function sendRequest(){
   const value=String(text||'');
   const tokens=[...new Set([...value.matchAll(/@([A-Za-z0-9_]{3,20})/g)].map(x=>x[1]))];
   if(!container||!tokens.length)return;
-  let bar=container.querySelector(':scope > .novaTravelActions');
+  let bar=container.querySelector('.novaTravelActions');
   if(!bar){bar=document.createElement('div');bar.className='novaTravelActions';container.appendChild(bar);}
   bar.style.cssText='display:flex!important;flex-wrap:wrap;gap:7px;margin:10px 0 2px;padding:2px 0;visibility:visible!important;';
   bar.replaceChildren();
@@ -598,8 +598,8 @@ async function sendRequest(){
    for(const m of rows){
     const existing=box.querySelector('[data-savedid="'+m.id+'"]');
     if(existing){
-     const existingText=existing.querySelector('.savedBody')?.textContent||m.content;
-     appendNovaTravelActions(existing,existingText);
+     const existingBody=existing.querySelector('.savedBody');
+     appendNovaTravelActions(existingBody||existing,m.content);
      continue;
     }
     const el=document.createElement('div');el.className='savedItem';el.dataset.savedid=m.id;
@@ -613,10 +613,11 @@ async function sendRequest(){
     const actions=document.createElement('div');actions.className='savedActions';
     const like=document.createElement('button');like.type='button';like.dataset.savedLike=m.id;like.dataset.liked=String(!!m.is_liked);like.textContent=m.is_liked?'❤️ پسندیدی':'♡ لایک';
     const del=document.createElement('button');del.type='button';del.className='dangerBtn';del.dataset.unsave=m.id;del.textContent='حذف';
-    actions.append(like,del);el.append(body,meta,actions);appendNovaTravelActions(el,m.content);box.append(el);
+    appendNovaTravelActions(body,m.content);
+    actions.append(like,del);el.append(body,meta,actions);box.append(el);
    }
    const ordered=rows.map(m=>box.querySelector('[data-savedid="'+m.id+'"]')).filter(Boolean);
-   ordered.forEach(el=>{if(el){appendNovaTravelActions(el,el.querySelector('.savedBody')?.textContent||'');box.append(el);}});
+   ordered.forEach(el=>{if(el)box.append(el);});
   }finally{savedLoadBusy=false;}
  }
  async function addSavedText(text){const content=String(text||'').trim();if(!content)return;const {error}=await db.from('saved_messages').insert({user_id:user.id,content,source_username:username});if(error){$('savedStatus').textContent='ذخیره پیام ناموفق بود: '+error.message;return;}$('savedText').value='';$('savedStatus').textContent='پیام ذخیره شد.';await loadSaved();}
