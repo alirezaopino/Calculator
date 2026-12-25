@@ -35,3 +35,125 @@ create policy "users manage own hidden chats" on public.dm_hidden_chats
 grant select, insert, update, delete on public.dm_hidden_chats to authenticated;
 
 notify pgrst, 'reload schema';
+
+
+-- NOVA CHAT owner verification and space moderation
+create table if not exists public.nova_app_owners (
+ user_id uuid primary key references auth.users(id) on delete cascade,
+ created_at timestamptz not null default now()
+);
+alter table public.nova_app_owners enable row level security;
+drop policy if exists "app owners read own registry row" on public.nova_app_owners;
+create policy "app owners read own registry row" on public.nova_app_owners
+ for select to authenticated using(user_id=auth.uid());
+grant select on public.nova_app_owners to authenticated;
+insert into public.nova_app_owners(user_id)
+select id from public.profiles where lower(username)='alirezaop'
+on conflict(user_id) do nothing;
+
+create or replace function public.nova_is_app_owner()
+returns boolean language sql stable security definer set search_path=public,pg_temp
+as $$ select exists(select 1 from public.nova_app_owners where user_id=auth.uid()); $$;
+revoke all on function public.nova_is_app_owner() from public,anon;
+grant execute on function public.nova_is_app_owner() to authenticated;
+
+create table if not exists public.nova_space_bans(
+ space_id uuid not null references public.nova_spaces(id) on delete cascade,
+ user_id uuid not null references auth.users(id) on delete cascade,
+ banned_by uuid not null references auth.users(id),
+ created_at timestamptz not null default now(),
+ primary key(space_id,user_id)
+);
+alter table public.nova_space_bans enable row level security;
+drop policy if exists "users read own space bans" on public.nova_space_bans;
+create policy "users read own space bans" on public.nova_space_bans
+ for select to authenticated using(user_id=auth.uid() or public.nova_is_app_owner());
+grant select on public.nova_space_bans to authenticated;
+
+create or replace function public.nova_space_can_moderate(p_space_id uuid)
+returns boolean language sql stable security definer set search_path=public,pg_temp
+as $$ select public.nova_is_app_owner() or exists(select 1 from public.nova_spaces where id=p_space_id and owner_id=auth.uid()); $$;
+revoke all on function public.nova_space_can_moderate(uuid) from public,anon;
+grant execute on function public.nova_space_can_moderate(uuid) to authenticated;
+
+drop policy if exists "nova moderators delete space messages" on public.nova_space_messages;
+drop policy if exists "nova users delete own space messages" on public.nova_space_messages;
+create policy "nova moderators delete space messages" on public.nova_space_messages
+ for delete to authenticated using(sender_id=auth.uid() or public.nova_space_can_moderate(space_id));
+grant delete on public.nova_space_messages to authenticated;
+
+create or replace function public.nova_add_space_member(p_space_id uuid,p_username text)
+returns void language plpgsql security definer set search_path=public,pg_temp
+as $$
+declare v_uid uuid;
+begin
+ if not public.nova_space_can_moderate(p_space_id) then raise exception 'اجازه مدیریت این فضا را نداری'; end if;
+ select id into v_uid from public.profiles where lower(username)=lower(trim(p_username));
+ if v_uid is null then raise exception 'این نام کاربری پیدا نشد'; end if;
+ if exists(select 1 from public.nova_space_bans where space_id=p_space_id and user_id=v_uid) then raise exception 'این کاربر محروم شده است'; end if;
+ insert into public.nova_space_members(space_id,user_id,role) values(p_space_id,v_uid,'member') on conflict do nothing;
+end; $$;
+revoke all on function public.nova_add_space_member(uuid,text) from public,anon;
+grant execute on function public.nova_add_space_member(uuid,text) to authenticated;
+
+create or replace function public.nova_ban_space_member(p_space_id uuid,p_username text)
+returns void language plpgsql security definer set search_path=public,pg_temp
+as $$
+declare v_uid uuid; v_owner uuid;
+begin
+ if not public.nova_space_can_moderate(p_space_id) then raise exception 'اجازه مدیریت این فضا را نداری'; end if;
+ select id into v_uid from public.profiles where lower(username)=lower(trim(p_username));
+ select owner_id into v_owner from public.nova_spaces where id=p_space_id;
+ if v_uid is null then raise exception 'این نام کاربری پیدا نشد'; end if;
+ if v_uid=v_owner or exists(select 1 from public.nova_app_owners where user_id=v_uid) then raise exception 'امکان محروم‌کردن مالک فضا یا مالک برنامه وجود ندارد'; end if;
+ insert into public.nova_space_bans(space_id,user_id,banned_by) values(p_space_id,v_uid,auth.uid()) on conflict do nothing;
+ delete from public.nova_space_members where space_id=p_space_id and user_id=v_uid;
+end; $$;
+revoke all on function public.nova_ban_space_member(uuid,text) from public,anon;
+grant execute on function public.nova_ban_space_member(uuid,text) to authenticated;
+
+create or replace function public.nova_unban_space_member(p_space_id uuid,p_username text)
+returns void language plpgsql security definer set search_path=public,pg_temp
+as $$
+declare v_uid uuid;
+begin
+ if not public.nova_space_can_moderate(p_space_id) then raise exception 'اجازه مدیریت این فضا را نداری'; end if;
+ select id into v_uid from public.profiles where lower(username)=lower(trim(p_username));
+ if v_uid is null then raise exception 'این نام کاربری پیدا نشد'; end if;
+ delete from public.nova_space_bans where space_id=p_space_id and user_id=v_uid;
+end; $$;
+revoke all on function public.nova_unban_space_member(uuid,text) from public,anon;
+grant execute on function public.nova_unban_space_member(uuid,text) to authenticated;
+
+create or replace function public.join_nova_space(p_invite_code text)
+returns uuid language plpgsql security definer set search_path=public,pg_temp
+as $$
+declare v_space_id uuid;
+begin
+ if auth.uid() is null then raise exception 'برای عضویت ابتدا وارد حساب شو'; end if;
+ select id into v_space_id from public.nova_spaces where invite_code=upper(trim(coalesce(p_invite_code,''))) limit 1;
+ if v_space_id is null then raise exception 'کد دعوت معتبر نیست'; end if;
+ if exists(select 1 from public.nova_space_bans where space_id=v_space_id and user_id=auth.uid()) then raise exception 'از این فضا محروم شده‌ای'; end if;
+ insert into public.nova_space_members(space_id,user_id,role) values(v_space_id,auth.uid(),'member') on conflict do nothing;
+ return v_space_id;
+end; $$;
+revoke all on function public.join_nova_space(text) from public,anon;
+grant execute on function public.join_nova_space(text) to authenticated;
+
+drop policy if exists "nova members read space messages" on public.nova_space_messages;
+create policy "nova members read space messages" on public.nova_space_messages
+ for select to authenticated using(
+  exists(select 1 from public.nova_space_members m where m.space_id=nova_space_messages.space_id and m.user_id=auth.uid())
+  or public.nova_space_can_moderate(space_id)
+ );
+drop policy if exists "nova members send permitted space messages" on public.nova_space_messages;
+create policy "nova members send permitted space messages" on public.nova_space_messages
+ for insert to authenticated with check(
+  auth.uid()=sender_id
+  and exists(select 1 from public.profiles p where p.id=auth.uid() and p.username=nova_space_messages.sender_username)
+  and not exists(select 1 from public.nova_space_bans b where b.space_id=nova_space_messages.space_id and b.user_id=auth.uid())
+  and exists(select 1 from public.nova_space_members m join public.nova_spaces s on s.id=m.space_id
+   where m.space_id=nova_space_messages.space_id and m.user_id=auth.uid()
+   and (s.space_type='group' or s.owner_id=auth.uid()))
+ );
+notify pgrst,'reload schema';
