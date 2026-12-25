@@ -579,26 +579,23 @@ async function sendRequest(){
  }
  async function restoreLastSpace(){
   if(!user)return;
-  let lastId=null;
-  try{lastId=localStorage.getItem('nova_last_space_'+user.id);}catch(e){}
+  const match=String(location.hash||'').match(/^#space=([^&]+)$/);
+  if(!match)return;
+  let lastId='';
+  try{lastId=decodeURIComponent(match[1]);}catch(e){return;}
   if(!lastId)return;
-  const {data:membership,error:membershipError}=await db.from('nova_space_members').select('space_id').eq('user_id',user.id).eq('space_id',lastId).maybeSingle();
-  if(membershipError){spaceStatus('بازیابی فضای قبلی ناموفق بود: '+membershipError.message);return;}
-  if(!membership){
-   try{localStorage.removeItem('nova_last_space_'+user.id);}catch(e){}
-   return;
-  }
-  const {data:sp,error}=await db.from('nova_spaces').select('*').eq('id',lastId).single();
-  if(error||!sp){spaceStatus('فضای قبلی پیدا نشد؛ فهرست عضویت‌ها را بررسی کن.');return;}
+  const {data:sp,error}=await db.from('nova_spaces').select('*').eq('id',lastId).maybeSingle();
+  if(error){spaceStatus('بازکردن لینک فضای قبلی ناموفق بود: '+error.message);return;}
+  if(!sp){spaceStatus('این لینک گروه یا کانال معتبر نیست یا دسترسی آن وجود ندارد.');return;}
   hideMainViews();
   $('spacesPanel').classList.remove('hidden');
   $('roomTitle').textContent='گروه‌ها و کانال‌ها';
-  $('roomSubtitle').textContent='فضای قبلی تو بازیابی شد';
+  $('roomSubtitle').textContent='فضا از روی لینک ذخیره‌شده باز شد';
   await openSpace(sp);
  }
  async function openSpace(sp){
   activeSpace=sp;
-  try{localStorage.setItem('nova_last_space_'+user.id,sp.id);}catch(e){console.warn('NOVA: ذخیره فضای اخیر ممکن نشد',e);}
+  try{history.replaceState(null,'',location.pathname+location.search+'#space='+encodeURIComponent(sp.id));}catch(e){location.hash='space='+encodeURIComponent(sp.id);}
   $('spaceWelcome').classList.add('hidden');$('spaceChatHead').classList.remove('hidden');$('spaceMessages').classList.remove('hidden');
   $('spaceChatName').textContent=sp.name;$('spaceChatInfo').textContent=sp.space_type==='group'?'گروه چندنفره':'کانال انتشار پیام';
   const canManage=!!(isNovaOwner||sp.owner_id===user?.id);
