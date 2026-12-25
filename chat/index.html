@@ -228,7 +228,7 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
  </section>
  <div id="incomingRequests" class="status">درخواست‌های پیام در اینجا نمایش داده می‌شوند.</div></div>
  <div id="dmMessages" class="dmMessages"><div class="dmHint">برای افزودن مخاطب، دکمهٔ + را بزن و نام کاربری او را وارد کن.</div></div>
- <div class="dmMediaTools" id="dmMediaTools"><label><button type="button" class="secondary" id="pickImage">📷 عکس</button><input id="dmImage" type="file" accept="image/*"><button type="button" class="secondary" id="pickVideo">🎬 فیلم</button><input id="dmVideo" type="file" accept="video/mp4,video/webm,video/quicktime"></label><button type="button" class="secondary" id="recordVoice">🎙️ ضبط ویس</button><button type="button" class="secondary hidden" id="stopVoice">توقف و ارسال</button></div>
+ <div class="dmMediaTools" id="dmMediaTools"><button type="button" class="secondary" id="pickImage">📷 عکس</button><input id="dmImage" type="file" accept="image/jpeg,image/png,image/webp"><button type="button" class="secondary" id="pickVideo">🎬 فیلم</button><input id="dmVideo" type="file" accept="video/mp4,video/webm,video/quicktime"><button type="button" class="secondary" id="recordVoice">🎙️ ضبط ویس</button><button type="button" class="secondary hidden" id="stopVoice">⏹ توقف و ارسال</button></div>
  <div id="dmReplyPreview" class="replyPreview hidden"><span id="dmReplyPreviewText"></span><button type="button" data-cancel-reply="private">✕</button></div><form id="dmComposer" class="dmComposer"><input id="dmText" type="text" maxlength="1000" placeholder="پیام خصوصی..." disabled><button id="dmSend" disabled>ارسال</button></form>
 </section>
 <section id="spacesPanel" class="socialPanel hidden">
@@ -521,22 +521,76 @@ async function sendRequest(){
  }
  $('publicRoomRow').onclick=()=>$('publicTab').click();$('newPrivateShortcut').onclick=()=>{$('privateTab').click();$('privateTools').classList.remove('hidden');$('peerName').focus();};
   
- /* NOVA_VIDEO_UPLOAD_V1 */
- $('pickVideo').onclick=()=>$('dmVideo').click();
- $('dmVideo').onchange=async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;if(!/^video\/(mp4|webm|quicktime)$/.test(f.type)){ $('privateStatus').textContent='فرمت مجاز فیلم: MP4، WebM یا MOV.';return;}if(f.size>100*1024*1024){$('privateStatus').textContent='حجم فیلم باید حداکثر ۱۰۰ مگابایت باشد.';return;}const ok=await sendPrivate('',f,'video');if(ok){$('privateStatus').textContent='فیلم ارسال شد و فایل آن نگهداری می‌شود.';}};
- 
- $('openPrivate').onclick=openPrivate;$('peerName').addEventListener('keydown',e=>{if(e.key==='Enter')openPrivate();});$('privateAddToggle').onclick=()=>{$('privateTools').classList.toggle('hidden');if(!$('privateTools').classList.contains('hidden'))$('peerName').focus();};
- $('settingsTab').onclick=()=>{$('spacesPanel').classList.add('hidden');$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.remove('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');$('roomTitle').textContent='تنظیمات';$('roomSubtitle').textContent='حساب و پروفایل خودت را مدیریت کن';};
- $('closeSettings').onclick=()=>{$('settingsPanel').classList.add('hidden');$('inboxPanel').classList.remove('hidden');};
- $('homeTab').onclick=()=>{hideMainViews();$('inboxPanel').classList.remove('hidden');$('roomTitle').textContent='NOVA CHAT';$('roomSubtitle').textContent='گفتگوها و ارتباطات تو';};
- $('publicTab').onclick=()=>{$('spacesPanel').classList.add('hidden');$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.add('hidden');$('dmPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.remove('hidden');$('stickerbar').classList.remove('hidden');$('composer').classList.remove('hidden');$('roomTitle').textContent='گفت‌وگوی عمومی';$('roomSubtitle').textContent='با همه در ارتباط باش؛ زنده و آنلاین';};
- $('privateTab').onclick=()=>{$('spacesPanel').classList.add('hidden');$('inboxPanel').classList.add('hidden');$('settingsPanel').classList.add('hidden');$('savedPanel').classList.add('hidden');$('messages').classList.add('hidden');$('stickerbar').classList.add('hidden');$('composer').classList.add('hidden');$('dmPanel').classList.remove('hidden');$('privateTools').classList.add('hidden');$('roomTitle').textContent='چت خصوصی';$('roomSubtitle').textContent=activePeer?'گفتگو با '+activePeer.username:'برای شروع، نام کاربری مخاطب را وارد کن';if(!activePeer){$('dmMessages').innerHTML='<div class="dmHint">برای افزودن مخاطب، دکمهٔ + را بزن و نام کاربری او را وارد کن.</div>';$('dmText').disabled=true;$('dmSend').disabled=true;$('privateStatus').textContent='هنوز مخاطبی انتخاب نکردی.';}else{$('dmText').disabled=true;$('dmSend').disabled=true;refreshRequestState();}};
- $('pickImage').onclick=()=>$('dmImage').click();
- $('dmImage').onchange=async e=>{const file=e.target.files?.[0];if(file){if(!/^image\/(jpeg|png|webp)$/.test(file.type)){$('privateStatus').textContent='فقط عکس JPG، PNG یا WebP انتخاب کن.';e.target.value='';return;}const ok=await sendPrivate('',file,'image');if(ok)e.target.value='';}};
- document.addEventListener('click',e=>{const c=e.target.closest('[data-cancel-reply]');if(!c)return;if(c.dataset.cancelReply==='public'){publicReply=null;$('replyPreview').classList.add('hidden');}else{privateReply=null;$('dmReplyPreview').classList.add('hidden');}});
- let privateSubmitBusy=false;$('dmComposer').onsubmit=async e=>{e.preventDefault();if(privateSubmitBusy)return;const t=$('dmText').value.trim();if(!t)return;privateSubmitBusy=true;$('dmSend').disabled=true;try{if(await sendPrivate(t))$('dmText').value='';}finally{privateSubmitBusy=false;$('dmSend').disabled=false;}};
- $('recordVoice').onclick=async()=>{let stream=null,audioContext=null;try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('ضبط ویس در این مرورگر پشتیبانی نمی‌شود.');stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,channelCount:1}});let recordStream=stream;try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){audioContext=new AC();const source=audioContext.createMediaStreamSource(stream),high=audioContext.createBiquadFilter(),low=audioContext.createBiquadFilter(),compressor=audioContext.createDynamicsCompressor(),dest=audioContext.createMediaStreamDestination();high.type='highpass';high.frequency.value=100;low.type='lowpass';low.frequency.value=8500;compressor.threshold.value=-24;compressor.knee.value=18;compressor.ratio.value=3;compressor.attack.value=0.004;compressor.release.value=0.2;source.connect(high);high.connect(low);low.connect(compressor);compressor.connect(dest);recordStream=dest.stream;}}catch{audioContext=null;recordStream=stream;}const types=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'];const mimeType=types.find(t=>MediaRecorder.isTypeSupported(t))||'';recorder=mimeType?new MediaRecorder(recordStream,{mimeType}):new MediaRecorder(recordStream);recordedChunks=[];recorder.ondataavailable=e=>{if(e.data?.size)recordedChunks.push(e.data);};recorder.onstop=async()=>{try{const blob=new Blob(recordedChunks,{type:recorder.mimeType||'audio/webm'});if(!blob.size)throw new Error('صدایی ضبط نشد؛ دوباره امتحان کن.');const mime=(blob.type||'audio/webm').split(';')[0].toLowerCase();const ext=mime.includes('ogg')?'ogg':mime.includes('mp4')?'mp4':mime.includes('mpeg')?'mp3':'webm';const voice=new File([blob],'voice.'+ext,{type:mime});const ok=await sendPrivate('',voice,'audio');$('privateStatus').textContent=ok?'ویس ارسال شد.':$('privateStatus').textContent;}catch(err){$('privateStatus').textContent=err.message||'ارسال ویس ناموفق بود.';}finally{stream?.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close().catch(()=>{});$('recordVoice').classList.remove('hidden');$('stopVoice').classList.add('hidden');}};recorder.start(250);$('recordVoice').classList.add('hidden');$('stopVoice').classList.remove('hidden');$('privateStatus').textContent='در حال ضبط ویس با کاهش نویز...';}catch(err){stream?.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close().catch(()=>{});$('privateStatus').textContent=err.message||'برای ضبط ویس، اجازه میکروفون را فعال کن و سایت را با HTTPS باز کن.';}};
- $('stopVoice').onclick=()=>{if(recorder&&recorder.state!=='inactive')recorder.stop();};
+ /* NOVA_PRIVATE_MEDIA_CONTROLS_V2 */
+ let privateMediaBusy=false,voiceStarting=false,voiceStopping=false;
+ function setPrivateMediaBusy(busy){
+  privateMediaBusy=busy;
+  ['pickImage','pickVideo','recordVoice'].forEach(id=>{const el=$(id);if(el)el.disabled=busy;});
+  $('pickImage').textContent=busy?'در حال ارسال...':'📷 عکس';
+  $('pickVideo').textContent=busy?'در حال ارسال...':'🎬 فیلم';
+ }
+ $('pickImage').onclick=()=>{if(!privateMediaBusy&&!voiceStarting)$('dmImage').click();};
+ $('pickVideo').onclick=()=>{if(!privateMediaBusy&&!voiceStarting)$('dmVideo').click();};
+ $('dmImage').onchange=async e=>{
+  const input=e.currentTarget,file=input.files?.[0];input.value='';
+  if(!file||privateMediaBusy)return;
+  if(!/^image\\/(jpeg|png|webp)$/.test(file.type)){$('privateStatus').textContent='فقط عکس JPG، PNG یا WebP انتخاب کن.';return;}
+  setPrivateMediaBusy(true);
+  try{const ok=await sendPrivate('',file,'image');if(ok)$('privateStatus').textContent='عکس ارسال شد.';}
+  finally{setPrivateMediaBusy(false);}
+ };
+ $('dmVideo').onchange=async e=>{
+  const input=e.currentTarget,file=input.files?.[0];input.value='';
+  if(!file||privateMediaBusy)return;
+  if(!/^video\\/(mp4|webm|quicktime)$/.test(file.type)){$('privateStatus').textContent='فرمت مجاز فیلم: MP4، WebM یا MOV.';return;}
+  if(file.size>100*1024*1024){$('privateStatus').textContent='حجم فیلم باید حداکثر ۱۰۰ مگابایت باشد.';return;}
+  setPrivateMediaBusy(true);
+  try{const ok=await sendPrivate('',file,'video');if(ok)$('privateStatus').textContent='فیلم ارسال شد.';}
+  finally{setPrivateMediaBusy(false);}
+ };
+ $('recordVoice').onclick=async()=>{
+  if(privateMediaBusy||voiceStarting||voiceStopping||(recorder&&recorder.state!=='inactive'))return;
+  voiceStarting=true;setPrivateMediaBusy(true);
+  let stream=null,audioContext=null;
+  try{
+   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('ضبط ویس در این مرورگر پشتیبانی نمی‌شود.');
+   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,channelCount:1}});
+   let recordStream=stream;
+   try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){audioContext=new AC();const source=audioContext.createMediaStreamSource(stream),high=audioContext.createBiquadFilter(),low=audioContext.createBiquadFilter(),compressor=audioContext.createDynamicsCompressor(),dest=audioContext.createMediaStreamDestination();high.type='highpass';high.frequency.value=100;low.type='lowpass';low.frequency.value=8500;compressor.threshold.value=-24;compressor.knee.value=18;compressor.ratio.value=3;compressor.attack.value=0.004;compressor.release.value=0.2;source.connect(high);high.connect(low);low.connect(compressor);compressor.connect(dest);recordStream=dest.stream;}
+   }catch{audioContext=null;recordStream=stream;}
+   const types=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'],mimeType=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
+   recorder=mimeType?new MediaRecorder(recordStream,{mimeType}):new MediaRecorder(recordStream);recordedChunks=[];
+   recorder.ondataavailable=e=>{if(e.data?.size)recordedChunks.push(e.data);};
+   recorder.onstop=async()=>{
+    try{
+     const blob=new Blob(recordedChunks,{type:recorder.mimeType||'audio/webm'});
+     if(!blob.size)throw new Error('صدایی ضبط نشد؛ دوباره امتحان کن.');
+     const mime=(blob.type||'audio/webm').split(';')[0].toLowerCase(),ext=mime.includes('ogg')?'ogg':mime.includes('mp4')?'mp4':mime.includes('mpeg')?'mp3':'webm';
+     const voice=new File([blob],'voice.'+ext,{type:mime});
+     const ok=await sendPrivate('',voice,'audio');$('privateStatus').textContent=ok?'ویس ارسال شد.':$('privateStatus').textContent;
+    }catch(err){$('privateStatus').textContent=err.message||'ارسال ویس ناموفق بود.';}
+    finally{
+     stream?.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close().catch(()=>{});
+     $('recordVoice').classList.remove('hidden');$('stopVoice').classList.add('hidden');
+     $('recordVoice').disabled=false;setPrivateMediaBusy(false);voiceStopping=false;
+    }
+   };
+   recorder.start(250);voiceStarting=false;
+   $('recordVoice').classList.add('hidden');$('stopVoice').classList.remove('hidden');$('stopVoice').disabled=false;
+   $('privateStatus').textContent='در حال ضبط ویس...';
+  }catch(err){
+   stream?.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close().catch(()=>{});
+   $('privateStatus').textContent=err.message||'برای ضبط ویس، اجازه میکروفون را فعال کن و سایت را با HTTPS باز کن.';
+   voiceStarting=false;setPrivateMediaBusy(false);
+  }
+ };
+ $('stopVoice').onclick=()=>{
+  if(voiceStopping||!recorder||recorder.state==='inactive')return;
+  voiceStopping=true;$('stopVoice').disabled=true;$('stopVoice').textContent='در حال ارسال ویس...';
+  try{recorder.stop();}catch(err){voiceStopping=false;$('stopVoice').disabled=false;$('stopVoice').textContent='⏹ توقف و ارسال';$('privateStatus').textContent=err.message||'توقف ضبط ناموفق بود.';}
+ };
 
 
  // Saved messages: text, voice, likes and clickable @mentions
