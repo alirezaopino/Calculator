@@ -210,10 +210,10 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
 <section class="card onlineCard"><div class="onlineTitle"><span>اعضای آنلاین</span><b id="onlineCount">۰</b></div><div id="onlineUsers" class="onlineUsers"><span class="muted">در حال دریافت...</span></div></section>
 
 </section>
-<section id="messages" class="hidden"><div class="empty">به NOVA CHAT خوش آمدی<br>اولین پیام این جمع را تو بفرست!</div></section>
+<section id="messages" class="hidden novaChatSurface"><div class="chatSurfaceTools"><button type="button" class="fullScreenBtn" data-fullscreen="messages" title="تمام‌صفحه">⛶ تمام‌صفحه</button></div><div class="empty">به NOVA CHAT خوش آمدی<br>اولین پیام این جمع را تو بفرست!</div></section>
 
 <section id="dmPanel" class="dmLayout hidden">
- <div class="dmHeader"><img id="peerAvatar" alt=""><div style="flex:1"><b id="peerTitle">گفت‌وگوی خصوصی</b><div class="muted" id="peerBio"></div></div></div>
+ <div class="dmHeader"><img id="peerAvatar" alt=""><div style="flex:1"><b id="peerTitle">گفت‌وگوی خصوصی</b><div class="muted" id="peerBio"></div></div><button type="button" class="fullScreenBtn" data-fullscreen="dmPanel" title="تمام‌صفحه">⛶ تمام‌صفحه</button></div>
  <div id="dmMessages" class="dmMessages"><div class="dmHint">برای شروع، نام کاربری مخاطب را در تنظیمات وارد کن.</div></div>
  <div class="dmMediaTools" id="dmMediaTools"><label><button type="button" class="secondary" id="pickImage">📷 عکس</button><input id="dmImage" type="file" accept="image/*"></label><button type="button" class="secondary" id="recordVoice">🎙️ ضبط ویس</button><button type="button" class="secondary hidden" id="stopVoice">توقف و ارسال</button></div>
  <div id="dmReplyPreview" class="replyPreview hidden"><span id="dmReplyPreviewText"></span><button type="button" data-cancel-reply="private">✕</button></div><form id="dmComposer" class="dmComposer"><input id="dmText" type="text" maxlength="1000" placeholder="پیام خصوصی..." disabled><button id="dmSend" disabled>ارسال</button></form>
@@ -233,7 +233,7 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
   </aside>
   <div class="spaceConversation">
    <div class="spaceWelcome" id="spaceWelcome"><div class="spaceWelcomeIcon">✦</div><h2>فضای گفت‌وگوی خودت را بساز</h2><p>گروه برای گفتگوهای چندنفره؛ کانال برای انتشار پیام توسط مدیر.</p></div>
-   <div class="spaceChatHead hidden" id="spaceChatHead"><div class="spaceHeadTitle"><b id="spaceChatName">فضا</b><small id="spaceChatInfo">گروه NOVA</small></div><div class="spaceHeadActions"><button type="button" id="spaceAddMember">افزودن عضو</button><button type="button" id="spaceBanMember" class="dangerBtn">محروم‌سازی</button><button type="button" id="copySpaceInvite" class="secondary">کد دعوت</button><button type="button" id="spaceBack" class="secondary">بازگشت</button></div></div>
+   <div class="spaceChatHead hidden" id="spaceChatHead"><div class="spaceHeadTitle"><b id="spaceChatName">فضا</b><small id="spaceChatInfo">گروه NOVA</small></div><div class="spaceHeadActions"><button type="button" id="spaceAddMember" class="plusMemberBtn" title="افزودن یک عضو">＋</button><button type="button" class="fullScreenBtn" data-fullscreen="spaceConversation" title="تمام‌صفحه">⛶</button><button type="button" id="spaceBanMember" class="dangerBtn">محروم‌سازی</button><button type="button" id="copySpaceInvite" class="secondary">کد دعوت</button><button type="button" id="spaceBack" class="secondary">بازگشت</button></div></div>
    <div id="spaceMessages" class="dmMessages hidden"></div>
    <form id="spaceComposer" class="dmComposer hidden"><label class="spaceAttach" for="spaceImage" title="ارسال عکس">＋</label><input id="spaceImage" type="file" accept="image/*" hidden><input id="spaceText" maxlength="2000" placeholder="پیام یا عکس بفرست..."><button type="button" id="spaceVoice" class="secondary">🎙 ویس</button><button id="spaceSend">ارسال</button></form>
   </div>
@@ -485,7 +485,23 @@ async function sendRequest(){
  let spaceRecorder=null,spaceVoiceChunks=[];
  async function toggleSpaceVoice(){if(!activeSpace||!user)return;if(spaceRecorder&&spaceRecorder.state==='recording'){spaceRecorder.stop();$('spaceVoice').textContent='🎙 ویس';return;}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){spaceStatus('ضبط ویس در این مرورگر پشتیبانی نمی‌شود.');return;}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});spaceVoiceChunks=[];spaceRecorder=new MediaRecorder(stream);spaceRecorder.ondataavailable=e=>{if(e.data.size)spaceVoiceChunks.push(e.data);};spaceRecorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(spaceVoiceChunks,{type:spaceRecorder.mimeType||'audio/webm'});if(!blob.size)return;const ext=blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':'webm';const path=user.id+'/spaces/'+activeSpace.id+'/'+Date.now()+'.'+ext;spaceStatus('در حال ارسال ویس...');const up=await db.storage.from('nova-media').upload(path,blob,{upsert:false,contentType:blob.type});if(up.error){spaceStatus('آپلود ویس ناموفق: '+up.error.message);return;}const ins=await db.from('nova_space_messages').insert({space_id:activeSpace.id,sender_id:user.id,sender_username:username,content:'~NOVA_SPACE_AUDIO~'+path});if(ins.error){spaceStatus('ارسال ویس ناموفق: '+ins.error.message);return;}spaceStatus('ویس ارسال شد.');await loadSpaceMessages();};spaceRecorder.start();$('spaceVoice').textContent='⏹ پایان ضبط';spaceStatus('در حال ضبط ویس...');}catch(e){spaceStatus('دسترسی به میکروفون داده نشد: '+e.message);}}
  $('spaceVoice')?.addEventListener('click',toggleSpaceVoice);
- async function addSpaceMember(){if(!activeSpace)return;const name=prompt('نام کاربری عضوی که می‌خواهی اضافه کنی:');if(!name)return;const {error}=await db.rpc('nova_add_space_member',{p_space_id:activeSpace.id,p_username:name.trim()});spaceStatus(error?'افزودن عضو ناموفق: '+error.message:'عضو اضافه شد.');}
+
+ async function toggleChatFullscreen(targetId){
+  const target=targetId==='spaceConversation'?document.querySelector('.spaceConversation'):$(targetId);
+  if(!target)return;
+  try{
+   if(document.fullscreenElement){await document.exitFullscreen();return;}
+   if(target.requestFullscreen)await target.requestFullscreen();
+   else if(target.webkitRequestFullscreen)target.webkitRequestFullscreen();
+   else{spaceStatus('تمام‌صفحه در این مرورگر پشتیبانی نمی‌شود.');}
+  }catch(e){setStatus('ورود به حالت تمام‌صفحه ممکن نشد: '+e.message,true);}
+ }
+ document.querySelectorAll('[data-fullscreen]').forEach(btn=>btn.addEventListener('click',()=>toggleChatFullscreen(btn.dataset.fullscreen)));
+ document.addEventListener('fullscreenchange',()=>{
+  document.querySelectorAll('[data-fullscreen]').forEach(btn=>btn.textContent=document.fullscreenElement?'⤢ خروج از تمام‌صفحه':'⛶ تمام‌صفحه');
+ });
+
+ async function addSpaceMember(){if(!activeSpace)return;const name=prompt('نام کاربری یک نفر را وارد کن:');if(!name)return;if(!USER_RE.test(name.trim())){spaceStatus('نام کاربری معتبر نیست.');return;}const {error}=await db.rpc('nova_add_space_member',{p_space_id:activeSpace.id,p_username:name.trim()});spaceStatus(error?'افزودن عضو ناموفق: '+error.message:'عضو اضافه شد.');}
  async function banSpaceMember(){if(!activeSpace)return;const name=prompt('نام کاربری فردی که می‌خواهی محروم کنی:');if(!name)return;const {error}=await db.rpc('nova_ban_space_member',{p_space_id:activeSpace.id,p_username:name.trim()});spaceStatus(error?'محروم‌سازی ناموفق: '+error.message:'کاربر محروم شد.');}
  $('spaceAddMember')?.addEventListener('click',addSpaceMember);
  $('spaceBanMember')?.addEventListener('click',banSpaceMember);
@@ -550,4 +566,18 @@ body main{height:100%;min-height:0;display:flex;flex-direction:column;overflow:h
 .spaceMsg .spaceActions .modDanger{background:#572d40;color:#ffdce6}
 .novaVerified{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-inline-start:4px;border-radius:50%;background:#2499ef;color:white;font:900 11px/1 Arial;vertical-align:middle;box-shadow:0 0 0 2px #2499ef22}
 @media(max-width:700px){#dmPanel,.dmLayout,#spacesPanel{height:100%;}}
+</style><style>
+/* One-tap member add and per-chat fullscreen */
+.chatSurfaceTools{position:absolute;z-index:3;top:10px;left:12px}
+#messages{position:relative;min-height:0;flex:1;overflow:auto}
+.fullScreenBtn{border:1px solid #35516d;background:#142b42;color:#e8f4ff;border-radius:11px;padding:7px 11px;font-size:11px;cursor:pointer}
+.dmHeader{position:relative}
+.spaceHeadActions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.plusMemberBtn{width:34px;height:34px;border-radius:50%!important;padding:0!important;font-size:23px!important;line-height:1;background:linear-gradient(135deg,#168ee8,#6659dc)!important;color:white!important;border:0!important}
+.spaceConversation:fullscreen,#dmPanel:fullscreen,#messages:fullscreen{width:100vw;height:100dvh;max-width:none;max-height:none;background:#08111f;border:0;border-radius:0;padding:0;overflow:auto}
+.spaceConversation:fullscreen{display:flex}
+#dmPanel:fullscreen{display:flex;flex-direction:column}
+#messages:fullscreen{display:flex;flex-direction:column}
+#messages:fullscreen .chatSurfaceTools{position:sticky;top:0;align-self:flex-end;background:#08111f;padding:10px}
+@media(max-width:700px){.spaceHeadActions{gap:4px}.fullScreenBtn{padding:7px 9px}.plusMemberBtn{width:32px;height:32px}}
 </style>
