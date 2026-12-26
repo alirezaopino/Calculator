@@ -298,6 +298,75 @@ input,textarea,select{background:#0b1929;border:1px solid #2a435c;border-radius:
 @media(max-width:700px){.top{min-height:auto;padding:9px 12px;gap:8px}.top h1{font-size:17px}.tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:2px}.tabs button{white-space:nowrap;font-size:11px;padding:7px 10px}.tabs input{min-width:95px;flex:1}#inboxPanel{padding:12px 11px}.inboxRow{padding:11px;border-radius:14px}.inboxAvatar{width:42px;height:42px}.bubble,.dmBubble{max-width:92%;padding:10px 12px}.dmComposer,.composer{gap:6px;padding:8px 9px calc(8px + env(safe-area-inset-bottom))}.dmComposer button,.composer button{min-width:58px;padding:7px 11px}.spacesShell{border-radius:0;border-left:0;border-right:0}.spacesRail{max-height:42%;overflow:auto}#settingsPanel{inset:0;padding:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
+<style id="nova-red-edition">
+/* NOVA RED EDITION — unified visual system */
+:root{
+ color-scheme:dark;
+ --bg:#100b10;--side:#1a1017;--card:#24151e;--line:#482332;
+ --text:#fff3f5;--mut:#c09eaa;--acc:#ef334f;--mine:#702334;--ok:#ff7185;
+ --nova-red:#f02f4d;--nova-deep:#8d1732;--nova-glow:#f02f4d44;
+}
+html,body{background:#100b10!important;color:var(--text)!important}
+body{background:radial-gradient(ellipse at 50% -18%,#64172c 0,transparent 46%),linear-gradient(145deg,#100b10,#160d14 60%,#0d0a0e)!important}
+button{background:linear-gradient(135deg,#f0445c,#b51e3d)!important;color:#fff!important;border:1px solid #ff718555!important;border-radius:13px!important;box-shadow:0 6px 18px #9d163022!important}
+button.secondary,.toolBtn,.refreshBtn,.tabs button{background:#28151f!important;border:1px solid #593044!important;color:#ffe8ed!important;box-shadow:none!important}
+button:hover,.tabs button:hover{background:#76243b!important;border-color:#f04a65!important}
+button:disabled{opacity:.48!important;filter:grayscale(.4)}
+input,textarea,select{background:#170e14!important;color:#fff0f3!important;border:1px solid #593044!important;border-radius:13px!important}
+input:focus,textarea:focus,select:focus{border-color:#ff536e!important;box-shadow:0 0 0 3px #f02f4d26!important}
+:focus-visible{outline:2px solid #ff7185!important;outline-offset:3px}
+.top,.dmHeader,.composer,.dmComposer,.dmMediaTools,.stickerbar{background:#1b1018f2!important;border-color:#482332!important}
+.top h1{background:linear-gradient(90deg,#fff,#ff8295)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.top .tabs button#publicTab,.tabs button#publicTab{background:linear-gradient(135deg,#f0445c,#a81738)!important;border-color:transparent!important}
+.inboxPanel{background:transparent!important}
+.inboxHeading b,.settingsHead b{color:#fff1f4!important}
+.inboxRow,.dmContact,.card,.settingsPanel>.card,.spacesRail,.spaceConversation,.savedItem{
+ background:linear-gradient(145deg,#26151f,#1a1118)!important;border:1px solid #4a2635!important;border-radius:18px!important;
+}
+.inboxRow:hover,.dmContact:hover,.spaceListItem:hover{background:#3a1a29!important;border-color:#c63a58!important}
+.inboxAvatar,.spacesMark,.spaceWelcomeIcon{background:linear-gradient(135deg,#f0445c,#941b3c)!important;box-shadow:0 8px 24px #d21d4533!important}
+.bubble,.dmBubble,.spaceMsg{background:linear-gradient(145deg,#2c1923,#21131c)!important;border:1px solid #593044!important;color:#fff1f4!important;box-shadow:0 8px 24px #0004!important}
+.bubble.mine,.dmBubble.mine,.spaceMsg.mine{background:linear-gradient(145deg,#7c263d,#4b1b2c)!important;border-color:#c74a65!important}
+.meta,.meta b{color:#ffe0e7!important}.meta time,.muted,.status{color:#c09eaa!important}
+.composer input,.dmComposer input{background:#170e14!important;border-color:#613044!important}
+.composer button,.dmComposer button{background:linear-gradient(135deg,#f0445c,#a81738)!important}
+.settingsPanel{background:linear-gradient(145deg,#21111a,#100b10)!important}
+.settingsPanel .settingsHead{background:#21111a!important;border-color:#512638!important}
+.settingsPanel .avatarPreview{border-color:#f0445c!important}
+.online,.onlineTitle b{background:#32131f!important;border-color:#743047!important;color:#ff9bad!important}
+.dot{background:#ff7185!important;box-shadow:0 0 10px #ff718588!important}
+.requestItem{border-color:#4a2635!important}
+.requestActions button,.dangerBtn,.deleteMsg,.dmDelete,.dmContactRemove{background:#651d34!important;border-color:#a83a55!important}
+.replyQuote,.replyPreview{background:#321724!important;border-color:#7c2d46!important}
+.replyQuote{border-right-color:#ff536e!important}.replyQuote b{color:#ff91a2!important}
+.spacesShell{gap:12px}.spacesRail{background:linear-gradient(160deg,#281520,#170e15)!important}
+.spaceListItem{background:#2b1822!important;border-color:#593044!important}
+.spaceListItem.active{border-color:#ff536e!important;background:#48202e!important}
+.spaceConversation{background:#170e15!important}
+.spaceChatHead{background:#24131d!important;border-color:#512638!important}
+#toast{background:#fff0f3!important;color:#501326!important}
+#novaRulesModal{--acc:#ef334f}
+@media(max-width:850px){
+ .top{background:#1b1018f5!important}
+ .tabs{gap:6px!important}
+}
+@media(max-width:650px){
+ body,.app,main{background:#100b10!important}
+ .top{border-bottom:1px solid #482332!important}
+ .inboxPanel{padding:10px 12px 20px!important}
+ .inboxRow{margin:7px 0!important;padding:13px 10px!important}
+ .dmHeader{padding:10px 12px!important}
+ .dmComposer,.composer{padding:9px!important;gap:7px!important}
+ .dmComposer button,.composer button{min-width:60px!important}
+ .spacesShell{grid-template-columns:1fr!important;padding:8px!important}
+ .spacesRail{max-height:42dvh!important}
+ .spaceConversation{min-height:48dvh!important}
+ .bubble,.dmBubble{max-width:94%!important;padding:11px 13px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .inboxRow,.dmContact,.spaceListItem,button{transition:background .16s ease,border-color .16s ease,transform .16s ease!important}
+}
+</style>
 </head>
 <body><div class="app">
 
