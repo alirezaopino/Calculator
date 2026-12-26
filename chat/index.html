@@ -180,7 +180,125 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
 .novaRulesFoot{text-align:center;border-top:1px solid #29465e;margin-top:18px;padding-top:13px;color:#7fcaff;font-size:11px}
 #rulesTab{border-color:#347ba0;background:linear-gradient(120deg,#123b55,#173a60);white-space:nowrap}
 </style>
-<style>.publicMessageVideo{display:block;width:min(100%,620px);max-height:430px;border-radius:14px;background:#000;margin:10px 0}.composer label[for="publicVideo"]{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:12px;cursor:pointer}</style></head>
+<style>.publicMessageVideo{display:block;width:min(100%,620px);max-height:430px;border-radius:14px;background:#000;margin:10px 0}.composer label[for="publicVideo"]{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:12px;cursor:pointer}</style><!-- NOVA CHAT: trigger a fresh GitHub Pages build -->
+
+<style>
+/* NOVA Spaces: full-height mobile-first conversation */
+html,body{height:100%;min-height:100%;overflow:hidden}
+body .app{height:100dvh;min-height:0;display:flex;flex-direction:column}
+body main{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#spacesPanel{flex:1;min-height:0;height:100%;overflow:hidden}
+#spacesPanel .spacesShell{height:100%;max-width:none;width:100%;padding:10px;gap:10px;grid-template-columns: minmax(230px,290px) minmax(0,1fr)}
+#spacesPanel .spaceConversation{height:100%;min-height:0}
+#spacesPanel #spaceMessages{flex:1;min-height:0;overflow-y:auto;padding:18px;gap:12px;display:flex;flex-direction:column}
+#spacesPanel .spaceChatHead{min-height:66px}
+#spacesPanel .dmComposer{flex:none;min-height:76px;padding:12px;gap:10px}
+#spacesPanel #spaceText{min-width:0;flex:1;font-size:16px;min-height:52px}
+#spacesPanel #spaceSend{min-width:82px;min-height:52px}
+.spaceAttach{width:50px;height:50px;flex:none;border-radius:15px;display:grid;place-items:center;background:#173d59;border:1px solid #347ba0;font-size:27px;cursor:pointer}
+.spaceHeadActions{display:flex;gap:7px;align-items:center}
+.spaceMessageVideo{display:block;width:min(100%,560px);max-height:420px;border-radius:14px;background:#000;margin-top:8px}.dmBubble video{display:block;width:min(100%,560px);max-height:420px;border-radius:14px;background:#000;margin-top:8px}.spaceMessageImage{display:block;max-width:min(100%,360px);max-height:360px;object-fit:contain;border-radius:13px;margin-top:7px}
+.spaceDelete{display:block;margin-top:8px;border:0;background:transparent;color:#ff9da8;font-size:11px;padding:4px 0;cursor:pointer}
+.spaceMsg{max-width:min(82%,620px);font-size:15px;padding:12px 15px}
+@media(max-width:700px){
+ #spacesPanel .spacesShell{display:flex;flex-direction:column;padding:7px;gap:7px}
+ #spacesPanel .spacesRail{flex:0 0 auto;max-height:30dvh;min-height:0;overflow:auto}
+ #spacesPanel .spacesCreate{display:grid;grid-template-columns:1fr 1fr}
+ #spacesPanel .spacesCreate>button{grid-column:1/-1}
+ #spacesPanel .spacesList{display:flex;flex-direction:row;overflow-x:auto;max-height:none}
+ #spacesPanel .spaceListItem{min-width:140px}
+ #spacesPanel .spaceConversation{flex:1 1 0;height:auto;min-height:0}
+ #spacesPanel #spaceMessages{padding:12px}
+ #spacesPanel .dmComposer{padding:8px}
+ #spacesPanel #spaceText{font-size:14px}
+ #spacesPanel #spaceSend{min-width:64px}
+ .spaceAttach{width:44px;height:46px}
+ .spaceHeadActions button{font-size:10px;padding:8px}
+}
+</style><style>
+/* NOVA full-screen chat + owner verification + moderation controls */
+#dmPanel,#spacesPanel,#savedPanel,#messages{min-height:0;height:100%;}
+#dmPanel,.dmLayout,#spacesPanel{flex:1;min-height:0;}
+.spaceMsg .spaceActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.spaceMsg .spaceActions button{font-size:10px;padding:4px 8px;border-radius:9px;background:#1c3e58;border:1px solid #39617d}
+.spaceMsg .spaceActions .modDanger{background:#572d40;color:#ffdce6}
+.novaVerified{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-inline-start:4px;border-radius:50%;background:#2499ef;color:white;font:900 11px/1 Arial;vertical-align:middle;box-shadow:0 0 0 2px #2499ef22}
+@media(max-width:700px){#dmPanel,.dmLayout,#spacesPanel{height:100%;}}
+</style><style>
+/* One-tap member add and per-chat fullscreen */
+.chatSurfaceTools{position:absolute;z-index:3;top:10px;left:12px}
+ .privateToolsPanel{flex:none;max-height:42%;overflow:auto;padding:12px;background:#101b2c;border-bottom:1px solid var(--line)}.privateToolsPanel.hidden{display:none!important}.privateToolsPanel .socialCard{margin-top:8px}
+#messages{position:relative;min-height:0;flex:1;overflow:auto}
+.fullScreenBtn{border:1px solid #35516d;background:#142b42;color:#e8f4ff;border-radius:11px;padding:7px 11px;font-size:11px;cursor:pointer}
+.dmHeader{position:relative}
+.spaceHeadActions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.plusMemberBtn{width:34px;height:34px;border-radius:50%!important;padding:0!important;font-size:23px!important;line-height:1;background:linear-gradient(135deg,#168ee8,#6659dc)!important;color:white!important;border:0!important}
+.spaceConversation:fullscreen,#dmPanel:fullscreen,#messages:fullscreen{width:100vw;height:100dvh;max-width:none;max-height:none;background:#08111f;border:0;border-radius:0;padding:0;overflow:auto}
+.spaceConversation:fullscreen{display:flex}
+#dmPanel:fullscreen{display:flex;flex-direction:column}
+#messages:fullscreen{display:flex;flex-direction:column;position:fixed;inset:0;width:100vw;height:100dvh;min-height:100dvh;max-height:100dvh}
+#messages:fullscreen .chatSurfaceTools{position:sticky;top:0;align-self:flex-end;background:#08111f;padding:10px}
+@media(max-width:700px){.spaceHeadActions{gap:4px}.fullScreenBtn{padding:7px 9px}.plusMemberBtn{width:32px;height:32px}}
+</style>
+<style>
+/* Restore the account form inside Settings: it was hidden by an old forced display:none rule. */
+#settingsPanel #authCard:not(.hidden){display:block!important;visibility:visible!important;opacity:1!important;}
+#settingsPanel #authCard .actions{display:flex!important;gap:8px!important;}
+#settingsPanel #authCard .actions button{display:block!important;flex:1;min-height:44px;}
+</style>
+
+<style>
+.savedComposer{flex:none;padding:10px 14px;background:#0b1929;border-top:1px solid #29445e}
+.savedQuick{display:flex;gap:7px;overflow:auto;padding-bottom:8px}.savedQuick button{background:#19344b;border:1px solid #35516b;border-radius:20px;padding:5px 12px}
+#savedSendForm{display:flex;gap:7px;align-items:center}#savedSendForm input{flex:1;min-width:0;background:#12283e;border:1px solid #35516b;border-radius:14px}#savedSendForm button{white-space:nowrap}
+.savedActions{display:flex;gap:7px;margin-top:9px}.savedActions button{font-size:11px;padding:5px 10px}.savedBody{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;margin-bottom:7px}.savedBody audio{width:min(100%,360px)}
+.novaMention{display:inline;border:0;background:#194d70;color:#80d2ff;padding:0 5px;border-radius:6px;font-weight:800;cursor:pointer}
+#savedMessages{padding-bottom:12px}
+@media(max-width:650px){#savedSendForm{flex-wrap:wrap}#savedSendForm input{flex:1 1 100%}#savedSendForm button{flex:1}.savedComposer{padding:8px}}
+</style>
+<style id="nova-private-chat-redesign">
+#dmPanel{background:#0b1728;min-height:0}
+#dmPanel .novaPrivateHeader{min-height:76px;padding:12px 16px;background:linear-gradient(110deg,#202d3d,#172638);border-bottom:1px solid #33475b;gap:12px}
+#dmPanel .novaPrivateHeader #peerAvatar{width:48px;height:48px;min-width:48px;border-radius:50%;object-fit:cover;border:2px solid #3c9fce;background:#263b50}
+#dmPanel .novaPrivateIdentity{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#dmPanel .novaPrivateIdentity b{font-size:16px;color:#f2f7fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dmPanel .novaPrivateIdentity #peerBio{font-size:12px;color:#9eb3c5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dmPanel .novaPrivateHeader button{min-width:42px;min-height:42px;border-radius:50%;padding:6px;background:#263f59;border:1px solid #3a5b78;color:#e8f5ff}
+#dmPanel #dmMessages{padding:18px 13px 22px;gap:11px;background-color:#0b1728;background-image:radial-gradient(#29435a55 .8px,transparent .8px);background-size:18px 18px}
+#dmPanel .dmBubble{max-width:86%;padding:10px 13px;border-radius:17px 17px 17px 5px;background:#1e3041;border:1px solid #30475b;color:#f1f6fb;box-shadow:0 2px 8px #0002}
+#dmPanel .dmBubble.mine{background:#174d70;border-color:#2678a7;border-radius:17px 17px 5px 17px}
+#dmPanel .dmBubble .body{font-size:14px;line-height:1.85}
+#dmPanel .dmBubble .meta{font-size:10px;color:#b5c9d8}
+#dmPanel .dmMediaTools{padding:9px 12px;gap:8px;overflow-x:auto;flex-wrap:nowrap;background:#142538;border-top:1px solid #2a4054}
+#dmPanel .dmMediaTools button{white-space:nowrap;min-height:42px;border-radius:22px;background:#203d55;border:1px solid #365a75;color:#d9efff}
+#dmPanel .dmComposer{padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px;background:#142538;border-top:1px solid #2a4054}
+#dmPanel .dmComposer input{min-height:48px;border-radius:26px;padding:12px 17px;background:#0d1d2c;border:1px solid #35516a;color:#f4f8fc;font-size:14px}
+#dmPanel .dmComposer button{min-width:66px;min-height:46px;border-radius:24px;background:#2585c5;color:white;font-weight:800}
+#dmPanel #requestArea{margin:8px 12px;padding:9px 12px;border-radius:12px;background:#172b3e;color:#bcd3e4;font-size:12px}
+#dmPanel #incomingRequests{margin:8px 12px;padding:10px;border-radius:12px;background:#172b3e;color:#c5d9e8}
+#dmPanel .privateToolsPanel{background:#122438;border-bottom:1px solid #30475b;padding:12px}
+@media(max-width:650px){#dmPanel .novaPrivateHeader{min-height:68px;padding:9px 12px}#dmPanel .novaPrivateHeader #peerAvatar{width:44px;height:44px;min-width:44px}#dmPanel .dmBubble{max-width:90%}#dmPanel .dmMediaTools button{font-size:12px;padding:8px 12px}}
+</style>
+<style id="nova-v2-design">
+:root{color-scheme:dark;--bg:#080f1c;--side:#0e1a2a;--card:#13243a;--line:#223a52;--text:#edf5ff;--mut:#91a7bd;--acc:#36a9e8;--mine:#164d70;--ok:#39d6aa;--surface:rgba(17,34,53,.94);--shadow:0 18px 55px rgba(0,0,0,.24)}
+*{box-sizing:border-box}html,body{width:100%;height:100%;min-height:100%;margin:0}body{background:radial-gradient(ellipse at 12% 0%,#15334c 0,transparent 38%),var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif;overflow:hidden}button,input,textarea,select{font:inherit}
+button{border:1px solid transparent;border-radius:13px;background:linear-gradient(135deg,#2498d5,#4569df);color:#fff;font-weight:700;min-height:40px;padding:8px 14px;box-shadow:0 5px 16px #1675ad24;transition:background .16s,border-color .16s,filter .16s}button:hover{filter:brightness(1.12)}button:active{transform:translateY(1px)}button:disabled{opacity:.48;box-shadow:none}button.secondary,.toolBtn,.refreshBtn{background:#1b3046;border:1px solid #34516b;color:#dcecff;box-shadow:none}
+input,textarea,select{background:#0b1929;border:1px solid #2a435c;border-radius:13px;color:var(--text);padding:10px 13px;outline:none}input:focus,textarea:focus,select:focus{border-color:#39aeea;box-shadow:0 0 0 3px #39aeea22}:focus-visible{outline:2px solid #65d7ff;outline-offset:2px}.hidden{display:none!important}
+.app{height:100dvh;width:100%;min-height:0;overflow:hidden;background:transparent}main{height:100dvh;width:100%;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;background:transparent}
+.top{min-height:76px;padding:12px clamp(14px,3vw,34px);background:rgba(11,25,41,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}.top h1{font-size:clamp(18px,2vw,24px);font-weight:900;letter-spacing:.4px}.tabs{gap:7px}.tabs button{border-radius:24px;padding:8px 15px}.tabs input{border-radius:24px;background:#0a1929}
+#inboxPanel{width:min(100%,900px);align-self:center;flex:1;overflow:auto;padding:clamp(14px,3vw,28px);background:transparent}.inboxHeading{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px;color:#dcecff}.inboxHeading b{font-size:17px}
+.inboxRow{width:100%;display:flex;align-items:center;gap:13px;text-align:right;padding:13px 15px;margin:6px 0;background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow);color:var(--text)}.inboxRow:hover{border-color:#4389b5;background:#162d43}.inboxAvatar{width:46px;height:46px;flex:none;border-radius:15px;display:grid;place-items:center;background:#1a4665;color:#8bd8ff;font-size:20px;font-weight:900}.inboxDetails{flex:1;min-width:0}.inboxDetails b,.inboxDetails small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inboxDetails small{font-size:11px;color:var(--mut)}
+.inboxContacts{max-height:none;gap:8px}.dmContact{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:9px 12px}.dmContactMain b{color:var(--text)}
+#messages,.dmMessages{background:transparent;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#34546e transparent}.bubble,.dmBubble{max-width:min(86%,760px);background:#142a40;border:1px solid #2b465f;border-radius:18px 18px 18px 5px;box-shadow:0 5px 18px #0002;padding:12px 15px}.bubble.mine,.dmBubble.mine{background:linear-gradient(145deg,#174b6a,#1a3e64);border-color:#286b91;border-radius:18px 18px 5px 18px}.body{line-height:1.9;overflow-wrap:anywhere}.meta{color:#b4c9dc}
+.composer,.dmComposer{background:rgba(13,28,44,.97);border-top:1px solid var(--line);padding:11px 12px calc(11px + env(safe-area-inset-bottom))}.composer input,.dmComposer input{background:#091827;border-radius:26px;min-height:48px}.composer button,.dmComposer button{min-height:46px;border-radius:25px}
+#dmPanel{background:transparent}#dmPanel .novaPrivateHeader{background:rgba(15,31,49,.97);border-bottom:1px solid var(--line)}#dmPanel .dmMediaTools{background:#102238;border-top:1px solid var(--line)}#dmPanel .dmComposer{background:#0e1d2e}#dmPanel #dmMessages{background-color:transparent;background-image:radial-gradient(#29435a35 .7px,transparent .7px)}
+#settingsPanel{inset:76px 0 0;background:rgba(8,15,28,.98);backdrop-filter:blur(14px)}.settingsPanel>.card{background:var(--surface);border:1px solid var(--line);border-radius:18px}.card,.onlineCard{background:var(--surface);border:1px solid var(--line);border-radius:17px}
+.spacesShell{min-height:0;height:100%;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0d1b2b}.spacesRail{background:#102238;border-left:1px solid var(--line)}.spaceConversation{background:#0a1726}.spaceWelcome{color:#c6d9eb}.spaceChatHead{background:#102238;border-bottom:1px solid var(--line)}.savedComposer{background:#0e2032;border-top:1px solid var(--line)}#toast{border:1px solid #b9d8ed;background:#eaf6ff;color:#10243a;border-radius:14px;box-shadow:var(--shadow)}.novaRulesCard{box-shadow:var(--shadow)}
+@media(min-width:900px){#inboxPanel{padding-top:34px}#messages,.dmMessages{padding-left:clamp(22px,6vw,90px);padding-right:clamp(22px,6vw,90px)}}
+@media(max-width:700px){.top{min-height:auto;padding:9px 12px;gap:8px}.top h1{font-size:17px}.tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:2px}.tabs button{white-space:nowrap;font-size:11px;padding:7px 10px}.tabs input{min-width:95px;flex:1}#inboxPanel{padding:12px 11px}.inboxRow{padding:11px;border-radius:14px}.inboxAvatar{width:42px;height:42px}.bubble,.dmBubble{max-width:92%;padding:10px 12px}.dmComposer,.composer{gap:6px;padding:8px 9px calc(8px + env(safe-area-inset-bottom))}.dmComposer button,.composer button{min-width:58px;padding:7px 11px}.spacesShell{border-radius:0;border-left:0;border-right:0}.spacesRail{max-height:42%;overflow:auto}#settingsPanel{inset:0;padding:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
 <body><div class="app">
 
 <main><header class="top"><div><h1 id="roomTitle">NOVA CHAT</h1><p id="roomSubtitle">با همه در ارتباط باش؛ زنده و آنلاین</p></div><div class="tabs"><input id="messageSearch" type="search" placeholder="⌕" aria-label="جست‌وجو در پیام‌ها"><button id="homeTab" class="secondary">خانه</button><button id="publicTab">عمومی</button><button id="privateTab" class="secondary">خصوصی</button><button id="spacesTab" class="secondary">گروه‌ها و کانال‌ها</button><button id="savedTab" class="secondary">ذخیره‌ها</button><button id="settingsTab" class="secondary">⚙ تنظیمات</button><button id="rulesTab" class="secondary" type="button">🛡 قوانین و ربات</button><button id="accountAccess" class="secondary" type="button">ثبت‌نام / ورود</button></div></header>
@@ -1192,102 +1310,3 @@ button:disabled{pointer-events:none!important}
 </style>
 
 </body></html>
-<!-- NOVA CHAT: trigger a fresh GitHub Pages build -->
-
-<style>
-/* NOVA Spaces: full-height mobile-first conversation */
-html,body{height:100%;min-height:100%;overflow:hidden}
-body .app{height:100dvh;min-height:0;display:flex;flex-direction:column}
-body main{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-#spacesPanel{flex:1;min-height:0;height:100%;overflow:hidden}
-#spacesPanel .spacesShell{height:100%;max-width:none;width:100%;padding:10px;gap:10px;grid-template-columns: minmax(230px,290px) minmax(0,1fr)}
-#spacesPanel .spaceConversation{height:100%;min-height:0}
-#spacesPanel #spaceMessages{flex:1;min-height:0;overflow-y:auto;padding:18px;gap:12px;display:flex;flex-direction:column}
-#spacesPanel .spaceChatHead{min-height:66px}
-#spacesPanel .dmComposer{flex:none;min-height:76px;padding:12px;gap:10px}
-#spacesPanel #spaceText{min-width:0;flex:1;font-size:16px;min-height:52px}
-#spacesPanel #spaceSend{min-width:82px;min-height:52px}
-.spaceAttach{width:50px;height:50px;flex:none;border-radius:15px;display:grid;place-items:center;background:#173d59;border:1px solid #347ba0;font-size:27px;cursor:pointer}
-.spaceHeadActions{display:flex;gap:7px;align-items:center}
-.spaceMessageVideo{display:block;width:min(100%,560px);max-height:420px;border-radius:14px;background:#000;margin-top:8px}.dmBubble video{display:block;width:min(100%,560px);max-height:420px;border-radius:14px;background:#000;margin-top:8px}.spaceMessageImage{display:block;max-width:min(100%,360px);max-height:360px;object-fit:contain;border-radius:13px;margin-top:7px}
-.spaceDelete{display:block;margin-top:8px;border:0;background:transparent;color:#ff9da8;font-size:11px;padding:4px 0;cursor:pointer}
-.spaceMsg{max-width:min(82%,620px);font-size:15px;padding:12px 15px}
-@media(max-width:700px){
- #spacesPanel .spacesShell{display:flex;flex-direction:column;padding:7px;gap:7px}
- #spacesPanel .spacesRail{flex:0 0 auto;max-height:30dvh;min-height:0;overflow:auto}
- #spacesPanel .spacesCreate{display:grid;grid-template-columns:1fr 1fr}
- #spacesPanel .spacesCreate>button{grid-column:1/-1}
- #spacesPanel .spacesList{display:flex;flex-direction:row;overflow-x:auto;max-height:none}
- #spacesPanel .spaceListItem{min-width:140px}
- #spacesPanel .spaceConversation{flex:1 1 0;height:auto;min-height:0}
- #spacesPanel #spaceMessages{padding:12px}
- #spacesPanel .dmComposer{padding:8px}
- #spacesPanel #spaceText{font-size:14px}
- #spacesPanel #spaceSend{min-width:64px}
- .spaceAttach{width:44px;height:46px}
- .spaceHeadActions button{font-size:10px;padding:8px}
-}
-</style><style>
-/* NOVA full-screen chat + owner verification + moderation controls */
-#dmPanel,#spacesPanel,#savedPanel,#messages{min-height:0;height:100%;}
-#dmPanel,.dmLayout,#spacesPanel{flex:1;min-height:0;}
-.spaceMsg .spaceActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.spaceMsg .spaceActions button{font-size:10px;padding:4px 8px;border-radius:9px;background:#1c3e58;border:1px solid #39617d}
-.spaceMsg .spaceActions .modDanger{background:#572d40;color:#ffdce6}
-.novaVerified{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-inline-start:4px;border-radius:50%;background:#2499ef;color:white;font:900 11px/1 Arial;vertical-align:middle;box-shadow:0 0 0 2px #2499ef22}
-@media(max-width:700px){#dmPanel,.dmLayout,#spacesPanel{height:100%;}}
-</style><style>
-/* One-tap member add and per-chat fullscreen */
-.chatSurfaceTools{position:absolute;z-index:3;top:10px;left:12px}
- .privateToolsPanel{flex:none;max-height:42%;overflow:auto;padding:12px;background:#101b2c;border-bottom:1px solid var(--line)}.privateToolsPanel.hidden{display:none!important}.privateToolsPanel .socialCard{margin-top:8px}
-#messages{position:relative;min-height:0;flex:1;overflow:auto}
-.fullScreenBtn{border:1px solid #35516d;background:#142b42;color:#e8f4ff;border-radius:11px;padding:7px 11px;font-size:11px;cursor:pointer}
-.dmHeader{position:relative}
-.spaceHeadActions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.plusMemberBtn{width:34px;height:34px;border-radius:50%!important;padding:0!important;font-size:23px!important;line-height:1;background:linear-gradient(135deg,#168ee8,#6659dc)!important;color:white!important;border:0!important}
-.spaceConversation:fullscreen,#dmPanel:fullscreen,#messages:fullscreen{width:100vw;height:100dvh;max-width:none;max-height:none;background:#08111f;border:0;border-radius:0;padding:0;overflow:auto}
-.spaceConversation:fullscreen{display:flex}
-#dmPanel:fullscreen{display:flex;flex-direction:column}
-#messages:fullscreen{display:flex;flex-direction:column;position:fixed;inset:0;width:100vw;height:100dvh;min-height:100dvh;max-height:100dvh}
-#messages:fullscreen .chatSurfaceTools{position:sticky;top:0;align-self:flex-end;background:#08111f;padding:10px}
-@media(max-width:700px){.spaceHeadActions{gap:4px}.fullScreenBtn{padding:7px 9px}.plusMemberBtn{width:32px;height:32px}}
-</style>
-<style>
-/* Restore the account form inside Settings: it was hidden by an old forced display:none rule. */
-#settingsPanel #authCard:not(.hidden){display:block!important;visibility:visible!important;opacity:1!important;}
-#settingsPanel #authCard .actions{display:flex!important;gap:8px!important;}
-#settingsPanel #authCard .actions button{display:block!important;flex:1;min-height:44px;}
-</style>
-
-<style>
-.savedComposer{flex:none;padding:10px 14px;background:#0b1929;border-top:1px solid #29445e}
-.savedQuick{display:flex;gap:7px;overflow:auto;padding-bottom:8px}.savedQuick button{background:#19344b;border:1px solid #35516b;border-radius:20px;padding:5px 12px}
-#savedSendForm{display:flex;gap:7px;align-items:center}#savedSendForm input{flex:1;min-width:0;background:#12283e;border:1px solid #35516b;border-radius:14px}#savedSendForm button{white-space:nowrap}
-.savedActions{display:flex;gap:7px;margin-top:9px}.savedActions button{font-size:11px;padding:5px 10px}.savedBody{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;margin-bottom:7px}.savedBody audio{width:min(100%,360px)}
-.novaMention{display:inline;border:0;background:#194d70;color:#80d2ff;padding:0 5px;border-radius:6px;font-weight:800;cursor:pointer}
-#savedMessages{padding-bottom:12px}
-@media(max-width:650px){#savedSendForm{flex-wrap:wrap}#savedSendForm input{flex:1 1 100%}#savedSendForm button{flex:1}.savedComposer{padding:8px}}
-</style>
-<style id="nova-private-chat-redesign">
-#dmPanel{background:#0b1728;min-height:0}
-#dmPanel .novaPrivateHeader{min-height:76px;padding:12px 16px;background:linear-gradient(110deg,#202d3d,#172638);border-bottom:1px solid #33475b;gap:12px}
-#dmPanel .novaPrivateHeader #peerAvatar{width:48px;height:48px;min-width:48px;border-radius:50%;object-fit:cover;border:2px solid #3c9fce;background:#263b50}
-#dmPanel .novaPrivateIdentity{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-#dmPanel .novaPrivateIdentity b{font-size:16px;color:#f2f7fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dmPanel .novaPrivateIdentity #peerBio{font-size:12px;color:#9eb3c5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dmPanel .novaPrivateHeader button{min-width:42px;min-height:42px;border-radius:50%;padding:6px;background:#263f59;border:1px solid #3a5b78;color:#e8f5ff}
-#dmPanel #dmMessages{padding:18px 13px 22px;gap:11px;background-color:#0b1728;background-image:radial-gradient(#29435a55 .8px,transparent .8px);background-size:18px 18px}
-#dmPanel .dmBubble{max-width:86%;padding:10px 13px;border-radius:17px 17px 17px 5px;background:#1e3041;border:1px solid #30475b;color:#f1f6fb;box-shadow:0 2px 8px #0002}
-#dmPanel .dmBubble.mine{background:#174d70;border-color:#2678a7;border-radius:17px 17px 5px 17px}
-#dmPanel .dmBubble .body{font-size:14px;line-height:1.85}
-#dmPanel .dmBubble .meta{font-size:10px;color:#b5c9d8}
-#dmPanel .dmMediaTools{padding:9px 12px;gap:8px;overflow-x:auto;flex-wrap:nowrap;background:#142538;border-top:1px solid #2a4054}
-#dmPanel .dmMediaTools button{white-space:nowrap;min-height:42px;border-radius:22px;background:#203d55;border:1px solid #365a75;color:#d9efff}
-#dmPanel .dmComposer{padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px;background:#142538;border-top:1px solid #2a4054}
-#dmPanel .dmComposer input{min-height:48px;border-radius:26px;padding:12px 17px;background:#0d1d2c;border:1px solid #35516a;color:#f4f8fc;font-size:14px}
-#dmPanel .dmComposer button{min-width:66px;min-height:46px;border-radius:24px;background:#2585c5;color:white;font-weight:800}
-#dmPanel #requestArea{margin:8px 12px;padding:9px 12px;border-radius:12px;background:#172b3e;color:#bcd3e4;font-size:12px}
-#dmPanel #incomingRequests{margin:8px 12px;padding:10px;border-radius:12px;background:#172b3e;color:#c5d9e8}
-#dmPanel .privateToolsPanel{background:#122438;border-bottom:1px solid #30475b;padding:12px}
-@media(max-width:650px){#dmPanel .novaPrivateHeader{min-height:68px;padding:9px 12px}#dmPanel .novaPrivateHeader #peerAvatar{width:44px;height:44px;min-width:44px}#dmPanel .dmBubble{max-width:90%}#dmPanel .dmMediaTools button{font-size:12px;padding:8px 12px}}
-</style>
