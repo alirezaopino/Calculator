@@ -1312,6 +1312,95 @@ async function sendRequest(){
   if(activeSpace?.id===requestedSpaceId&&shouldStickToBottom)box.scrollTop=box.scrollHeight;
   }finally{spaceMessagesLoading=false;if(spaceRefreshPending){spaceRefreshPending=false;queueMicrotask(()=>loadSpaceMessages());}}
  }
+ 
+ function novaPersianDate(){
+  const parts=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).formatToParts(new Date());
+  const get=t=>parts.find(p=>p.type===t)?.value||'';
+  return get('weekday')+' '+get('day')+' '+get('month')+' ماه '+get('year');
+ }
+ async function loadSpacePolls(){
+  if(!activeSpace||!user)return;
+  const sid=activeSpace.id,box=$('spacePollList');
+  box.innerHTML='<div class="muted">در حال دریافت نظرسنجی‌ها...</div>';
+  const result=await db.from('nova_polls').select('*').eq('space_id',sid).order('created_at',{ascending:false}).limit(30);
+  if(activeSpace?.id!==sid)return;
+  if(result.error){box.textContent='نظرسنجی‌ها در دسترس نیستند؛ SQL آپدیت جدید را اجرا کن. '+result.error.message;return;}
+  box.innerHTML='';
+  if(!result.data?.length){box.textContent='هنوز نظرسنجی‌ای ساخته نشده.';return;}
+  const owner=await db.from('nova_app_owners').select('user_id').eq('user_id',user.id).maybeSingle();
+  const manager=!!owner.data||activeSpace.owner_id===user.id;
+  for(const poll of result.data){
+   if(activeSpace?.id!==sid)break;
+   const opts=await db.from('nova_poll_options').select('*').eq('poll_id',poll.id).order('sort_order');
+   const counts=await db.rpc('nova_poll_counts',{p_poll_id:poll.id});
+   const mine=await db.from('nova_poll_votes').select('option_id').eq('poll_id',poll.id).eq('user_id',user.id).maybeSingle();
+   if(opts.error||counts.error){const warning=document.createElement('small');warning.textContent=opts.error?.message||counts.error?.message||'خطای دریافت';box.append(warning);continue;}
+   const card=document.createElement('article');card.className='spacePollCard';
+   const heading=document.createElement('b');heading.textContent=poll.title;card.append(heading);
+   const date=document.createElement('small');date.textContent=new Date(poll.created_at).toLocaleDateString('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'});card.append(date);
+   const countMap=new Map((counts.data||[]).map(x=>[x.option_id,Number(x.vote_count)]));
+   let total=0;
+   for(const opt of opts.data||[]){
+    const n=countMap.get(opt.id)||0;total+=n;
+    const line=document.createElement('div');line.className='spacePollOption';
+    const button=document.createElement('button');button.type='button';button.className='secondary';
+    button.textContent=(mine.data?.option_id===opt.id?'✓ ':'')+opt.label+' · '+n;
+    button.disabled=!!mine.data;
+    button.onclick=async()=>{
+     button.disabled=true;
+     const vote=await db.from('nova_poll_votes').insert({poll_id:poll.id,option_id:opt.id,user_id:user.id});
+     if(vote.error){spaceStatus(vote.error.code==='23505'?'قبلاً رأی داده‌ای.':vote.error.message);button.disabled=false;}
+     else{spaceStatus('رأی تو ثبت شد.');await loadSpacePolls();}
+    };
+    line.append(button);card.append(line);
+   }
+   const totalLine=document.createElement('small');totalLine.textContent='مجموع رأی‌ها: '+total;card.append(totalLine);
+   if(manager){
+    const rosterResult=await db.rpc('nova_poll_roster',{p_poll_id:poll.id});
+    if(!rosterResult.error){
+     const roster=document.createElement('div');roster.className='spacePollRoster';
+     const label=document.createElement('b');label.textContent='فهرست اسامی و نام خانوادگی‌ها (ویژه مدیر)';roster.append(label);
+     for(const opt of opts.data||[]){
+      const group=document.createElement('div');const title=document.createElement('strong');title.textContent=opt.label;group.append(title);
+      const names=(rosterResult.data||[]).filter(v=>v.option_id===opt.id);
+      if(!names.length){const empty=document.createElement('small');empty.textContent='هنوز کسی انتخاب نکرده.';group.append(empty);}
+      for(const person of names){const item=document.createElement('div');item.textContent=[person.first_name,person.last_name].filter(Boolean).join(' ')||'نام ثبت نشده';item.title='@'+person.username;group.append(item);}
+      roster.append(group);
+     }
+     card.append(roster);
+    }
+   }
+   box.append(card);
+  }
+ }
+ async function createSpacePoll(){
+  if(!activeSpace||!user)return;
+  const template=$('pollTemplate').value;
+  let title=$('pollTitle').value.trim();
+  if(template==='attendance'&&!title)title='حضور و غیاب '+novaPersianDate();
+  if(template==='yes_no'&&!title)title='نظرسنجی '+novaPersianDate();
+  if(title.length<2){spaceStatus('عنوان نظرسنجی را وارد کن.');return;}
+  const button=$('createPoll');button.disabled=true;
+  try{
+   const created=await db.from('nova_polls').insert({space_id:activeSpace.id,created_by:user.id,title,template}).select('*').single();
+   if(created.error)throw created.error;
+   let labels=[];
+   if(template==='attendance')labels=['حاضر','غایب'];
+   else if(template==='yes_no')labels=['بله','خیر'];
+   else{
+    const raw=prompt('گزینه‌ها را با ویرگول جدا کن:','گزینه اول, گزینه دوم');
+    if(raw===null){await db.from('nova_polls').delete().eq('id',created.data.id);return;}
+    labels=raw.split(',').map(x=>x.trim()).filter(Boolean);
+   }
+   if(labels.length<2)throw new Error('حداقل دو گزینه لازم است.');
+   const inserted=await db.from('nova_poll_options').insert(labels.map((label,i)=>({poll_id:created.data.id,label,sort_order:i})));
+   if(inserted.error)throw inserted.error;
+   $('pollTitle').value='';spaceStatus('نظرسنجی ساخته شد.');await loadSpacePolls();
+  }catch(error){spaceStatus('ساخت نظرسنجی ناموفق بود: '+(error.message||error));}
+  finally{button.disabled=false;}
+ }
+ $('createPoll')?.addEventListener('click',createSpacePoll);
+
  let spaceSendBusy=false;async function sendSpaceMessage(e){
   e.preventDefault();if(spaceSendBusy||!activeSpace||!user)return;const content=$('spaceText').value.trim();if(!content)return;
   spaceSendBusy=true;$('spaceSend').disabled=true;
