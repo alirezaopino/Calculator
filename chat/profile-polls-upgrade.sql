@@ -7,6 +7,16 @@ alter table public.profiles drop constraint if exists profiles_last_name_length;
 alter table public.profiles add constraint profiles_first_name_length check(char_length(first_name)<=40);
 alter table public.profiles add constraint profiles_last_name_length check(char_length(last_name)<=40);
 
+create or replace function public.nova_space_can_moderate(p_space_id uuid)
+returns boolean language sql stable security definer set search_path=public,pg_temp
+as $
+ select public.nova_is_app_owner()
+ or exists(select 1 from public.nova_spaces s where s.id=p_space_id and s.owner_id=auth.uid())
+ or exists(select 1 from public.nova_space_members m where m.space_id=p_space_id and m.user_id=auth.uid() and m.role in ('admin','moderator','teacher'));
+$;
+revoke all on function public.nova_space_can_moderate(uuid) from public,anon;
+grant execute on function public.nova_space_can_moderate(uuid) to authenticated;
+
 create table if not exists public.nova_polls(
  id uuid primary key default gen_random_uuid(),
  space_id uuid not null references public.nova_spaces(id) on delete cascade,
@@ -59,7 +69,9 @@ create policy "nova members vote once in polls" on public.nova_poll_votes for in
  join public.nova_poll_options o on o.poll_id=p.id
  where p.id=nova_poll_votes.poll_id and o.id=nova_poll_votes.option_id and m.user_id=auth.uid()));
 
-grant select,insert on public.nova_polls to authenticated;
+drop policy if exists "nova moderators delete polls" on public.nova_polls;
+create policy "nova moderators delete polls" on public.nova_polls for delete to authenticated using(public.nova_space_can_moderate(space_id));
+grant select,insert,delete on public.nova_polls to authenticated;
 grant select,insert on public.nova_poll_options to authenticated;
 grant insert on public.nova_poll_votes to authenticated;
 
