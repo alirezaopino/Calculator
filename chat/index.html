@@ -298,6 +298,25 @@ input,textarea,select{background:#0b1929;border:1px solid #2a435c;border-radius:
 @media(max-width:700px){.top{min-height:auto;padding:9px 12px;gap:8px}.top h1{font-size:17px}.tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:2px}.tabs button{white-space:nowrap;font-size:11px;padding:7px 10px}.tabs input{min-width:95px;flex:1}#inboxPanel{padding:12px 11px}.inboxRow{padding:11px;border-radius:14px}.inboxAvatar{width:42px;height:42px}.bubble,.dmBubble{max-width:92%;padding:10px 12px}.dmComposer,.composer{gap:6px;padding:8px 9px calc(8px + env(safe-area-inset-bottom))}.dmComposer button,.composer button{min-width:58px;padding:7px 11px}.spacesShell{border-radius:0;border-left:0;border-right:0}.spacesRail{max-height:42%;overflow:auto}#settingsPanel{inset:0;padding:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
+
+<style>
+/* NOVA settings interaction repair */
+#settingsPanel{z-index:30;pointer-events:auto;isolation:isolate}
+#settingsPanel button,#settingsPanel input,#settingsPanel textarea{pointer-events:auto;touch-action:manipulation}
+#settingsPanel .settingsHead{position:sticky;top:-14px;z-index:2;background:#0e2035;padding:12px 4px}
+</style>
+<style>
+/* NOVA universal mobile tap reliability */
+html,body,.app,main{touch-action:pan-y}
+button,[role="button"],label,.novaMention,.spaceListItem,.inboxRow{
+  pointer-events:auto!important;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+input,textarea,select{pointer-events:auto!important;touch-action:manipulation}
+button:disabled{pointer-events:none!important}
+.novaRulesModal.hidden,.settingsPanel.hidden{pointer-events:none!important}
+</style>
 <style id="nova-red-edition">
 /* NOVA RED EDITION — unified visual system */
 :root{
@@ -366,9 +385,31 @@ input:focus,textarea:focus,select:focus{border-color:#ff536e!important;box-shado
 @media(prefers-reduced-motion:no-preference){
  .inboxRow,.dmContact,.spaceListItem,button{transition:background .16s ease,border-color .16s ease,transform .16s ease!important}
 }
+
+/* Final red pass: cover the original hard-coded blue panels */
+:root{--bg:#100b10!important;--side:#1b1018!important;--card:#26151f!important;--line:#512638!important;--text:#fff1f4!important;--mut:#c09eaa!important;--acc:#ef334f!important;--mine:#702334!important;--ok:#ff7185!important}
+html,body,.app,main{background:#100b10!important;color:#fff1f4!important}
+.inboxPanel,.settingsPanel,.dmLayout,.novaChatSurface,.socialPanel,#messages,.dmMessages,.privateToolsPanel,.dmPanel,.savedPanel,.spaceConversation{background:#160d13!important;color:#fff1f4!important}
+.top,.settingsHead,.dmHeader,.novaPrivateHeader,.dmMediaTools,.dmComposer,.composer,.stickerbar,.spaceChatHead{background:#21121b!important;border-color:#512638!important}
+.inboxRow,.dmContact,.card,.settingsPanel>.card,.socialCard,.spacesRail,.spaceListItem,.spaceWelcome,.requestItem,.savedItem{background:#26151f!important;border:1px solid #512638!important;color:#fff1f4!important;border-radius:16px!important}
+.inboxRow:hover,.dmContact:hover,.spaceListItem:hover,.spaceListItem.active{background:#421b2a!important;border-color:#e33b59!important}
+.inboxHeading,.inboxHeading b,.settingsHead b,.spaceHeadTitle b{color:#fff1f4!important}
+.inboxHeading span,.inboxDetails small,.inboxTime,.muted,.status,.spaceHeadTitle small{color:#c09eaa!important}
+.inboxAvatar,.spacesMark,.spaceGlyph,.spaceWelcomeIcon{background:linear-gradient(135deg,#f0445c,#8d1732)!important;color:white!important}
+.inboxTime,.online,.onlineTitle b{background:#391724!important;color:#ff9bad!important;border-color:#743047!important}
+.bubble,.dmBubble,.spaceMsg{background:#2b1822!important;border:1px solid #593044!important;color:#fff1f4!important}
+.bubble.mine,.dmBubble.mine,.spaceMsg.mine{background:#702334!important;border-color:#c74a65!important}
+input,textarea,select,.tabs input,.composer input,.dmComposer input{background:#170e14!important;color:#fff1f4!important;border-color:#613044!important}
+button,.dmComposer button,.composer button{background:linear-gradient(135deg,#f0445c,#a81738)!important;color:#fff!important;border-color:#ff718555!important}
+button.secondary,.toolBtn,.refreshBtn,.fullScreenBtn,.tabs button{background:#2b1822!important;color:#ffe8ed!important;border:1px solid #593044!important}
+button.dangerBtn,.deleteMsg,.dmDelete,.dmContactRemove{background:#651d34!important;color:#ffe8ed!important}
+.replyQuote,.replyPreview{background:#351824!important;border-color:#7c2d46!important;color:#ffe8ed!important}
+.spaceListItem.active{background:#48202e!important;border-color:#ff536e!important}
+#toast{background:#fff0f3!important;color:#501326!important}
+.novaVerified{background:#ef334f!important;box-shadow:0 0 0 2px #ef334f22!important}
+
 </style>
-</head>
-<body><div class="app">
+</head><body><div class="app">
 
 <main><header class="top"><div><h1 id="roomTitle">NOVA CHAT</h1><p id="roomSubtitle">با همه در ارتباط باش؛ زنده و آنلاین</p></div><div class="tabs"><input id="messageSearch" type="search" placeholder="⌕" aria-label="جست‌وجو در پیام‌ها"><button id="homeTab" class="secondary">خانه</button><button id="publicTab">عمومی</button><button id="privateTab" class="secondary">خصوصی</button><button id="spacesTab" class="secondary">گروه‌ها و کانال‌ها</button><button id="savedTab" class="secondary">ذخیره‌ها</button><button id="settingsTab" class="secondary">⚙ تنظیمات</button><button id="rulesTab" class="secondary" type="button">🛡 قوانین و ربات</button><button id="accountAccess" class="secondary" type="button">ثبت‌نام / ورود</button></div></header>
 <section id="inboxPanel" class="inboxPanel">
@@ -1343,12 +1384,7 @@ async function sendRequest(){
 })();
 </script>
 
-<style>
-/* NOVA settings interaction repair */
-#settingsPanel{z-index:30;pointer-events:auto;isolation:isolate}
-#settingsPanel button,#settingsPanel input,#settingsPanel textarea{pointer-events:auto;touch-action:manipulation}
-#settingsPanel .settingsHead{position:sticky;top:-14px;z-index:2;background:#0e2035;padding:12px 4px}
-</style>
+
 <script>
 /* Keep settings navigation responsive on touch devices */
 (()=> {
@@ -1365,17 +1401,6 @@ async function sendRequest(){
 </script>
 
 
-<style>
-/* NOVA universal mobile tap reliability */
-html,body,.app,main{touch-action:pan-y}
-button,[role="button"],label,.novaMention,.spaceListItem,.inboxRow{
-  pointer-events:auto!important;
-  -webkit-tap-highlight-color:transparent;
-  touch-action:manipulation;
-}
-input,textarea,select{pointer-events:auto!important;touch-action:manipulation}
-button:disabled{pointer-events:none!important}
-.novaRulesModal.hidden,.settingsPanel.hidden{pointer-events:none!important}
-</style>
+
 
 </body></html>
