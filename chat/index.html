@@ -734,9 +734,10 @@ try{
  const requestStateOk=await refreshRequestState();
  if(!requestStateOk){$('privateStatus').textContent='گفتگو با '+p.username+' باز شد، اما بررسی درخواست‌ها یا بارگذاری پیام‌ها ناموفق بود. جزئیات را در بخش وضعیت درخواست ببین.';return false;}
  dmChannel=db.channel("private-"+[user.id,p.id].sort().join("-")).on("postgres_changes",{event:"INSERT",schema:"public",table:"private_messages"},payload=>{
-  const m=payload.new;if((m.sender_id===user.id&&m.receiver_id===activePeer?.id)||(m.sender_id===activePeer?.id&&m.receiver_id===user.id)){renderPrivateMessage(m);loadDmContacts();}
+  const m=payload.new;if((m.sender_id===user.id&&m.receiver_id===activePeer?.id)||(m.sender_id===activePeer?.id&&m.receiver_id===user.id)){if(m.sender_id===activePeer?.id&&m.receiver_id===user.id&&!$("dmPanel").classList.contains("hidden"))localStorage.setItem("nova_read_"+user.id+"_"+activePeer.id,m.created_at);renderPrivateMessage(m);loadDmContacts();}
  }).on("postgres_changes",{event:"UPDATE",schema:"public",table:"dm_requests"},()=>refreshRequestState()).subscribe();
  $("privateStatus").textContent="گفتگو با "+p.username+" باز شد.";
+ await loadDmContacts();
 }
 async function openPrivate(){
  const n=$("peerName").value.trim();if(!n||!USER_RE.test(n)){$("privateStatus").textContent="نام کاربری معتبر وارد کن.";return;}
