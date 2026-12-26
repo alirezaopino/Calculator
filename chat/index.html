@@ -735,7 +735,7 @@ try{
  }
  async function activatePeer(p){
  if(!p||p.id===user.id)return;
- activePeer=p;$("peerName").value=p.username;$("peerTitle").textContent=p.username;$("peerBio").textContent=p.bio||"";
+ activePeer=p;const {data:peerProfile}=await db.from('profiles').select('first_name,last_name').eq('id',p.id).maybeSingle();const peerFullName=[peerProfile?.first_name,peerProfile?.last_name].filter(Boolean).join(' ');$("peerName").value=p.username;$("peerTitle").textContent=peerFullName||p.username;$("peerBio").textContent=(p.bio||'')+(peerFullName?' · @'+p.username:'');
  $("peerAvatar").src=p.avatar_path?await signedMedia(p.avatar_path).catch(()=> ""):"";
  $("dmMessages").innerHTML='<div class="dmHint">در حال بارگذاری تاریخچه گفتگو...</div>';
  $("dmPanel").classList.remove("hidden");$("savedPanel").classList.add("hidden");$("messages").classList.add("hidden");$("stickerbar").classList.add("hidden");$("composer").classList.add("hidden");
@@ -1263,7 +1263,7 @@ async function sendRequest(){
   try{history.replaceState(null,'',location.pathname+location.search+'#space='+encodeURIComponent(sp.id));}catch(e){location.hash='space='+encodeURIComponent(sp.id);}
   $('spaceWelcome').classList.add('hidden');$('spaceChatHead').classList.remove('hidden');$('spaceMessages').classList.remove('hidden');
   $('spaceChatName').textContent=sp.name;$('spaceChatInfo').textContent=sp.space_type==='group'?'گروه چندنفره':'کانال انتشار پیام';
-  const canManage=!!(isNovaOwner||sp.owner_id===user?.id);$('spacePollTools').classList.toggle('hidden',!canManage);
+  const {data:mySpaceRole}=await db.from('nova_space_members').select('role').eq('space_id',sp.id).eq('user_id',user.id).maybeSingle();const canManage=!!(isNovaOwner||sp.owner_id===user?.id||['admin','moderator','teacher'].includes(mySpaceRole?.role));$('spacePollTools').classList.toggle('hidden',!canManage);
   $('spaceLockToggle').classList.toggle('hidden',!canManage||sp.space_type!=='group');
   $('spaceLockToggle').textContent=sp.locked?'🔓 بازکردن ارسال':'🔒 فقط مدیر پیام بدهد';
   $('spaceAddMember').classList.toggle('hidden',!canManage);
@@ -1328,7 +1328,7 @@ async function sendRequest(){
   box.innerHTML='';
   if(!result.data?.length){box.textContent='هنوز نظرسنجی‌ای ساخته نشده.';return;}
   const owner=await db.from('nova_app_owners').select('user_id').eq('user_id',user.id).maybeSingle();
-  const manager=!!owner.data||activeSpace.owner_id===user.id;
+  const {data:myRole}=await db.from('nova_space_members').select('role').eq('space_id',sid).eq('user_id',user.id).maybeSingle();const manager=!!owner.data||activeSpace.owner_id===user.id||['admin','moderator','teacher'].includes(myRole?.role);
   for(const poll of result.data){
    if(activeSpace?.id!==sid)break;
    const opts=await db.from('nova_poll_options').select('*').eq('poll_id',poll.id).order('sort_order');
