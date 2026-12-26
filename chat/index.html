@@ -705,10 +705,8 @@ async function sendRequest(){
     if(!direct.error)p=direct.data;
     else lookupError=direct.error;
    }
-   // Do not mistake a profile lookup failure for a group invite code.
-   if(!p&&!rpcAvailable&&lookupError){
-    throw new Error('جست‌وجوی نام کاربری انجام نشد. SQL فایل travel-profile-lookup.sql را در Supabase اجرا کن. جزئیات: '+lookupError.message);
-   }
+   // A Travel token may be either a username or a group/channel invite code.
+   // Keep profile lookup errors for diagnostics, but always try the space invite lookup too.
    if(p){
     if(p.id===user.id){say('این نام کاربری متعلق به حساب فعلی توست؛ برای پیام‌دادن باید حساب مقصد دیگری باشد.');return;}
     // Switch to the private-chat screen only after resolving a real profile.
@@ -731,10 +729,7 @@ async function sendRequest(){
     }
     return;
    }
-   if(forceUsername){
-    throw new Error(lookupError?.message||'این نام کاربری پیدا نشد یا اجازه مشاهده پروفایل آن وجود ندارد. SQL فایل travel-profile-lookup.sql را در Supabase اجرا کن.');
-   }
-   // Only an unprefixed invite-code travel may open a group/channel.
+   // If no profile matched, continue below and try the same token as a group/channel invite code.
    let {data:sp,error:findError}=await db.from('nova_spaces').select('*').ilike('invite_code',code).maybeSingle();
    if(findError)throw findError;
    if(sp){
@@ -756,7 +751,10 @@ async function sendRequest(){
      hideMainViews();$('spacesPanel').classList.remove('hidden');$('roomTitle').textContent='گروه‌ها و کانال‌ها';$('roomSubtitle').textContent='بازشده از پیام‌های ذخیره‌شده';await loadSpaces();await openSpace(result.data);say('عضویت انجام شد و فضا باز شد.');return;}
    }
    if(joinError)throw joinError;
-   say('گروه یا کانالی با این کد پیدا نشد.');
+   if(!p&&forceUsername&&lookupError&&!rpcAvailable){
+    throw new Error('جست‌وجوی پروفایل با خطا روبه‌رو شد و این کد هم به‌عنوان دعوت‌نامه گروه/کانال پیدا نشد. جزئیات: '+lookupError.message);
+   }
+   say('هیچ کاربر، گروه یا کانالی با این کد پیدا نشد. کد دعوت را بررسی کن.');
   }catch(err){
    const message='سفر به @'+code+' ناموفق بود: '+(err?.message||'خطای نامشخص');
    hideMainViews();
@@ -791,7 +789,7 @@ async function sendRequest(){
   if(novaTravelBusy)return;
   novaTravelBusy=true;
   const oldText=travel?.textContent;
-  if(travel){travel.disabled=true;travel.textContent='در حال بازکردن چت...';}
+  if(travel){travel.disabled=true;travel.textContent='در حال بازکردن مقصد...';}
   try{
    await openNovaMention(target.dataset.novaTravel||target.dataset.novaMention,true);
   }catch(err){
