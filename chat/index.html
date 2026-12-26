@@ -585,6 +585,27 @@ async function sendRequest(){
   }catch(err){$('privateStatus').textContent='ارسال ناموفق: '+(err?.message||'خطای ناشناخته');return false;}
   finally{privateSendBusy=false;}
  }
+ // NOVA private text sending: handle both the send button and Enter through the form.
+ const dmComposer=$('dmComposer');
+ if(dmComposer&&!dmComposer.dataset.textSendBound){
+  dmComposer.dataset.textSendBound='1';
+  dmComposer.addEventListener('submit',async e=>{
+   e.preventDefault();
+   const field=$('dmText'),button=$('dmSend');
+   const message=String(field?.value||'').trim();
+   if(!message||privateSendBusy||!activePeer||!user)return;
+   if(field.disabled||button.disabled){$('privateStatus').textContent='ابتدا باید امکان پیام‌دادن به این مخاطب فعال شود.';return;}
+   button.disabled=true;button.textContent='...';
+   try{
+    const sent=await sendPrivate(message);
+    if(sent){field.value='';$('privateStatus').textContent='پیام ارسال شد.';}
+   }finally{
+    button.textContent='ارسال';
+    button.disabled=field.disabled||!activePeer||privateSendBusy;
+    if(field&&!field.disabled)field.focus({preventScroll:true});
+   }
+  });
+ }
  $('publicRoomRow').onclick=()=>$('publicTab').click();$('newPrivateShortcut').onclick=()=>{$('privateTab').click();$('privateTools').classList.remove('hidden');$('peerName').focus();};
   
  /* NOVA_PRIVATE_MEDIA_CONTROLS_V2 */
@@ -675,7 +696,7 @@ async function sendRequest(){
   bar.replaceChildren();
   for(const token of tokens){
    const btn=document.createElement('button');btn.type='button';btn.className='novaTravelButton';btn.dataset.novaTravel=token;
-   btn.textContent='✈ سفر به گفتگو';btn.title='بازکردن گفت‌وگوی خصوصی با @'+token;
+   btn.textContent='✈ بازکردن مقصد';btn.title='بازکردن گفتگو یا گروه برای @'+token;
    btn.setAttribute('aria-label','بازکردن گفت‌وگوی خصوصی با '+token);
    btn.style.cssText='display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:40px;border:1px solid #3d9ee0;border-radius:13px;padding:7px 17px;background:linear-gradient(135deg,#17649a,#344fc0);color:#fff;font:800 12px Vazirmatn,Tahoma,sans-serif;cursor:pointer;box-shadow:0 5px 16px #167ac533;visibility:visible!important;opacity:1!important;';
    bar.appendChild(btn);
@@ -692,7 +713,7 @@ async function sendRequest(){
   const say=msg=>{if(savedStatus)savedStatus.textContent=msg;if(spaceStatusEl)spaceStatusEl.textContent=msg;if(privateStatusEl)privateStatusEl.textContent=msg;};
   if(!user){say('برای بازکردن گفتگو ابتدا وارد حساب NOVA شو.');return;}
   if(!/^[A-Z0-9_]{3,20}$/.test(code)){say('نام کاربری یا کد مقصد معتبر نیست.');return;}
-  say('در حال پیدا کردن @'+code+' ...');
+  say('در حال پیدا کردن مقصد '+code+' ...');
   try{
    // Try the secure lookup first. If its SQL migration has not been installed,
    // fall back to the normal profile query and show a useful error if RLS blocks it.
@@ -756,7 +777,7 @@ async function sendRequest(){
    }
    say('هیچ کاربر، گروه یا کانالی با این کد پیدا نشد. کد دعوت را بررسی کن.');
   }catch(err){
-   const message='سفر به @'+code+' ناموفق بود: '+(err?.message||'خطای نامشخص');
+   const message='بازکردن مقصد '+code+' ناموفق بود: '+(err?.message||'خطای نامشخص');
    hideMainViews();
    const panel=$('dmPanel'),messages=$('dmMessages');
    panel?.classList.remove('hidden');
@@ -799,7 +820,7 @@ async function sendRequest(){
    console.error('NOVA Travel:',err);
   }finally{
    novaTravelBusy=false;
-   if(travel){travel.disabled=false;travel.textContent=oldText||'✈ سفر به گفتگو';}
+   if(travel){travel.disabled=false;travel.textContent=oldText||'✈ بازکردن مقصد';}
   }
  },true);
  $('savedMessages').addEventListener('click',async e=>{
