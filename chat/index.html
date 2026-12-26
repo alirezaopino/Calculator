@@ -317,61 +317,56 @@ input,textarea,select{pointer-events:auto!important;touch-action:manipulation}
 button:disabled{pointer-events:none!important}
 .novaRulesModal.hidden,.settingsPanel.hidden{pointer-events:none!important}
 </style>
-<style id="nova-red-edition">
-/* NOVA RED EDITION — unified visual system */
+<style id="nova-green-edition">
+/* NOVA GREEN EDITION — green interface with blue verified badge */
 :root{
  color-scheme:dark;
- --bg:#100b10;--side:#1a1017;--card:#24151e;--line:#482332;
- --text:#fff3f5;--mut:#c09eaa;--acc:#ef334f;--mine:#702334;--ok:#ff7185;
- --nova-red:#f02f4d;--nova-deep:#8d1732;--nova-glow:#f02f4d44;
+ --bg:#08130f;--side:#102019;--card:#172b20;--line:#294737;
+ --text:#effaf2;--mut:#9bb8a4;--acc:#36c879;--mine:#174b32;--ok:#39d98a;
+ --nova-green:#36c879;--nova-deep:#176b3b;--nova-glow:#36c87944;
 }
-html,body{background:#100b10!important;color:var(--text)!important}
-body{background:radial-gradient(ellipse at 50% -18%,#64172c 0,transparent 46%),linear-gradient(145deg,#100b10,#160d14 60%,#0d0a0e)!important}
-button{background:linear-gradient(135deg,#f0445c,#b51e3d)!important;color:#fff!important;border:1px solid #ff718555!important;border-radius:13px!important;box-shadow:0 6px 18px #9d163022!important}
-button.secondary,.toolBtn,.refreshBtn,.tabs button{background:#28151f!important;border:1px solid #593044!important;color:#ffe8ed!important;box-shadow:none!important}
-button:hover,.tabs button:hover{background:#76243b!important;border-color:#f04a65!important}
+html,body{background:#08130f!important;color:var(--text)!important}
+body{background:radial-gradient(ellipse at 50% -18%,#185536 0,transparent 46%),linear-gradient(145deg,#08130f,#0d1d14 60%,#07110c)!important}
+button{background:linear-gradient(135deg,#35c878,#16834a)!important;color:#fff!important;border:1px solid #6be6a055!important;border-radius:13px!important;box-shadow:0 6px 18px #08783a22!important}
+button.secondary,.toolBtn,.refreshBtn,.tabs button{background:#172b20!important;border:1px solid #355943!important;color:#e5f8eb!important;box-shadow:none!important}
+button:hover,.tabs button:hover{background:#245438!important;border-color:#45c77b!important}
 button:disabled{opacity:.48!important;filter:grayscale(.4)}
-input,textarea,select{background:#170e14!important;color:#fff0f3!important;border:1px solid #593044!important;border-radius:13px!important}
-input:focus,textarea:focus,select:focus{border-color:#ff536e!important;box-shadow:0 0 0 3px #f02f4d26!important}
-:focus-visible{outline:2px solid #ff7185!important;outline-offset:3px}
-.top,.dmHeader,.composer,.dmComposer,.dmMediaTools,.stickerbar{background:#1b1018f2!important;border-color:#482332!important}
-.top h1{background:linear-gradient(90deg,#fff,#ff8295)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
-.top .tabs button#publicTab,.tabs button#publicTab{background:linear-gradient(135deg,#f0445c,#a81738)!important;border-color:transparent!important}
+input,textarea,select{background:#0d1b13!important;color:#effaf2!important;border:1px solid #355943!important;border-radius:13px!important}
+input:focus,textarea:focus,select:focus{border-color:#45d483!important;box-shadow:0 0 0 3px #36c87926!important}
+:focus-visible{outline:2px solid #55df91!important;outline-offset:3px}
+.top,.dmHeader,.composer,.dmComposer,.dmMediaTools,.stickerbar{background:#102019f2!important;border-color:#294737!important}
+.top h1{background:linear-gradient(90deg,#fff,#8be9ad)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.top .tabs button#publicTab,.tabs button#publicTab{background:linear-gradient(135deg,#35c878,#16834a)!important;border-color:transparent!important}
 .inboxPanel{background:transparent!important}
-.inboxHeading b,.settingsHead b{color:#fff1f4!important}
-.inboxRow,.dmContact,.card,.settingsPanel>.card,.spacesRail,.spaceConversation,.savedItem{
- background:linear-gradient(145deg,#26151f,#1a1118)!important;border:1px solid #4a2635!important;border-radius:18px!important;
-}
-.inboxRow:hover,.dmContact:hover,.spaceListItem:hover{background:#3a1a29!important;border-color:#c63a58!important}
-.inboxAvatar,.spacesMark,.spaceWelcomeIcon{background:linear-gradient(135deg,#f0445c,#941b3c)!important;box-shadow:0 8px 24px #d21d4533!important}
-.bubble,.dmBubble,.spaceMsg{background:linear-gradient(145deg,#2c1923,#21131c)!important;border:1px solid #593044!important;color:#fff1f4!important;box-shadow:0 8px 24px #0004!important}
-.bubble.mine,.dmBubble.mine,.spaceMsg.mine{background:linear-gradient(145deg,#7c263d,#4b1b2c)!important;border-color:#c74a65!important}
-.meta,.meta b{color:#ffe0e7!important}.meta time,.muted,.status{color:#c09eaa!important}
-.composer input,.dmComposer input{background:#170e14!important;border-color:#613044!important}
-.composer button,.dmComposer button{background:linear-gradient(135deg,#f0445c,#a81738)!important}
-.settingsPanel{background:linear-gradient(145deg,#21111a,#100b10)!important}
-.settingsPanel .settingsHead{background:#21111a!important;border-color:#512638!important}
-.settingsPanel .avatarPreview{border-color:#f0445c!important}
-.online,.onlineTitle b{background:#32131f!important;border-color:#743047!important;color:#ff9bad!important}
-.dot{background:#ff7185!important;box-shadow:0 0 10px #ff718588!important}
-.requestItem{border-color:#4a2635!important}
-.requestActions button,.dangerBtn,.deleteMsg,.dmDelete,.dmContactRemove{background:#651d34!important;border-color:#a83a55!important}
-.replyQuote,.replyPreview{background:#321724!important;border-color:#7c2d46!important}
-.replyQuote{border-right-color:#ff536e!important}.replyQuote b{color:#ff91a2!important}
-.spacesShell{gap:12px}.spacesRail{background:linear-gradient(160deg,#281520,#170e15)!important}
-.spaceListItem{background:#2b1822!important;border-color:#593044!important}
-.spaceListItem.active{border-color:#ff536e!important;background:#48202e!important}
-.spaceConversation{background:#170e15!important}
-.spaceChatHead{background:#24131d!important;border-color:#512638!important}
-#toast{background:#fff0f3!important;color:#501326!important}
-#novaRulesModal{--acc:#ef334f}
-@media(max-width:850px){
- .top{background:#1b1018f5!important}
- .tabs{gap:6px!important}
-}
+.inboxHeading b,.settingsHead b{color:#effaf2!important}
+.inboxRow,.dmContact,.card,.settingsPanel>.card,.spacesRail,.spaceConversation,.savedItem{background:linear-gradient(145deg,#172b20,#101e16)!important;border:1px solid #355943!important;border-radius:18px!important}
+.inboxRow:hover,.dmContact:hover,.spaceListItem:hover{background:#214630!important;border-color:#45c77b!important}
+.inboxAvatar,.spacesMark,.spaceWelcomeIcon{background:linear-gradient(135deg,#35c878,#176b3b)!important;box-shadow:0 8px 24px #168b4b33!important}
+.bubble,.dmBubble,.spaceMsg{background:linear-gradient(145deg,#1c3426,#14271c)!important;border:1px solid #355943!important;color:#effaf2!important;box-shadow:0 8px 24px #0004!important}
+.bubble.mine,.dmBubble.mine,.spaceMsg.mine{background:linear-gradient(145deg,#1b6840,#174b32)!important;border-color:#3b9b66!important}
+.meta,.meta b{color:#e1f6e8!important}.meta time,.muted,.status{color:#9bb8a4!important}
+.composer input,.dmComposer input{background:#0d1b13!important;border-color:#355943!important}
+.composer button,.dmComposer button{background:linear-gradient(135deg,#35c878,#16834a)!important}
+.settingsPanel{background:linear-gradient(145deg,#14291c,#08130f)!important}
+.settingsPanel .settingsHead{background:#14291c!important;border-color:#294737!important}
+.settingsPanel .avatarPreview{border-color:#35c878!important}
+.online,.onlineTitle b{background:#153a27!important;border-color:#286b45!important;color:#9af0b8!important}
+.dot{background:#39d98a!important;box-shadow:0 0 10px #39d98a88!important}
+.requestItem{border-color:#355943!important}
+.requestActions button,.dangerBtn,.deleteMsg,.dmDelete,.dmContactRemove{background:#613044!important;border-color:#99506a!important}
+.replyQuote,.replyPreview{background:#173324!important;border-color:#326849!important}
+.replyQuote{border-right-color:#45d483!important}.replyQuote b{color:#8be9ad!important}
+.spacesShell{gap:12px}.spacesRail{background:linear-gradient(160deg,#1b3826,#102019)!important}
+.spaceListItem{background:#1b3425!important;border-color:#355943!important}
+.spaceListItem.active{border-color:#45d483!important;background:#214b32!important}
+.spaceConversation{background:#0d1b13!important}
+.spaceChatHead{background:#172b20!important;border-color:#294737!important}
+#toast{background:#e8fff0!important;color:#123b25!important}
+#novaRulesModal{--acc:#36c879}
+@media(max-width:850px){.top{background:#102019f5!important}.tabs{gap:6px!important}}
 @media(max-width:650px){
- body,.app,main{background:#100b10!important}
- .top{border-bottom:1px solid #482332!important}
+ body,.app,main{background:#08130f!important}
+ .top{border-bottom:1px solid #294737!important}
  .inboxPanel{padding:10px 12px 20px!important}
  .inboxRow{margin:7px 0!important;padding:13px 10px!important}
  .dmHeader{padding:10px 12px!important}
@@ -385,29 +380,28 @@ input:focus,textarea:focus,select:focus{border-color:#ff536e!important;box-shado
 @media(prefers-reduced-motion:no-preference){
  .inboxRow,.dmContact,.spaceListItem,button{transition:background .16s ease,border-color .16s ease,transform .16s ease!important}
 }
-
-/* Final red pass: cover the original hard-coded blue panels */
-:root{--bg:#100b10!important;--side:#1b1018!important;--card:#26151f!important;--line:#512638!important;--text:#fff1f4!important;--mut:#c09eaa!important;--acc:#ef334f!important;--mine:#702334!important;--ok:#ff7185!important}
-html,body,.app,main{background:#100b10!important;color:#fff1f4!important}
-.inboxPanel,.settingsPanel,.dmLayout,.novaChatSurface,.socialPanel,#messages,.dmMessages,.privateToolsPanel,.dmPanel,.savedPanel,.spaceConversation{background:#160d13!important;color:#fff1f4!important}
-.top,.settingsHead,.dmHeader,.novaPrivateHeader,.dmMediaTools,.dmComposer,.composer,.stickerbar,.spaceChatHead{background:#21121b!important;border-color:#512638!important}
-.inboxRow,.dmContact,.card,.settingsPanel>.card,.socialCard,.spacesRail,.spaceListItem,.spaceWelcome,.requestItem,.savedItem{background:#26151f!important;border:1px solid #512638!important;color:#fff1f4!important;border-radius:16px!important}
-.inboxRow:hover,.dmContact:hover,.spaceListItem:hover,.spaceListItem.active{background:#421b2a!important;border-color:#e33b59!important}
-.inboxHeading,.inboxHeading b,.settingsHead b,.spaceHeadTitle b{color:#fff1f4!important}
-.inboxHeading span,.inboxDetails small,.inboxTime,.muted,.status,.spaceHeadTitle small{color:#c09eaa!important}
-.inboxAvatar,.spacesMark,.spaceGlyph,.spaceWelcomeIcon{background:linear-gradient(135deg,#f0445c,#8d1732)!important;color:white!important}
-.inboxTime,.online,.onlineTitle b{background:#391724!important;color:#ff9bad!important;border-color:#743047!important}
-.bubble,.dmBubble,.spaceMsg{background:#2b1822!important;border:1px solid #593044!important;color:#fff1f4!important}
-.bubble.mine,.dmBubble.mine,.spaceMsg.mine{background:#702334!important;border-color:#c74a65!important}
-input,textarea,select,.tabs input,.composer input,.dmComposer input{background:#170e14!important;color:#fff1f4!important;border-color:#613044!important}
-button,.dmComposer button,.composer button{background:linear-gradient(135deg,#f0445c,#a81738)!important;color:#fff!important;border-color:#ff718555!important}
-button.secondary,.toolBtn,.refreshBtn,.fullScreenBtn,.tabs button{background:#2b1822!important;color:#ffe8ed!important;border:1px solid #593044!important}
-button.dangerBtn,.deleteMsg,.dmDelete,.dmContactRemove{background:#651d34!important;color:#ffe8ed!important}
-.replyQuote,.replyPreview{background:#351824!important;border-color:#7c2d46!important;color:#ffe8ed!important}
-.spaceListItem.active{background:#48202e!important;border-color:#ff536e!important}
-#toast{background:#fff0f3!important;color:#501326!important}
-.novaVerified{background:#ef334f!important;box-shadow:0 0 0 2px #ef334f22!important}
-
+/* Final green pass */
+:root{--bg:#08130f!important;--side:#102019!important;--card:#172b20!important;--line:#294737!important;--text:#effaf2!important;--mut:#9bb8a4!important;--acc:#36c879!important;--mine:#174b32!important;--ok:#39d98a!important}
+html,body,.app,main{background:#08130f!important;color:#effaf2!important}
+.inboxPanel,.settingsPanel,.dmLayout,.novaChatSurface,.socialPanel,#messages,.dmMessages,.privateToolsPanel,.dmPanel,.savedPanel,.spaceConversation{background:#0d1b13!important;color:#effaf2!important}
+.top,.settingsHead,.dmHeader,.novaPrivateHeader,.dmMediaTools,.dmComposer,.composer,.stickerbar,.spaceChatHead{background:#14251a!important;border-color:#294737!important}
+.inboxRow,.dmContact,.card,.settingsPanel>.card,.socialCard,.spacesRail,.spaceListItem,.spaceWelcome,.requestItem,.savedItem{background:#172b20!important;border:1px solid #355943!important;color:#effaf2!important;border-radius:16px!important}
+.inboxRow:hover,.dmContact:hover,.spaceListItem:hover,.spaceListItem.active{background:#214b32!important;border-color:#45c77b!important}
+.inboxHeading,.inboxHeading b,.settingsHead b,.spaceHeadTitle b{color:#effaf2!important}
+.inboxHeading span,.inboxDetails small,.inboxTime,.muted,.status,.spaceHeadTitle small{color:#9bb8a4!important}
+.inboxAvatar,.spacesMark,.spaceGlyph,.spaceWelcomeIcon{background:linear-gradient(135deg,#35c878,#176b3b)!important;color:white!important}
+.inboxTime,.online,.onlineTitle b{background:#153a27!important;color:#9af0b8!important;border-color:#286b45!important}
+.bubble,.dmBubble,.spaceMsg{background:#1b3022!important;border:1px solid #355943!important;color:#effaf2!important}
+.bubble.mine,.dmBubble.mine,.spaceMsg.mine{background:#174b32!important;border-color:#3b9b66!important}
+input,textarea,select,.tabs input,.composer input,.dmComposer input{background:#0d1b13!important;color:#effaf2!important;border-color:#355943!important}
+button,.dmComposer button,.composer button{background:linear-gradient(135deg,#35c878,#16834a)!important;color:#fff!important;border-color:#6be6a055!important}
+button.secondary,.toolBtn,.refreshBtn,.fullScreenBtn,.tabs button{background:#1b3022!important;color:#e5f8eb!important;border:1px solid #355943!important}
+button.dangerBtn,.deleteMsg,.dmDelete,.dmContactRemove{background:#613044!important;color:#ffe8ed!important}
+.replyQuote,.replyPreview{background:#173324!important;border-color:#326849!important;color:#e5f8eb!important}
+.spaceListItem.active{background:#214b32!important;border-color:#45d483!important}
+#toast{background:#e8fff0!important;color:#123b25!important}
+/* Keep the verified checkmark blue */
+.novaVerified{background:#2499ef!important;color:#fff!important;box-shadow:0 0 0 2px #2499ef22!important}
 </style>
 </head><body><div class="app">
 
