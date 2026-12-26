@@ -62,6 +62,9 @@ drop policy if exists "nova moderators create poll options" on public.nova_poll_
 create policy "nova moderators create poll options" on public.nova_poll_options for insert to authenticated with check(
  exists(select 1 from public.nova_polls p where p.id=nova_poll_options.poll_id and public.nova_space_can_moderate(p.space_id)));
 
+drop policy if exists "users read own poll vote" on public.nova_poll_votes;
+create policy "users read own poll vote" on public.nova_poll_votes for select to authenticated using(user_id=auth.uid());
+grant select on public.nova_poll_votes to authenticated;
 drop policy if exists "nova members vote once in polls" on public.nova_poll_votes;
 create policy "nova members vote once in polls" on public.nova_poll_votes for insert to authenticated with check(
  user_id=auth.uid() and exists(select 1 from public.nova_polls p
