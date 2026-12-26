@@ -400,12 +400,30 @@ button.dangerBtn,.deleteMsg,.dmDelete,.dmContactRemove{background:#613044!import
 .replyQuote,.replyPreview{background:#173324!important;border-color:#326849!important;color:#e5f8eb!important}
 .spaceListItem.active{background:#214b32!important;border-color:#45d483!important}
 #toast{background:#e8fff0!important;color:#123b25!important}
-/* Keep the verified checkmark blue */
+/* NOVA UPDATE — YELLOW EDITION */
+:root{--bg:#171306!important;--side:#29210b!important;--card:#382d0c!important;--line:#665018!important;--text:#fff8df!important;--mut:#d0bd7d!important;--acc:#f2c230!important;--mine:#5b470d!important;--ok:#f5d45b!important}
+html,body,.app,main{background:#171306!important;color:#fff8df!important}
+body{background:radial-gradient(ellipse at 50% -18%,#70550c 0,transparent 48%),linear-gradient(145deg,#171306,#211a08 62%,#120f05)!important}
+.top,.dmHeader,.composer,.dmComposer,.dmMediaTools,.stickerbar,.spaceChatHead,.settingsHead{background:#29210b!important;border-color:#665018!important}
+.inboxPanel,.settingsPanel,.dmLayout,.socialPanel,#messages,.dmMessages,.privateToolsPanel,.dmPanel,.savedPanel,.spaceConversation{background:#211a08!important;color:#fff8df!important}
+.inboxRow,.dmContact,.card,.settingsPanel>.card,.socialCard,.spacesRail,.spaceListItem,.spaceWelcome,.savedItem,.requestItem{background:linear-gradient(145deg,#382d0c,#292108)!important;border:1px solid #665018!important;color:#fff8df!important}
+.inboxRow:hover,.dmContact:hover,.spaceListItem:hover,.spaceListItem.active{background:#59450d!important;border-color:#f2c230!important}
+.inboxAvatar,.spacesMark,.spaceGlyph,.spaceWelcomeIcon{background:linear-gradient(135deg,#f5d34b,#b88712)!important;color:#241a00!important}
+.bubble,.dmBubble,.spaceMsg{background:#382d0c!important;border:1px solid #665018!important;color:#fff8df!important}
+.bubble.mine,.dmBubble.mine,.spaceMsg.mine{background:#5b470d!important;border-color:#b38a1b!important}
+input,textarea,select,.tabs input,.composer input,.dmComposer input{background:#211a08!important;color:#fff8df!important;border-color:#80651c!important}
+button,.dmComposer button,.composer button{background:linear-gradient(135deg,#f5d34b,#c08b10)!important;color:#241a00!important;border-color:#f7df7b!important}
+button.secondary,.toolBtn,.refreshBtn,.fullScreenBtn,.tabs button{background:#382d0c!important;color:#fff4c4!important;border:1px solid #80651c!important}
+button.dangerBtn,.deleteMsg,.dmDelete,.dmContactRemove{background:#613044!important;color:#ffe8ed!important}
+.replyQuote,.replyPreview{background:#3a2d0b!important;border-color:#8b6c19!important;color:#fff4c4!important}
+#toast{background:#fff3bf!important;color:#392800!important}
+.novaUnreadBadge{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:20px;background:#f5d34b;color:#2b2100;font-size:10px;font-weight:900;white-space:nowrap}
+/* Verified checkmark stays blue */
 .novaVerified{background:#2499ef!important;color:#fff!important;box-shadow:0 0 0 2px #2499ef22!important}
 </style>
 </head><body><div class="app">
 
-<main><header class="top"><div><h1 id="roomTitle">NOVA CHAT</h1><p id="roomSubtitle">با همه در ارتباط باش؛ زنده و آنلاین</p></div><div class="tabs"><input id="messageSearch" type="search" placeholder="⌕" aria-label="جست‌وجو در پیام‌ها"><button id="homeTab" class="secondary">خانه</button><button id="publicTab">عمومی</button><button id="privateTab" class="secondary">خصوصی</button><button id="spacesTab" class="secondary">گروه‌ها و کانال‌ها</button><button id="savedTab" class="secondary">ذخیره‌ها</button><button id="settingsTab" class="secondary">⚙ تنظیمات</button><button id="rulesTab" class="secondary" type="button">🛡 قوانین و ربات</button><button id="accountAccess" class="secondary" type="button">ثبت‌نام / ورود</button></div></header>
+<main><header class="top"><div><h1 id="roomTitle">NOVA CHAT</h1><p id="roomSubtitle">با همه در ارتباط باش؛ زنده و آنلاین</p></div><div class="tabs"><input id="messageSearch" type="search" placeholder="⌕" aria-label="جست‌وجو در پیام‌ها"><button id="homeTab" class="secondary">خانه</button><button id="publicTab">عمومی</button><button id="privateTab" class="secondary">خصوصی</button><button id="spacesTab" class="secondary">گروه‌ها و کانال‌ها</button><button id="savedTab" class="secondary">ذخیره‌ها</button><button id="settingsTab" class="secondary">⚙ تنظیمات</button><button id="rulesTab" class="secondary" type="button">🛡 قوانین و ربات</button><button id="accountAccess" class="secondary" type="button">ثبت‌نام / ورود</button><button id="novaRefresh" class="secondary" type="button" title="به‌روزرسانی گفتگوها و درخواست‌ها">↻ رفرش</button></div></header>
 <section id="inboxPanel" class="inboxPanel">
  <button type="button" id="inboxAccountAccess" class="inboxRow" style="border:1px solid var(--acc);margin-bottom:14px"><span class="inboxAvatar publicAvatar">＋</span><span class="inboxDetails"><b>ثبت‌نام یا ورود به NOVA</b><small>برای ساخت حساب یا ورود، اینجا بزن</small></span><span class="inboxTime">حساب</span></button>
  <div class="inboxHeading"><b>گفتگوها</b><span>پیام‌های اخیر و اتاق عمومی</span></div>
@@ -733,15 +751,16 @@ async function loadDmContacts(){
   db.from("dm_hidden_chats").select("peer_id").eq("user_id",user.id)
  ]);
  if(me||he){box.innerHTML='<div class="muted">برای فعال شدن فهرست گفتگوها، فایل chat/upgrade.sql را در Supabase اجرا کن.</div>';return;}
- const hiddenIds=new Set((hidden||[]).map(x=>x.peer_id));const latest=new Map();
- for(const m of msgs||[]){const peer=m.sender_id===user.id?m.receiver_id:m.sender_id;if(!latest.has(peer)&&!hiddenIds.has(peer))latest.set(peer,m);}
+ const hiddenIds=new Set((hidden||[]).map(x=>x.peer_id));const latest=new Map(),unread=new Map();
+ const readKey=peer=>"nova_read_"+user.id+"_"+peer;
+ for(const m of msgs||[]){const peer=m.sender_id===user.id?m.receiver_id:m.sender_id;if(!latest.has(peer)&&!hiddenIds.has(peer))latest.set(peer,m);if(m.receiver_id===user.id&&!hiddenIds.has(peer)){const lastRead=localStorage.getItem(readKey(peer))||"";if(!lastRead||new Date(m.created_at)>new Date(lastRead))unread.set(peer,(unread.get(peer)||0)+1);}}
  const ids=[...latest.keys()];if(!ids.length){box.innerHTML='<div class="muted">هنوز گفتگوی ذخیره‌شده‌ای نداری.</div>';return;}
  const {data:profiles,error}=await db.from("profiles").select("id,username,bio,avatar_path").in("id",ids);
  if(error){box.innerHTML='<div class="muted">دریافت گفتگوها ناموفق بود.</div>';return;}
  const byId=new Map((profiles||[]).map(p=>[p.id,p]));box.innerHTML="";
  for(const id of ids){const p=byId.get(id),m=latest.get(id);if(!p)continue;const item=document.createElement("div");item.className="dmContact";
   const preview=unpackMessage(m.content).text||(m.media_type==="image"?"📷 عکس":m.media_type==="audio"?"🎙️ ویس":"پیام رسانه‌ای");
-  item.innerHTML='<button type="button" class="dmContactMain" data-open-peer="'+esc(p.id)+'"><b>'+esc(p.username)+'</b><small>'+esc(preview.slice(0,70))+' • '+new Date(m.created_at).toLocaleDateString("fa-IR")+'</small></button><button type="button" class="dmContactRemove" data-hide-peer="'+esc(p.id)+'" title="حذف از فهرست">حذف</button>';
+  const unreadCount=unread.get(id)||0;item.innerHTML='<button type="button" class="dmContactMain" data-open-peer="'+esc(p.id)+'"><b>'+esc(p.username)+(unreadCount?' <span class="novaUnreadBadge">'+unreadCount+' خوانده‌نشده</span>':'')+'</b><small>'+esc(preview.slice(0,70))+' • '+new Date(m.created_at).toLocaleDateString("fa-IR")+'</small></button><button type="button" class="dmContactRemove" data-hide-peer="'+esc(p.id)+'" title="حذف از فهرست">حذف</button>';
   box.append(item);
  }
 }
@@ -758,9 +777,13 @@ async function sendRequest(){
   await refreshRequestState();await loadRequests();
  }
  async function answerRequest(id,status){
+  const {data:request,error:readError}=await db.from('dm_requests').select('id,requester_id,recipient_id').eq('id',id).eq('recipient_id',user.id).eq('status','pending').maybeSingle();
+  if(readError){$('privateStatus').textContent='خواندن درخواست ناموفق بود: '+readError.message;return;}
   const {error}=await db.from('dm_requests').update({status}).eq('id',id).eq('recipient_id',user.id).eq('status','pending');
   if(error){$('privateStatus').textContent='ثبت پاسخ ناموفق: '+error.message;return;}
-  await loadRequests();await refreshRequestState();
+  await loadRequests();
+  if(status==='accepted'&&request?.requester_id){const {data:peer, error:peerError}=await db.from('profiles').select('id,username,bio,avatar_path').eq('id',request.requester_id).maybeSingle();if(!peerError&&peer){await activatePeer(peer);$('privateStatus').textContent='درخواست پذیرفته شد؛ حالا می‌توانی به '+peer.username+' پیام بدهی.';}else{$('privateStatus').textContent='درخواست پذیرفته شد، اما بازکردن چت ناموفق بود؛ از فهرست گفتگوها دوباره بازش کن.';}}
+  else if(activePeer)await refreshRequestState();
  }
  $('requestArea').addEventListener('click',e=>{
   if(e.target.id==='sendRequest')sendRequest();
@@ -777,7 +800,7 @@ async function sendRequest(){
   if(r)answerRequest(r.dataset.reject,'rejected');
  });
 
- async function loadPrivate(){if(!user||!activePeer)return false;const a=user.id,b=activePeer.id;const {data,error}=await db.from('private_messages').select('*').or('and(sender_id.eq.'+a+',receiver_id.eq.'+b+'),and(sender_id.eq.'+b+',receiver_id.eq.'+a+')').order('created_at',{ascending:true}).limit(100);if(error){$('privateStatus').textContent='دریافت پیام‌ها ناموفق بود: '+error.message;return false;}const liveIds=new Set((data||[]).map(m=>String(m.id)));$('dmMessages').querySelectorAll('[data-pmid]').forEach(el=>{if(!liveIds.has(String(el.dataset.pmid)))el.remove();});if(!data.length)$('dmMessages').innerHTML='<div class="dmHint">اولین پیام خصوصی را بفرست.</div>';for(const m of data)await renderPrivateMessage(m);return true;}
+ async function loadPrivate(){if(!user||!activePeer)return false;const a=user.id,b=activePeer.id;const {data,error}=await db.from('private_messages').select('*').or('and(sender_id.eq.'+a+',receiver_id.eq.'+b+'),and(sender_id.eq.'+b+',receiver_id.eq.'+a+')').order('created_at',{ascending:true}).limit(100);if(error){$('privateStatus').textContent='دریافت پیام‌ها ناموفق بود: '+error.message;return false;}const newestIncoming=(data||[]).filter(m=>m.sender_id===b&&m.receiver_id===a).reduce((latest,m)=>!latest||new Date(m.created_at)>new Date(latest)?m.created_at:latest,null);if(newestIncoming)localStorage.setItem("nova_read_"+a+"_"+b,newestIncoming);const liveIds=new Set((data||[]).map(m=>String(m.id)));$('dmMessages').querySelectorAll('[data-pmid]').forEach(el=>{if(!liveIds.has(String(el.dataset.pmid)))el.remove();});if(!data.length)$('dmMessages').innerHTML='<div class="dmHint">اولین پیام خصوصی را بفرست.</div>';for(const m of data)await renderPrivateMessage(m);return true;}
  const renderingPrivateIds=new Set();
  async function renderPrivateMessage(m){const box=$('dmMessages');box.querySelector('.dmHint')?.remove();const messageId=String(m.id);if(box.querySelector('[data-pmid="'+messageId+'"]')||renderingPrivateIds.has(messageId))return;renderingPrivateIds.add(messageId);try{const el=document.createElement('div');el.className='dmBubble'+(m.sender_id===user.id?' mine':'');el.dataset.pmid=m.id;el.dataset.sendername=m.sender_id===user.id?username:(activePeer?.username||'مخاطب');let media='';if(m.media_path){try{const url=await signedMedia(m.media_path);media=m.media_type==='image'?'<a href="'+url+'" target="_blank" rel="noopener"><img src="'+url+'" alt="تصویر ارسال‌شده"></a>':m.media_type==='video'?'<video controls playsinline preload="metadata" src="'+url+'"></video>':'<audio controls preload="none" playsinline src="'+url+'"></audio>';}catch{media='<small>فایل در دسترس نیست.</small>';}}const parsed=unpackMessage(m.content);el.innerHTML=replyMarkup(parsed.reply)+(parsed.text?'<div class="dmTextBody">'+esc(parsed.text)+'</div>':'')+media+'<button type="button" class="refreshBtn" data-reply-private="'+m.id+'">↩ پاسخ</button><button type="button" class="refreshBtn" data-copy-private>نسخ</button><small class="muted">'+new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})+'</small><button type="button" class="refreshBtn" data-dm-save="'+m.id+'">⭐ ذخیره</button>'+((m.sender_id===user.id||isNovaOwner)?'<button type="button" class="dmDelete" data-dmdelete="'+m.id+'" data-mediapath="'+esc(m.media_path||'')+'" data-mediatype="'+esc(m.media_type||'')+'">حذف پیام برای همه</button>':'');box.append(el);const mentionBody=el.querySelector('.dmTextBody');if(mentionBody){const mentionText=mentionBody.textContent;mentionBody.replaceChildren();appendNovaMentions(mentionBody,mentionText);appendNovaTravelActions(el,mentionText);}if(!box.querySelector('[data-pmid="'+messageId+'"]'))box.append(el);box.scrollTop=box.scrollHeight;}finally{renderingPrivateIds.delete(messageId);}}
  $('dmMessages').addEventListener('click',async e=>{const reply=e.target.closest('[data-reply-private]');if(reply){const el=reply.closest('.dmBubble'),id=reply.dataset.replyPrivate,who=el?.dataset.sendername||activePeer?.username||'مخاطب',txt=el?.querySelector(':scope > .dmTextBody')?.textContent||'پیام رسانه‌ای';privateReply={id,username:who,text:txt};$('dmReplyPreviewText').textContent=who+' · '+txt;$('dmReplyPreview').classList.remove('hidden');$('dmText').focus();return;}const copy=e.target.closest('[data-copy-private]');if(copy){const t=copy.closest('.dmBubble')?.innerText||'';try{await copyText(t);copy.textContent='✓ کپی شد';}catch(err){$('privateStatus').textContent=err.message||'کپی انجام نشد.';}return;}const save=e.target.closest('[data-dm-save]');if(save){const id=save.dataset.dmSave;const {data}=await db.from('private_messages').select('*').eq('id',id).maybeSingle();if(data)await savePrivateMessage(data);return;}const b=e.target.closest('[data-dmdelete]');if(!b||!user)return;if(!confirm('این پیام برای هر دو نفر حذف شود؟'))return;const id=b.dataset.dmdelete,path=b.dataset.mediapath;const {error}=await db.from('private_messages').delete().eq('id',id);if(!isNovaOwner){}if(error){$('privateStatus').textContent='حذف پیام ناموفق: '+error.message;return;}if(path&&b.dataset.mediatype!=='video'){const {error:se}=await db.storage.from('nova-media').remove([path]);if(se)$('privateStatus').textContent='پیام حذف شد، اما فایل رسانه‌ای پاک نشد.';}else if(path){$('privateStatus').textContent='پیام حذف شد؛ فایل ویدیویی در فضای ذخیره‌سازی باقی ماند.';}b.closest('[data-pmid]')?.remove();});
@@ -1020,6 +1043,8 @@ async function sendRequest(){
    console.error('NOVA Travel lookup:',err);
   }
  }
+ async function refreshNOVA(){if(!user){setStatus("برای به‌روزرسانی وارد حساب شو.");return;}const button=$('novaRefresh');if(button){button.disabled=true;button.textContent="در حال رفرش...";}try{await Promise.allSettled([load(),loadRequests(),loadDmContacts(),loadSpaces(),activePeer?refreshRequestState():Promise.resolve(),activeSpace?loadSpaceMessages():Promise.resolve(),!$('savedPanel').classList.contains('hidden')?loadSaved():Promise.resolve()]);setStatus("گفتگوها، درخواست‌ها و پیام‌ها به‌روز شدند.");}finally{if(button){button.disabled=false;button.textContent="↻ رفرش";}}}
+ $('novaRefresh')?.addEventListener("click",refreshNOVA);
  // Capture-phase delegation: message cards may stop bubbling clicks, so Travel must be caught first.
  let novaTravelBusy=false;
  document.addEventListener('click',async e=>{
@@ -1034,6 +1059,7 @@ async function sendRequest(){
   const oldText=travel?.textContent;
   if(travel){travel.disabled=true;travel.textContent='در حال بازکردن مقصد...';}
   try{
+   if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen().catch(()=>{});
    await openNovaMention(target.dataset.novaTravel||target.dataset.novaMention,true);
   }catch(err){
    const msg='سفر ناموفق بود: '+(err?.message||'خطای نامشخص');
@@ -1315,6 +1341,8 @@ async function sendRequest(){
  document.addEventListener('fullscreenchange',()=>{
   document.querySelectorAll('[data-fullscreen]').forEach(btn=>btn.textContent=document.fullscreenElement?'⤢ خروج از تمام‌صفحه':'⛶ تمام‌صفحه');
  });
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});});
+ window.addEventListener("pagehide",()=>{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});});
 
  async function addSpaceMember(){
   if(!activeSpace||!(isNovaOwner||activeSpace.owner_id===user?.id)){spaceStatus('فقط مالک فضا یا مالک برنامه می‌تواند عضو اضافه کند.');return;}
