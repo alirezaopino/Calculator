@@ -502,7 +502,7 @@ button.dangerBtn,.deleteMsg,.dmDelete,.dmContactRemove{background:#613044!import
   <div class="spaceConversation">
    <div class="spaceWelcome" id="spaceWelcome"><div class="spaceWelcomeIcon">✦</div><h2>فضای گفت‌وگوی خودت را بساز</h2><p>گروه برای گفتگوهای چندنفره؛ کانال برای انتشار پیام توسط مدیر.</p></div>
    <div class="spaceChatHead hidden" id="spaceChatHead"><div class="spaceHeadTitle"><b id="spaceChatName">فضا</b><small id="spaceChatInfo">گروه NOVA</small></div><div class="spaceHeadActions"><button type="button" id="spaceAddMember" class="plusMemberBtn" title="افزودن یک عضو">＋</button><button type="button" class="fullScreenBtn" data-fullscreen="spaceConversation" title="تمام‌صفحه">⛶</button><button type="button" id="spaceLockToggle" class="secondary hidden">🔓 بازکردن ارسال</button><button type="button" id="spaceBanMember" class="dangerBtn">محروم‌سازی</button><button type="button" id="copySpaceInvite" class="secondary">کد دعوت</button><button type="button" id="spaceBack" class="secondary">بازگشت</button></div></div>
-   <div id="spacePollTools" class="spacePollTools hidden"><div class="spacePollCreate"><b>📊 ساخت نظرسنجی</b><select id="pollTemplate"><option value="attendance">حضور و غیاب</option><option value="yes_no">بله / خیر</option><option value="custom">نظرسنجی دلخواه</option></select><input id="pollTitle" maxlength="180" placeholder="عنوان نظرسنجی"><button type="button" id="createPoll" class="secondary">＋ ایجاد نظرسنجی</button></div><div id="spacePollList" class="spacePollList"></div></div><div id="spaceMessages" class="dmMessages hidden"></div>
+   <div id="spacePollTools" class="spacePollTools"><div id="spacePollCreatePanel" class="spacePollCreate hidden"><b>📊 ساخت نظرسنجی</b><select id="pollTemplate"><option value="attendance">حضور و غیاب</option><option value="yes_no">بله / خیر</option><option value="custom">نظرسنجی دلخواه</option></select><input id="pollTitle" maxlength="180" placeholder="عنوان نظرسنجی"><button type="button" id="createPoll" class="secondary">＋ ایجاد نظرسنجی</button></div><div id="spacePollList" class="spacePollList"></div></div><div id="spaceMessages" class="dmMessages hidden"></div>
    <form id="spaceComposer" class="dmComposer hidden"><label class="spaceAttach" for="spaceImage" title="ارسال عکس">📷</label><input id="spaceImage" type="file" accept="image/*" hidden><label class="spaceAttach" for="spaceVideo" title="ارسال فیلم">🎬</label><input id="spaceVideo" type="file" accept="video/mp4,video/webm,video/quicktime" hidden><input id="spaceText" maxlength="2000" placeholder="پیام یا عکس بفرست..."><button type="button" id="spaceVoice" class="secondary">🎙 ویس</button><button type="button" id="spaceVoiceCancel" class="secondary hidden">✖ لغو</button><button id="spaceSend">ارسال</button></form>
   </div>
  </div>
@@ -1263,7 +1263,7 @@ async function sendRequest(){
   try{history.replaceState(null,'',location.pathname+location.search+'#space='+encodeURIComponent(sp.id));}catch(e){location.hash='space='+encodeURIComponent(sp.id);}
   $('spaceWelcome').classList.add('hidden');$('spaceChatHead').classList.remove('hidden');$('spaceMessages').classList.remove('hidden');
   $('spaceChatName').textContent=sp.name;$('spaceChatInfo').textContent=sp.space_type==='group'?'گروه چندنفره':'کانال انتشار پیام';
-  const {data:mySpaceRole}=await db.from('nova_space_members').select('role').eq('space_id',sp.id).eq('user_id',user.id).maybeSingle();const canManage=!!(isNovaOwner||sp.owner_id===user?.id||['admin','moderator','teacher'].includes(mySpaceRole?.role));$('spacePollTools').classList.toggle('hidden',!canManage);
+  const {data:mySpaceRole}=await db.from('nova_space_members').select('role').eq('space_id',sp.id).eq('user_id',user.id).maybeSingle();const canManage=!!(isNovaOwner||sp.owner_id===user?.id||['admin','moderator','teacher'].includes(mySpaceRole?.role));$('spacePollTools').classList.remove('hidden');$('spacePollCreatePanel').classList.toggle('hidden',!canManage);
   $('spaceLockToggle').classList.toggle('hidden',!canManage||sp.space_type!=='group');
   $('spaceLockToggle').textContent=sp.locked?'🔓 بازکردن ارسال':'🔒 فقط مدیر پیام بدهد';
   $('spaceAddMember').classList.toggle('hidden',!canManage);
@@ -1377,7 +1377,7 @@ async function sendRequest(){
   if(!activeSpace||!user)return;
   const template=$('pollTemplate').value;
   let title=$('pollTitle').value.trim();
-  if(template==='attendance'&&!title)title='حضور و غیاب '+novaPersianDate();
+  if(template==='attendance'){const stamp=novaPersianDate();title=title?(title.includes(stamp)?title:title+' · '+stamp):'حضور و غیاب '+stamp;}
   if(template==='yes_no'&&!title)title='نظرسنجی '+novaPersianDate();
   if(title.length<2){spaceStatus('عنوان نظرسنجی را وارد کن.');return;}
   const button=$('createPoll');button.disabled=true;
@@ -1483,7 +1483,7 @@ async function sendRequest(){
  $('createSpace').onclick=createSpace;$('joinSpace').onclick=joinSpace;$('spaceComposer').onsubmit=sendSpaceMessage;
  $('spaceImage').onchange=e=>{const f=e.target.files?.[0];if(f)sendSpaceImage(f);e.target.value='';};
  $('spaceVideo').onchange=e=>{const f=e.target.files?.[0];if(f)sendSpaceVideo(f);e.target.value='';};
- $('spaceBack').onclick=()=>{$('spacePollTools').classList.add('hidden');$('spacePollList').innerHTML='';activeSpace=null;$('spaceChatHead').classList.add('hidden');$('spaceMessages').classList.add('hidden');$('spaceComposer').classList.add('hidden');$('spaceWelcome').classList.remove('hidden');};
+ $('spaceBack').onclick=()=>{$('spacePollTools').classList.add('hidden');$('spacePollCreatePanel').classList.add('hidden');$('spacePollList').innerHTML='';activeSpace=null;$('spaceChatHead').classList.add('hidden');$('spaceMessages').classList.add('hidden');$('spaceComposer').classList.add('hidden');$('spaceWelcome').classList.remove('hidden');};
  $('copySpaceInvite').onclick=async()=>{if(!activeSpace)return;try{await copyText(activeSpace.invite_code);spaceStatus('کد دعوت کپی شد: '+activeSpace.invite_code);}catch(e){spaceStatus(e.message);}};
 
  // Polling خودکار حذف شد؛ دریافت پیام‌ها فقط با Realtime انجام می‌شود.
