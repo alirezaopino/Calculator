@@ -9,11 +9,11 @@ alter table public.profiles add constraint profiles_last_name_length check(char_
 
 create or replace function public.nova_space_can_moderate(p_space_id uuid)
 returns boolean language sql stable security definer set search_path=public,pg_temp
-as $
+as $$
  select public.nova_is_app_owner()
  or exists(select 1 from public.nova_spaces s where s.id=p_space_id and s.owner_id=auth.uid())
  or exists(select 1 from public.nova_space_members m where m.space_id=p_space_id and m.user_id=auth.uid() and m.role in ('admin','moderator','teacher'));
-$;
+$$;
 revoke all on function public.nova_space_can_moderate(uuid) from public,anon;
 grant execute on function public.nova_space_can_moderate(uuid) to authenticated;
 
