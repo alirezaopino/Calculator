@@ -167,6 +167,10 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
 }
 
 
+/* Poll result progress bars */
+.pollProgressTrack{height:7px;border-radius:20px;background:#20384d;overflow:hidden;margin-top:7px}
+.pollProgressFill{height:100%;border-radius:20px;background:linear-gradient(90deg,#269cde,#5b78f0);transition:width .25s ease}
+#spaceManageTeacher{font-size:11px;border-color:#37617c;background:#17364d}
 /* NOVA PROFILE NAMES + POLLS */
 #profileCard #usernameProfile,#profileCard #firstNameInput,#profileCard #lastNameInput{width:100%;margin:7px 0;background:#142331;border:1px solid var(--line);border-radius:11px;padding:11px;color:var(--text)}
 .spacePollTools{padding:10px 12px;border-bottom:1px solid var(--line);background:var(--card);max-height:34vh;overflow:auto}
@@ -501,7 +505,7 @@ button.dangerBtn,.deleteMsg,.dmDelete,.dmContactRemove{background:#613044!import
   </aside>
   <div class="spaceConversation">
    <div class="spaceWelcome" id="spaceWelcome"><div class="spaceWelcomeIcon">✦</div><h2>فضای گفت‌وگوی خودت را بساز</h2><p>گروه برای گفتگوهای چندنفره؛ کانال برای انتشار پیام توسط مدیر.</p></div>
-   <div class="spaceChatHead hidden" id="spaceChatHead"><div class="spaceHeadTitle"><b id="spaceChatName">فضا</b><small id="spaceChatInfo">گروه NOVA</small></div><div class="spaceHeadActions"><button type="button" id="spaceAddMember" class="plusMemberBtn" title="افزودن یک عضو">＋</button><button type="button" class="fullScreenBtn" data-fullscreen="spaceConversation" title="تمام‌صفحه">⛶</button><button type="button" id="spaceLockToggle" class="secondary hidden">🔓 بازکردن ارسال</button><button type="button" id="spaceBanMember" class="dangerBtn">محروم‌سازی</button><button type="button" id="copySpaceInvite" class="secondary">کد دعوت</button><button type="button" id="spaceBack" class="secondary">بازگشت</button></div></div>
+   <div class="spaceChatHead hidden" id="spaceChatHead"><div class="spaceHeadTitle"><b id="spaceChatName">فضا</b><small id="spaceChatInfo">گروه NOVA</small></div><div class="spaceHeadActions"><button type="button" id="spaceAddMember" class="plusMemberBtn" title="افزودن یک عضو">＋</button><button type="button" id="spaceManageTeacher" class="secondary" title="تعیین یا حذف معلم">👨‍🏫 معلم</button><button type="button" class="fullScreenBtn" data-fullscreen="spaceConversation" title="تمام‌صفحه">⛶</button><button type="button" id="spaceLockToggle" class="secondary hidden">🔓 بازکردن ارسال</button><button type="button" id="spaceBanMember" class="dangerBtn">محروم‌سازی</button><button type="button" id="copySpaceInvite" class="secondary">کد دعوت</button><button type="button" id="spaceBack" class="secondary">بازگشت</button></div></div>
    <div id="spacePollTools" class="spacePollTools"><div id="spacePollCreatePanel" class="spacePollCreate hidden"><b>📊 ساخت نظرسنجی</b><select id="pollTemplate"><option value="attendance">حضور و غیاب</option><option value="yes_no">بله / خیر</option><option value="custom">نظرسنجی دلخواه</option></select><input id="pollTitle" maxlength="180" placeholder="عنوان نظرسنجی"><button type="button" id="createPoll" class="secondary">＋ ایجاد نظرسنجی</button></div><div id="spacePollList" class="spacePollList"></div></div><div id="spaceMessages" class="dmMessages hidden"></div>
    <form id="spaceComposer" class="dmComposer hidden"><label class="spaceAttach" for="spaceImage" title="ارسال عکس">📷</label><input id="spaceImage" type="file" accept="image/*" hidden><label class="spaceAttach" for="spaceVideo" title="ارسال فیلم">🎬</label><input id="spaceVideo" type="file" accept="video/mp4,video/webm,video/quicktime" hidden><input id="spaceText" maxlength="2000" placeholder="پیام یا عکس بفرست..."><button type="button" id="spaceVoice" class="secondary">🎙 ویس</button><button type="button" id="spaceVoiceCancel" class="secondary hidden">✖ لغو</button><button id="spaceSend">ارسال</button></form>
   </div>
@@ -1352,7 +1356,10 @@ async function sendRequest(){
      if(vote.error){spaceStatus(vote.error.code==='23505'?'قبلاً رأی داده‌ای.':vote.error.message);button.disabled=false;}
      else{spaceStatus('رأی تو ثبت شد.');await loadSpacePolls();}
     };
-    line.append(button);card.append(line);
+    line.append(button);
+    const track=document.createElement('div');track.className='pollProgressTrack';
+    const fill=document.createElement('div');fill.className='pollProgressFill';fill.style.width=(total+ n ? Math.round(n/(total+n)*100):0)+'%';track.append(fill);line.append(track);
+    card.append(line);
    }
    const totalLine=document.createElement('small');totalLine.textContent='مجموع رأی‌ها: '+total;card.append(totalLine);
    if(manager){
@@ -1447,6 +1454,19 @@ async function sendRequest(){
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});});
  window.addEventListener("pagehide",()=>{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});});
 
+ async function manageSpaceTeacher(){
+  if(!activeSpace||!(isNovaOwner||activeSpace.owner_id===user?.id)){spaceStatus('فقط مالک گروه می‌تواند معلم تعیین کند.');return;}
+  const name=prompt('نام کاربری عضو گروه را وارد کن:');if(!name)return;
+  if(!USER_RE.test(name.trim())){spaceStatus('نام کاربری معتبر نیست.');return;}
+  const action=prompt('برای تعیین معلم عدد ۱ و برای برداشتن نقش معلم عدد ۲ را وارد کن.','1');
+  if(action===null)return;
+  if(!['1','2'].includes(action.trim())){spaceStatus('گزینه معتبر نیست.');return;}
+  const result=await db.rpc('nova_set_space_teacher',{p_space_id:activeSpace.id,p_username:name.trim(),p_make_teacher:action.trim()==='1'});
+  if(result.error){spaceStatus('تغییر نقش انجام نشد: '+result.error.message);return;}
+  spaceStatus(action.trim()==='1'?'نقش معلم برای عضو ثبت شد.':'نقش معلم برداشته شد.');
+  await loadSpacePolls();
+ }
+ $('spaceManageTeacher')?.addEventListener('click',manageSpaceTeacher);
  async function addSpaceMember(){
   if(!activeSpace||!(isNovaOwner||activeSpace.owner_id===user?.id)){spaceStatus('فقط مالک فضا یا مالک برنامه می‌تواند عضو اضافه کند.');return;}
   const name=prompt('نام کاربری یک نفر را وارد کن:');if(!name)return;
