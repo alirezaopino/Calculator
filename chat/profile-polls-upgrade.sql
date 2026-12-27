@@ -109,7 +109,7 @@ returns void
 language plpgsql
 security definer
 set search_path=public,pg_temp
-as $
+as $$
 declare
  v_target uuid;
 begin
@@ -126,7 +126,7 @@ begin
  set role=case when p_make_teacher then 'teacher' else 'member' end
  where space_id=p_space_id and user_id=v_target;
 end;
-$;
+$$;
 revoke all on function public.nova_set_space_teacher(uuid,text,boolean) from public,anon;
 grant execute on function public.nova_set_space_teacher(uuid,text,boolean) to authenticated;
 
