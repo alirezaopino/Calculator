@@ -1343,9 +1343,9 @@ async function sendRequest(){
    const heading=document.createElement('b');heading.textContent=poll.title;card.append(heading);
    const date=document.createElement('small');date.textContent=new Date(poll.created_at).toLocaleDateString('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'});card.append(date);
    const countMap=new Map((counts.data||[]).map(x=>[x.option_id,Number(x.vote_count)]));
-   let total=0;
+   let total=[...countMap.values()].reduce((sum,n)=>sum+n,0);
    for(const opt of opts.data||[]){
-    const n=countMap.get(opt.id)||0;total+=n;
+    const n=countMap.get(opt.id)||0;
     const line=document.createElement('div');line.className='spacePollOption';
     const button=document.createElement('button');button.type='button';button.className='secondary';
     button.textContent=(mine.data?.option_id===opt.id?'✓ ':'')+opt.label+' · '+n;
@@ -1358,7 +1358,7 @@ async function sendRequest(){
     };
     line.append(button);
     const track=document.createElement('div');track.className='pollProgressTrack';
-    const fill=document.createElement('div');fill.className='pollProgressFill';fill.style.width=(total+ n ? Math.round(n/(total+n)*100):0)+'%';track.append(fill);line.append(track);
+    const fill=document.createElement('div');fill.className='pollProgressFill';fill.style.width=(total ? Math.round(n/total*100):0)+'%';track.append(fill);line.append(track);
     card.append(line);
    }
    const totalLine=document.createElement('small');totalLine.textContent='مجموع رأی‌ها: '+total;card.append(totalLine);
