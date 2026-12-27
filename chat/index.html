@@ -170,6 +170,11 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
 /* Poll result progress bars */
 /* NOVA PROFILE NAMES + POLLS */
 #profileCard #usernameProfile,#profileCard #firstNameInput,#profileCard #lastNameInput{width:100%;margin:7px 0;background:#142331;border:1px solid var(--line);border-radius:11px;padding:11px;color:var(--text)}
+
+/* NOVA custom voice player */
+.novaAudioPlayer{display:flex;align-items:center;gap:11px;width:min(360px,100%);min-width:220px;padding:10px 13px;margin:8px 0;border:1px solid #47749a;border-radius:17px;background:linear-gradient(125deg,#183b58,#10283e);box-shadow:0 7px 20px #0003;color:#edf7ff;direction:ltr}
+.novaAudioPlay{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;padding:0;background:linear-gradient(135deg,#35a9ed,#596be8);color:white;font-size:16px}
+.novaAudioTrack{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.novaAudioTrack input{width:100%;height:5px;padding:0;margin:0;border:0;border-radius:8px;accent-color:#62c5ff;background:#46627a;cursor:pointer}.novaAudioTimes{display:flex;justify-content:space-between;font:11px/1.3 Vazirmatn,Tahoma,sans-serif;color:#b8d0e3}.novaAudioPlayer audio{display:none!important}
 </style>
 <style>
 .novaRulesModal{position:fixed;z-index:1000;inset:0;background:#020916d9;backdrop-filter:blur(12px);display:grid;place-items:center;padding:16px;overflow:auto}
@@ -579,6 +584,28 @@ try{
  }
 
  const db=createClient('https://iwlhikojxlfvyypjfocc.supabase.co','sb_publishable_GEFWDzdnMVa94PAUA76G8w_iJVIJbL1',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+ function makeNovaAudioPlayer(audio){
+  if(!audio||audio.dataset.novaPlayer==='1')return;
+  const src=audio.currentSrc||audio.src||audio.getAttribute('src');if(!src)return;
+  audio.dataset.novaPlayer='1';audio.controls=false;audio.preload='metadata';audio.setAttribute('playsinline','');
+  const wrap=document.createElement('div');wrap.className='novaAudioPlayer';
+  const play=document.createElement('button');play.type='button';play.className='novaAudioPlay';play.textContent='▶';play.setAttribute('aria-label','پخش ویس');
+  const track=document.createElement('div');track.className='novaAudioTrack';
+  const seek=document.createElement('input');seek.type='range';seek.min='0';seek.max='1000';seek.value='0';seek.setAttribute('aria-label','موقعیت پخش ویس');
+  const times=document.createElement('div');times.className='novaAudioTimes';
+  const current=document.createElement('span');current.textContent='0:00';const total=document.createElement('span');total.textContent='--:--';times.append(current,total);track.append(seek,times);wrap.append(play,track);
+  const fmt=n=>{if(!Number.isFinite(n))return'--:--';return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');};
+  const paint=()=>{current.textContent=fmt(audio.currentTime);if(Number.isFinite(audio.duration)&&audio.duration>0){total.textContent=fmt(audio.duration);seek.value=String(Math.round(audio.currentTime/audio.duration*1000));}};
+  play.addEventListener('click',async()=>{if(audio.paused){try{await audio.play();}catch{} }else audio.pause();});
+  audio.addEventListener('play',()=>play.textContent='Ⅱ');audio.addEventListener('pause',()=>play.textContent='▶');audio.addEventListener('ended',()=>{play.textContent='▶';audio.currentTime=0;paint();});
+  audio.addEventListener('loadedmetadata',paint);audio.addEventListener('timeupdate',paint);
+  seek.addEventListener('input',()=>{if(Number.isFinite(audio.duration))audio.currentTime=(Number(seek.value)/1000)*audio.duration;});
+  wrap.append(audio);audio.parentNode?.insertBefore(wrap,audio);wrap.append(audio);audio.style.display='none';paint();
+ }
+ const novaAudioObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType!==1)return;if(node.matches?.('audio'))makeNovaAudioPlayer(node);node.querySelectorAll?.('audio').forEach(makeNovaAudioPlayer);})));
+ novaAudioObserver.observe(document.body,{childList:true,subtree:true});
+ document.querySelectorAll('audio').forEach(makeNovaAudioPlayer);
+
  let user=null,username='',isNovaOwner=false,live=null,onlineIds=[],pendingAnon=null;const REPLY_TAG='~NOVA_REPLY~';let publicReply=null,privateReply=null;function packMessage(text,reply){return reply?REPLY_TAG+JSON.stringify({text:String(text||''),reply:{id:reply.id,username:reply.username,text:reply.text||''}}):String(text||'');}function unpackMessage(raw){if(typeof raw==='string'&&raw.startsWith(REPLY_TAG)){try{return JSON.parse(raw.slice(REPLY_TAG.length));}catch{}}return {text:String(raw||''),reply:null};}function replyMarkup(reply){return reply?'<div class="replyQuote"><b>'+esc(reply.username)+'</b><span>'+esc(reply.text||'پیام رسانه‌ای')+'</span></div>':'';}
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  async function copyText(value){const text=String(value??'');try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return true;}}catch{}const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();let ok=false;try{ok=document.execCommand('copy');}catch{}area.remove();if(!ok)throw new Error('کپی در این مرورگر پشتیبانی نمی‌شود.');return true;}
@@ -587,7 +614,7 @@ try{
  async function load(){const {data,error}=await db.from('messages').select('*').order('created_at',{ascending:true}).limit(100);if(error){setStatus('خطای دریافت پیام‌ها: '+error.message,true);return;}$('messages').innerHTML='';if(!data.length)$('messages').innerHTML='<div class="empty">هنوز پیامی نیست؛ اولین پیام را بفرست ✦</div>';data.forEach(add);}
  async function renderOnline(){if(!live)return;const state=live.presenceState();const ids=[...new Set(Object.values(state).flat().map(x=>x.user_id).filter(Boolean))];onlineIds=ids;$('onlineCount').textContent=String(ids.length);if(!ids.length){$('onlineUsers').innerHTML='<span class="muted">فعلاً کسی آنلاین نیست.</span>';return;}const {data}=await db.from('profiles').select('id,username,first_name,last_name').in('id',ids);const rows=data||[];$('onlineUsers').innerHTML=rows.map(p=>'<div class="onlineUser"><span class="dot"></span>'+esc([p.first_name,p.last_name].filter(Boolean).join(' ')||p.username)+' <small>@'+esc(p.username)+'</small>'+(p.id===user?.id?' (شما)':'')+'</div>').join('')||'<span class="muted">در حال نمایش اعضا...</span>';}
  async function startChat(){if(live)await db.removeChannel(live);await load();live=db.channel('nova-online',{config:{presence:{key:user.id}}}).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>add(p.new)).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>{const el=$('messages').querySelector('[data-id="'+p.old.id+'"]');if(el)el.remove();}).on('presence',{event:'sync'},renderOnline).subscribe(async status=>{if(status==='SUBSCRIBED'){await live.track({user_id:user.id});await renderOnline();}});}
- async function finishLogin(u){user=u;const {data:profile,error}=await db.from('profiles').select('username').eq('id',u.id).single();if(error||!profile){await db.auth.signOut();user=null;show(null);throw new Error('پروفایل حساب پیدا نشد. اگر حساب قدیمی ناشناس داری، باید حساب جدید بسازی.');}username=profile.username;const {data:ownerRow}=await db.from('nova_app_owners').select('user_id').eq('user_id',u.id).maybeSingle();isNovaOwner=!!ownerRow;show(u);await loadRequests();await loadDmPreference();$('profileCard').classList.remove('hidden');$('privateTools').classList.remove('hidden');setStatus('خوش آمدی، '+username+'!');await loadMyProfile();await startChat();await loadDmContacts();await loadSpaces();await restoreLastSpace();if(requestChannel)await db.removeChannel(requestChannel);requestChannel=db.channel('nova-requests-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'dm_requests',filter:'recipient_id=eq.'+user.id},()=>loadRequests()).subscribe();}
+ async function finishLogin(u){user=u;const {data:profile,error}=await db.from('profiles').select('username').eq('id',u.id).single();if(error)throw new Error('نشست حساب حفظ شد، اما دریافت پروفایل ناموفق بود: '+error.message);if(!profile)throw new Error('نشست حساب حفظ شد، اما پروفایل این حساب پیدا نشد.');username=profile.username;const {data:ownerRow}=await db.from('nova_app_owners').select('user_id').eq('user_id',u.id).maybeSingle();isNovaOwner=!!ownerRow;show(u);await loadRequests();await loadDmPreference();$('profileCard').classList.remove('hidden');$('privateTools').classList.remove('hidden');setStatus('خوش آمدی، '+username+'!');await loadMyProfile();await startChat();await loadDmContacts();await loadSpaces();await restoreLastSpace();if(requestChannel)await db.removeChannel(requestChannel);requestChannel=db.channel('nova-requests-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'dm_requests',filter:'recipient_id=eq.'+user.id},()=>loadRequests()).subscribe();}
  async function createAccount(){
   const name=$('displayName').value.trim(),pass=$('password').value;
   if(!USER_RE.test(name)){setStatus('نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد.',true);return;}
