@@ -102,7 +102,35 @@ $$;
 revoke all on function public.nova_poll_roster(uuid) from public,anon;
 grant execute on function public.nova_poll_roster(uuid) to authenticated;
 
-do $$ begin
+
+-- Only the space owner or app owner can appoint/remove teachers.
+create or replace function public.nova_set_space_teacher(p_space_id uuid,p_username text,p_make_teacher boolean)
+returns void
+language plpgsql
+security definer
+set search_path=public,pg_temp
+as $
+declare
+ v_target uuid;
+begin
+ if auth.uid() is null then raise exception 'ورود لازم است.'; end if;
+ if not (public.nova_is_app_owner() or exists(select 1 from public.nova_spaces s where s.id=p_space_id and s.owner_id=auth.uid())) then
+  raise exception 'فقط مالک گروه می‌تواند معلم تعیین کند.';
+ end if;
+ select id into v_target from public.profiles where lower(username)=lower(trim(p_username)) limit 1;
+ if v_target is null then raise exception 'این نام کاربری پیدا نشد.'; end if;
+ if not exists(select 1 from public.nova_space_members where space_id=p_space_id and user_id=v_target) then
+  raise exception 'این کاربر عضو گروه نیست؛ ابتدا او را اضافه کن.';
+ end if;
+ update public.nova_space_members
+ set role=case when p_make_teacher then 'teacher' else 'member' end
+ where space_id=p_space_id and user_id=v_target;
+end;
+$;
+revoke all on function public.nova_set_space_teacher(uuid,text,boolean) from public,anon;
+grant execute on function public.nova_set_space_teacher(uuid,text,boolean) to authenticated;
+
+do $ begin
  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='nova_polls') then alter publication supabase_realtime add table public.nova_polls; end if;
  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='nova_poll_votes') then alter publication supabase_realtime add table public.nova_poll_votes; end if;
 end $$;
