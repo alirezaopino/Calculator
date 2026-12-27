@@ -1244,9 +1244,15 @@ async function sendRequest(){
   $('roomSubtitle').textContent='فضا از روی لینک ذخیره‌شده باز شد';
   await openSpace(sp);
  }
- let spaceChannel=null;
+ let spaceChannel=null,canManage=false;
  async function openSpace(sp){
   activeSpace=sp;
+  canManage=!!(isNovaOwner||sp.owner_id===user?.id);
+  if(user&&sp.space_type==='group'){
+   const {data:spaceMember,error:spaceMemberError}=await db.from('nova_space_members').select('role').eq('space_id',sp.id).eq('user_id',user.id).maybeSingle();
+   if(spaceMemberError)throw spaceMemberError;
+   canManage=canManage||['owner','admin','moderator'].includes(String(spaceMember?.role||'').toLowerCase());
+  }
   if(spaceChannel){await db.removeChannel(spaceChannel);spaceChannel=null;}
   spaceChannel=db.channel('nova-space-'+sp.id)
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'nova_space_messages',filter:'space_id=eq.'+sp.id},()=>loadSpaceMessages())
