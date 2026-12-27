@@ -130,7 +130,7 @@ $$;
 revoke all on function public.nova_set_space_teacher(uuid,text,boolean) from public,anon;
 grant execute on function public.nova_set_space_teacher(uuid,text,boolean) to authenticated;
 
-do $ begin
+do $$ begin
  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='nova_polls') then alter publication supabase_realtime add table public.nova_polls; end if;
  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='nova_poll_votes') then alter publication supabase_realtime add table public.nova_poll_votes; end if;
 end $$;
