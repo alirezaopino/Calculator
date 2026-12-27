@@ -168,18 +168,8 @@ button.secondary,.toolBtn,.refreshBtn{background:#17334a;border:1px solid #31546
 
 
 /* Poll result progress bars */
-.pollProgressTrack{height:7px;border-radius:20px;background:#20384d;overflow:hidden;margin-top:7px}
-.pollProgressFill{height:100%;border-radius:20px;background:linear-gradient(90deg,#269cde,#5b78f0);transition:width .25s ease}
-#spaceManageTeacher{font-size:11px;border-color:#37617c;background:#17364d}
 /* NOVA PROFILE NAMES + POLLS */
 #profileCard #usernameProfile,#profileCard #firstNameInput,#profileCard #lastNameInput{width:100%;margin:7px 0;background:#142331;border:1px solid var(--line);border-radius:11px;padding:11px;color:var(--text)}
-.spacePollTools{padding:10px 12px;border-bottom:1px solid var(--line);background:var(--card);max-height:34vh;overflow:auto}
-.spacePollCreate{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-items:center}.spacePollCreate>b{grid-column:1/-1}
-.spacePollCreate input,.spacePollCreate select{min-width:0;background:#142331;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px}.spacePollCreate button{grid-column:1/-1}
-.spacePollList{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;margin-top:10px}
-.spacePollCard{background:var(--side);border:1px solid var(--line);border-radius:13px;padding:11px;display:flex;flex-direction:column;gap:7px;min-width:0}.spacePollCard>b{font-size:14px}.spacePollCard>small{color:var(--mut)}
-.spacePollOption button{width:100%;text-align:right;padding:8px;border-radius:9px}.spacePollRoster{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:7px}.spacePollRoster>div{background:#162b36;border-radius:8px;padding:7px;display:grid;gap:4px}.spacePollRoster strong{font-size:12px}.spacePollRoster small,.spacePollRoster div div{font-size:11px;color:var(--mut)}
-@media(max-width:600px){.spacePollCreate{grid-template-columns:1fr}.spacePollCreate>b,.spacePollCreate button{grid-column:auto}.spacePollTools{max-height:38vh}}
 </style>
 <style>
 .novaRulesModal{position:fixed;z-index:1000;inset:0;background:#020916d9;backdrop-filter:blur(12px);display:grid;place-items:center;padding:16px;overflow:auto}
@@ -505,8 +495,8 @@ button.dangerBtn,.deleteMsg,.dmDelete,.dmContactRemove{background:#613044!import
   </aside>
   <div class="spaceConversation">
    <div class="spaceWelcome" id="spaceWelcome"><div class="spaceWelcomeIcon">✦</div><h2>فضای گفت‌وگوی خودت را بساز</h2><p>گروه برای گفتگوهای چندنفره؛ کانال برای انتشار پیام توسط مدیر.</p></div>
-   <div class="spaceChatHead hidden" id="spaceChatHead"><div class="spaceHeadTitle"><b id="spaceChatName">فضا</b><small id="spaceChatInfo">گروه NOVA</small></div><div class="spaceHeadActions"><button type="button" id="spaceAddMember" class="plusMemberBtn" title="افزودن یک عضو">＋</button><button type="button" id="spaceManageTeacher" class="secondary" title="تعیین یا حذف معلم">👨‍🏫 معلم</button><button type="button" class="fullScreenBtn" data-fullscreen="spaceConversation" title="تمام‌صفحه">⛶</button><button type="button" id="spaceLockToggle" class="secondary hidden">🔓 بازکردن ارسال</button><button type="button" id="spaceBanMember" class="dangerBtn">محروم‌سازی</button><button type="button" id="copySpaceInvite" class="secondary">کد دعوت</button><button type="button" id="spaceBack" class="secondary">بازگشت</button></div></div>
-   <div id="spacePollTools" class="spacePollTools"><div id="spacePollCreatePanel" class="spacePollCreate hidden"><b>📊 ساخت نظرسنجی</b><select id="pollTemplate"><option value="attendance">حضور و غیاب</option><option value="yes_no">بله / خیر</option><option value="custom">نظرسنجی دلخواه</option></select><input id="pollTitle" maxlength="180" placeholder="عنوان نظرسنجی"><button type="button" id="createPoll" class="secondary">＋ ایجاد نظرسنجی</button></div><div id="spacePollList" class="spacePollList"></div></div><div id="spaceMessages" class="dmMessages hidden"></div>
+   <div class="spaceChatHead hidden" id="spaceChatHead"><div class="spaceHeadTitle"><b id="spaceChatName">فضا</b><small id="spaceChatInfo">گروه NOVA</small></div><div class="spaceHeadActions"><button type="button" id="spaceAddMember" class="plusMemberBtn" title="افزودن یک عضو">＋</button><button type="button" class="fullScreenBtn" data-fullscreen="spaceConversation" title="تمام‌صفحه">⛶</button><button type="button" id="spaceLockToggle" class="secondary hidden">🔓 بازکردن ارسال</button><button type="button" id="spaceBanMember" class="dangerBtn">محروم‌سازی</button><button type="button" id="copySpaceInvite" class="secondary">کد دعوت</button><button type="button" id="spaceBack" class="secondary">بازگشت</button></div></div>
+   <div id="spaceMessages" class="dmMessages hidden"></div>
    <form id="spaceComposer" class="dmComposer hidden"><label class="spaceAttach" for="spaceImage" title="ارسال عکس">📷</label><input id="spaceImage" type="file" accept="image/*" hidden><label class="spaceAttach" for="spaceVideo" title="ارسال فیلم">🎬</label><input id="spaceVideo" type="file" accept="video/mp4,video/webm,video/quicktime" hidden><input id="spaceText" maxlength="2000" placeholder="پیام یا عکس بفرست..."><button type="button" id="spaceVoice" class="secondary">🎙 ویس</button><button type="button" id="spaceVoiceCancel" class="secondary hidden">✖ لغو</button><button id="spaceSend">ارسال</button></form>
   </div>
  </div>
@@ -1260,21 +1250,18 @@ async function sendRequest(){
   if(spaceChannel){await db.removeChannel(spaceChannel);spaceChannel=null;}
   spaceChannel=db.channel('nova-space-'+sp.id)
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'nova_space_messages',filter:'space_id=eq.'+sp.id},()=>loadSpaceMessages())
-   .on('postgres_changes',{event:'INSERT',schema:'public',table:'nova_polls',filter:'space_id=eq.'+sp.id},()=>loadSpacePolls())
-   .on('postgres_changes',{event:'INSERT',schema:'public',table:'nova_poll_votes'},()=>loadSpacePolls())
    .on('postgres_changes',{event:'DELETE',schema:'public',table:'nova_space_messages',filter:'space_id=eq.'+sp.id},payload=>{const el=$('spaceMessages').querySelector('[data-space-id="'+payload.old.id+'"]');if(el)el.remove();})
    .subscribe();
   try{history.replaceState(null,'',location.pathname+location.search+'#space='+encodeURIComponent(sp.id));}catch(e){location.hash='space='+encodeURIComponent(sp.id);}
   $('spaceWelcome').classList.add('hidden');$('spaceChatHead').classList.remove('hidden');$('spaceMessages').classList.remove('hidden');
   $('spaceChatName').textContent=sp.name;$('spaceChatInfo').textContent=sp.space_type==='group'?'گروه چندنفره':'کانال انتشار پیام';
-  const {data:mySpaceRole}=await db.from('nova_space_members').select('role').eq('space_id',sp.id).eq('user_id',user.id).maybeSingle();const canManage=!!(isNovaOwner||sp.owner_id===user?.id||['admin','moderator','teacher'].includes(mySpaceRole?.role));$('spacePollTools').classList.remove('hidden');$('spacePollCreatePanel').classList.toggle('hidden',!canManage);
   $('spaceLockToggle').classList.toggle('hidden',!canManage||sp.space_type!=='group');
   $('spaceLockToggle').textContent=sp.locked?'🔓 بازکردن ارسال':'🔒 فقط مدیر پیام بدهد';
   $('spaceAddMember').classList.toggle('hidden',!canManage);
   $('spaceBanMember').classList.toggle('hidden',!canManage);
   $('spaceComposer').classList.toggle('hidden',(sp.space_type==='channel'&&sp.owner_id!==user?.id&&!isNovaOwner)||(sp.space_type==='group'&&!!sp.locked&&!canManage));
   $('spaceText').placeholder=sp.space_type==='channel'?'نوشتن پست جدید در کانال...':'پیام به اعضای گروه...';
-  await loadSpaceMessages();await loadSpacePolls();await loadSpaces();
+  await loadSpaceMessages();await loadSpaces();
  }
  async function saveSpaceImage(path){try{spaceStatus('در حال آماده‌سازی عکس برای ذخیره...');const {data,error}=await db.storage.from('nova-media').createSignedUrl(path,120);if(error||!data?.signedUrl)throw error||new Error('لینک عکس ساخته نشد');const response=await fetch(data.signedUrl);if(!response.ok)throw new Error('دریافت عکس ناموفق بود');const blob=await response.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='NOVA-CHAT-'+(path.split('/').pop()||'image');document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);spaceStatus('درخواست ذخیره عکس انجام شد.');}catch(e){spaceStatus('ذخیره عکس ناموفق بود: '+(e?.message||'خطای ناشناخته'));}}
  let spaceMessagesLoading=false,spaceRefreshPending=false;
@@ -1317,104 +1304,6 @@ async function sendRequest(){
   }finally{spaceMessagesLoading=false;if(spaceRefreshPending){spaceRefreshPending=false;queueMicrotask(()=>loadSpaceMessages());}}
  }
  
- function novaPersianDate(){
-  const parts=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).formatToParts(new Date());
-  const get=t=>parts.find(p=>p.type===t)?.value||'';
-  return get('weekday')+' '+get('day')+' '+get('month')+' ماه '+get('year');
- }
- async function loadSpacePolls(){
-  if(!activeSpace||!user)return;
-  const sid=activeSpace.id,box=$('spacePollList');
-  box.innerHTML='<div class="muted">در حال دریافت نظرسنجی‌ها...</div>';
-  const result=await db.from('nova_polls').select('*').eq('space_id',sid).order('created_at',{ascending:false}).limit(30);
-  if(activeSpace?.id!==sid)return;
-  if(result.error){box.textContent='نظرسنجی‌ها در دسترس نیستند؛ SQL آپدیت جدید را اجرا کن. '+result.error.message;return;}
-  box.innerHTML='';
-  if(!result.data?.length){box.textContent='هنوز نظرسنجی‌ای ساخته نشده.';return;}
-  const owner=await db.from('nova_app_owners').select('user_id').eq('user_id',user.id).maybeSingle();
-  const {data:myRole}=await db.from('nova_space_members').select('role').eq('space_id',sid).eq('user_id',user.id).maybeSingle();const manager=!!owner.data||activeSpace.owner_id===user.id||['admin','moderator','teacher'].includes(myRole?.role);
-  for(const poll of result.data){
-   if(activeSpace?.id!==sid)break;
-   const opts=await db.from('nova_poll_options').select('*').eq('poll_id',poll.id).order('sort_order');
-   const counts=await db.rpc('nova_poll_counts',{p_poll_id:poll.id});
-   const mine=await db.from('nova_poll_votes').select('option_id').eq('poll_id',poll.id).eq('user_id',user.id).maybeSingle();
-   if(opts.error||counts.error){const warning=document.createElement('small');warning.textContent=opts.error?.message||counts.error?.message||'خطای دریافت';box.append(warning);continue;}
-   const card=document.createElement('article');card.className='spacePollCard';
-   const heading=document.createElement('b');heading.textContent=poll.title;card.append(heading);
-   const date=document.createElement('small');date.textContent=new Date(poll.created_at).toLocaleDateString('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'});card.append(date);
-   const countMap=new Map((counts.data||[]).map(x=>[x.option_id,Number(x.vote_count)]));
-   let total=[...countMap.values()].reduce((sum,n)=>sum+n,0);
-   for(const opt of opts.data||[]){
-    const n=countMap.get(opt.id)||0;
-    const line=document.createElement('div');line.className='spacePollOption';
-    const button=document.createElement('button');button.type='button';button.className='secondary';
-    button.textContent=(mine.data?.option_id===opt.id?'✓ ':'')+opt.label+' · '+n;
-    button.disabled=!!mine.data;
-    button.onclick=async()=>{
-     button.disabled=true;
-     const vote=await db.from('nova_poll_votes').insert({poll_id:poll.id,option_id:opt.id,user_id:user.id});
-     if(vote.error){spaceStatus(vote.error.code==='23505'?'قبلاً رأی داده‌ای.':vote.error.message);button.disabled=false;}
-     else{spaceStatus('رأی تو ثبت شد.');await loadSpacePolls();}
-    };
-    line.append(button);
-    const track=document.createElement('div');track.className='pollProgressTrack';
-    const fill=document.createElement('div');fill.className='pollProgressFill';fill.style.width=(total ? Math.round(n/total*100):0)+'%';track.append(fill);line.append(track);
-    card.append(line);
-   }
-   const totalLine=document.createElement('small');totalLine.textContent='مجموع رأی‌ها: '+total;card.append(totalLine);
-   if(manager){
-    const rosterResult=await db.rpc('nova_poll_roster',{p_poll_id:poll.id});
-    if(!rosterResult.error){
-     const roster=document.createElement('div');roster.className='spacePollRoster';
-     const label=document.createElement('b');label.textContent='فهرست اسامی و نام خانوادگی‌ها (ویژه مدیر)';roster.append(label);
-     for(const opt of opts.data||[]){
-      const group=document.createElement('div');const title=document.createElement('strong');title.textContent=opt.label;group.append(title);
-      const names=(rosterResult.data||[]).filter(v=>v.option_id===opt.id);
-      if(!names.length){const empty=document.createElement('small');empty.textContent='هنوز کسی انتخاب نکرده.';group.append(empty);}
-      for(const person of names){const item=document.createElement('div');item.textContent=[person.first_name,person.last_name].filter(Boolean).join(' ')||'نام ثبت نشده';item.title='@'+person.username;group.append(item);}
-      roster.append(group);
-     }
-     card.append(roster);
-    }
-   }
-   box.append(card);
-  }
- }
- async function createSpacePoll(){
-  if(!activeSpace||!user)return;
-  const template=$('pollTemplate').value;
-  let title=$('pollTitle').value.trim();
-  if(template==='attendance'){const stamp=novaPersianDate();title=title?(title.includes(stamp)?title:title+' · '+stamp):'حضور و غیاب '+stamp;}
-  if(template==='yes_no'&&!title)title='نظرسنجی '+novaPersianDate();
-  if(title.length<2){spaceStatus('عنوان نظرسنجی را وارد کن.');return;}
-  const button=$('createPoll');button.disabled=true;
-  try{
-   const created=await db.from('nova_polls').insert({space_id:activeSpace.id,created_by:user.id,title,template}).select('*').single();
-   if(created.error)throw created.error;
-   let labels=[];
-   if(template==='attendance')labels=['حاضر','غایب'];
-   else if(template==='yes_no')labels=['بله','خیر'];
-   else{
-    const raw=prompt('گزینه‌ها را با ویرگول جدا کن:','گزینه اول, گزینه دوم');
-    if(raw===null){await db.from('nova_polls').delete().eq('id',created.data.id);return;}
-    labels=raw.split(',').map(x=>x.trim()).filter(Boolean);
-   }
-   if(labels.length<2)throw new Error('حداقل دو گزینه لازم است.');
-   const inserted=await db.from('nova_poll_options').insert(labels.map((label,i)=>({poll_id:created.data.id,label,sort_order:i})));
-   if(inserted.error)throw inserted.error;
-   $('pollTitle').value='';spaceStatus('نظرسنجی ساخته شد.');await loadSpacePolls();
-  }catch(error){spaceStatus('ساخت نظرسنجی ناموفق بود: '+(error.message||error));}
-  finally{button.disabled=false;}
- }
- $('createPoll')?.addEventListener('click',createSpacePoll);
-
- let spaceSendBusy=false;async function sendSpaceMessage(e){
-  e.preventDefault();if(spaceSendBusy||!activeSpace||!user)return;const content=$('spaceText').value.trim();if(!content)return;
-  spaceSendBusy=true;$('spaceSend').disabled=true;
-  try{const spaceId=activeSpace.id;const {error}=await db.from('nova_space_messages').insert({space_id:spaceId,sender_id:user.id,sender_username:username,content});
-  if(error)spaceStatus('ارسال ناموفق: '+error.message);else{$('spaceText').value='';await loadSpaceMessages();}}
-  finally{spaceSendBusy=false;$('spaceSend').disabled=false;}
- }
  async function deleteSpaceMessage(id){if(!confirm('این پیام برای همه حذف شود؟'))return;const {error}=await db.from('nova_space_messages').delete().eq('id',id);if(error)spaceStatus('حذف ناموفق: '+error.message);else await loadSpaceMessages();}
  async function sendSpaceImage(file){if(!activeSpace||!user||!file)return;if(!file.type.startsWith('image/')){spaceStatus('فقط فایل تصویری انتخاب کن.');return;}if(file.size>10*1024*1024){spaceStatus('حجم عکس باید کمتر از ۱۰ مگابایت باشد.');return;}spaceStatus('در حال بارگذاری عکس...');const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase();const path=user.id+'/spaces/'+activeSpace.id+'/'+Date.now()+'.'+ext;const up=await db.storage.from('nova-media').upload(path,file,{upsert:false,contentType:file.type});if(up.error){spaceStatus('بارگذاری عکس ناموفق: '+up.error.message);return;}const ins=await db.from('nova_space_messages').insert({space_id:activeSpace.id,sender_id:user.id,sender_username:username,content:'~NOVA_SPACE_IMAGE~'+path});if(ins.error){spaceStatus('ثبت عکس ناموفق: '+ins.error.message);return;}spaceStatus('عکس ارسال شد.');await loadSpaceMessages();}
  
@@ -1454,19 +1343,6 @@ async function sendRequest(){
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});});
  window.addEventListener("pagehide",()=>{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});});
 
- async function manageSpaceTeacher(){
-  if(!activeSpace||!(isNovaOwner||activeSpace.owner_id===user?.id)){spaceStatus('فقط مالک گروه می‌تواند معلم تعیین کند.');return;}
-  const name=prompt('نام کاربری عضو گروه را وارد کن:');if(!name)return;
-  if(!USER_RE.test(name.trim())){spaceStatus('نام کاربری معتبر نیست.');return;}
-  const action=prompt('برای تعیین معلم عدد ۱ و برای برداشتن نقش معلم عدد ۲ را وارد کن.','1');
-  if(action===null)return;
-  if(!['1','2'].includes(action.trim())){spaceStatus('گزینه معتبر نیست.');return;}
-  const result=await db.rpc('nova_set_space_teacher',{p_space_id:activeSpace.id,p_username:name.trim(),p_make_teacher:action.trim()==='1'});
-  if(result.error){spaceStatus('تغییر نقش انجام نشد: '+result.error.message);return;}
-  spaceStatus(action.trim()==='1'?'نقش معلم برای عضو ثبت شد.':'نقش معلم برداشته شد.');
-  await loadSpacePolls();
- }
- $('spaceManageTeacher')?.addEventListener('click',manageSpaceTeacher);
  async function addSpaceMember(){
   if(!activeSpace||!(isNovaOwner||activeSpace.owner_id===user?.id)){spaceStatus('فقط مالک فضا یا مالک برنامه می‌تواند عضو اضافه کند.');return;}
   const name=prompt('نام کاربری یک نفر را وارد کن:');if(!name)return;
@@ -1503,7 +1379,6 @@ async function sendRequest(){
  $('createSpace').onclick=createSpace;$('joinSpace').onclick=joinSpace;$('spaceComposer').onsubmit=sendSpaceMessage;
  $('spaceImage').onchange=e=>{const f=e.target.files?.[0];if(f)sendSpaceImage(f);e.target.value='';};
  $('spaceVideo').onchange=e=>{const f=e.target.files?.[0];if(f)sendSpaceVideo(f);e.target.value='';};
- $('spaceBack').onclick=()=>{$('spacePollTools').classList.add('hidden');$('spacePollCreatePanel').classList.add('hidden');$('spacePollList').innerHTML='';activeSpace=null;$('spaceChatHead').classList.add('hidden');$('spaceMessages').classList.add('hidden');$('spaceComposer').classList.add('hidden');$('spaceWelcome').classList.remove('hidden');};
  $('copySpaceInvite').onclick=async()=>{if(!activeSpace)return;try{await copyText(activeSpace.invite_code);spaceStatus('کد دعوت کپی شد: '+activeSpace.invite_code);}catch(e){spaceStatus(e.message);}};
 
  // Polling خودکار حذف شد؛ دریافت پیام‌ها فقط با Realtime انجام می‌شود.
